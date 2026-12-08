@@ -1,0 +1,139 @@
+import type { Finding } from '../types';
+import { normalizeForCompare } from './text';
+
+const SENTENCE_SPLIT = /[.!?؟؛\n]+/;
+
+export interface RepetitionAnalysis {
+  findings: Finding[];
+  topNgramShare: number;
+  maxSentenceRepeat: number;
+}
+
+export function analyzeRepetition(text: string): RepetitionAnalysis {
+  const findings: Finding[] = [];
+  const normalized = normalizeForCompare(text);
+  const words = normalized.split(' ').filter(Boolean);
+  let topNgramShare = 0;
+
+  if (words.length >= 6) {
+    const counts = new Map<string, number>();
+    for (let i = 0; i + 2 < words.length; i += 1) {
+      const gram = `${words[i]} ${words[i + 1]} ${words[i + 2]}`;
+      counts.set(gram, (counts.get(gram) || 0) + 1);
+    }
+    const total = Math.max(1, words.length - 2);
+    let bestGram = '';
+    let bestCount = 0;
+    for (const [gram, count] of counts) {
+      if (count > bestCount) {
+        bestCount = count;
+        bestGram = gram;
+      }
+    }
+    topNgramShare = bestCount / total;
+    if (bestCount >= 3 && topNgramShare > 0.12) {
+      findings.push({
+        code: 'repetition.ngram',
+        check: 'repetition',
+        severity: 'major',
+        points: 15,
+        message: `عبارة من تلات كلمات اتكررت ${bestCount} مرات: "${bestGram}". ده تكرار جوّه السطر نفسه.`
+      });
+    }
+  }
+
+  const sentences = text
+    .split(SENTENCE_SPLIT)
+    .map((s) => normalizeForCompare(s))
+    .filter((s) => s.split(' ').length >= 3);
+
+  const sentenceCounts = new Map<string, number>();
+  for (const s of sentences) sentenceCounts.set(s, (sentenceCounts.get(s) || 0) + 1);
+  let maxSentenceRepeat = 0;
+  for (const count of sentenceCounts.values()) maxSentenceRepeat = Math.max(maxSentenceRepeat, count);
+
+  if (maxSentenceRepeat >= 3) {
+    findings.push({
+      code: 'repetition.padding',
+      check: 'repetition',
+      severity: 'major',
+      points: 15,
+      message: `نفس الجملة مكررة ${maxSentenceRepeat} مرات: ده حشو لزق (copy-paste) بيزوّد حجم الداتا من غير معلومة جديدة.`
+    });
+  } else if (maxSentenceRepeat === 2) {
+    findings.push({
+      code: 'repetition.repeated_sentence',
+      check: 'repetition',
+      severity: 'minor',
+      points: 6,
+      message: 'فيه جملة اتكررت مرتين بالظبط جوّه نفس السطر.'
+    });
+  }
+
+  return { findings, topNgramShare, maxSentenceRepeat };
+}
+
+export interface DuplicateHit {
+  index: number;
+  of: number;
+  score: number;
+}
+
+function shingles(words: string[], size = 3): Set<string> {
+  const set = new Set<string>();
+  if (words.length < size) {
+    if (words.length > 0) set.add(words.join(' '));
+    return set;
+  }
+  for (let i = 0; i + size - 1 < words.length; i += 1) {
+    set.add(words.slice(i, i + size).join(' '));
+  }
+  return set;
+}
+
+/**
+ * Near duplicate detection with a shingle index. Only pairs that share at least
+ * two shingles are compared, so cost stays close to linear on real batches.
+ */
+export function findNearDuplicates(texts: string[], threshold = 0.8): Map<number, DuplicateHit> {
+  const normalized = texts.map((t) => normalizeForCompare(t));
+  const sets = normalized.map((t) => shingles(t.split(' ').filter(Boolean)));
+  const index = new Map<string, number[]>();
+
+  sets.forEach((set, row) => {
+    for (const shingle of set) {
+      const list = index.get(shingle);
+      if (list) list.push(row);
+      else index.set(shingle, [row]);
+    }
+  });
+
+  const hits = new Map<number, DuplicateHit>();
+
+  for (let row = 0; row < sets.length; row += 1) {
+    const own = sets[row];
+    if (own.size === 0) continue;
+    const overlap = new Map<number, number>();
+    for (const shingle of own) {
+      const list = index.get(shingle);
+      if (!list) continue;
+      for (const other of list) {
+        if (other >= row) continue;
+        overlap.set(other, (overlap.get(other) || 0) + 1);
+      }
+    }
+    let best: DuplicateHit | null = null;
+    for (const [other, shared] of overlap) {
+      if (shared < 2) continue;
+      const otherSet = sets[other];
+      const union = own.size + otherSet.size - shared;
+      const score = union === 0 ? 0 : shared / union;
+      if (score >= threshold && (!best || score > best.score)) {
+        best = { index: row, of: other, score };
+      }
+    }
+    if (best) hits.set(row, best);
+  }
+
+  return hits;
+}

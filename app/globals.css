@@ -1,0 +1,124 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-ar: 'IBM Plex Sans Arabic', 'Cairo', system-ui, -apple-system, sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+/* One calm dark surface with just enough depth for glass to read as glass.
+   No drifting haze, no second accent: legibility is the product. */
+body {
+  font-family: var(--font-ar);
+  background:
+    radial-gradient(900px 420px at 85% -8%, rgba(16, 185, 129, 0.07), transparent 70%),
+    radial-gradient(700px 380px at 5% 4%, rgba(16, 185, 129, 0.035), transparent 72%),
+    #080C11;
+  background-attachment: fixed;
+  color: #F5F7F6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+@layer components {
+  /* Glass on the surface, never on the content: text inside stays fully opaque. */
+  .card {
+    @apply rounded-2xl border border-white/[0.09];
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.022));
+    backdrop-filter: blur(16px) saturate(125%);
+    -webkit-backdrop-filter: blur(16px) saturate(125%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 18px 40px -28px rgba(0, 0, 0, 0.9);
+  }
+  /* Rows and panels that carry data get a near-solid backing so columns read cleanly. */
+  .card-solid {
+    @apply rounded-2xl border border-white/[0.09];
+    background: #0B1117;
+  }
+  /* Motion is short and purposeful: a surface reacting, nothing looping. */
+  .card-hover {
+    @apply transition-colors duration-150 ease-out;
+  }
+  .card-hover:hover {
+    border-color: rgba(255, 255, 255, 0.18);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.035));
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors;
+  }
+  .btn-primary {
+    @apply btn bg-mint-500 text-ink-950 hover:bg-mint-400;
+  }
+  .btn-ghost {
+    @apply btn border border-white/15 text-sand-100 hover:bg-white/5;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium leading-none;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum';
+  }
+  /* Figures in the Arabic face with tabular numerals: columns line up, and the
+     same face carries Arabic-Indic digits if a value ever needs them. */
+  .metric {
+    @apply num;
+    font-family: var(--font-ar);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+  .code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+}
+
+::selection {
+  background: rgba(16, 185, 129, 0.35);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: rise 180ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
+}
+
+/* Glow belongs to the one thing you are on, not to everything on screen. */
+:focus-visible {
+  outline: 2px solid rgba(16, 185, 129, 0.7);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.14);
+  border-radius: 8px;
+}
+
+/* The header sits on the same glass as the cards, so it reads as one surface. */
+.glass-bar {
+  background: rgba(8, 12, 17, 0.72);
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+}
+
+/* The nav scrolls sideways on a phone instead of pushing the page wide. */
+.nav-scroll::-webkit-scrollbar {
+  display: none;
+}
+.nav-scroll {
+  scrollbar-width: none;
+}

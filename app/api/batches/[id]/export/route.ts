@@ -1,0 +1,47 @@
+import { NextResponse } from 'next/server';
+import { getBatch } from '@/lib/repo';
+import { toCsv } from '@/lib/csv';
+import { EXPORT_COLUMNS, selectExportRows, toExportRecord } from '@/lib/exportRows';
+
+export const dynamic = 'force-dynamic';
+
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const search = new URL(request.url).searchParams;
+  const format = search.get('format') === 'csv' ? 'csv' : 'json';
+  const scope = search.get('scope') === 'fail' ? 'fail' : 'all';
+  const includeExcluded = search.get('include_excluded') === '1';
+  const batch = await getBatch(id);
+  if (!batch) return NextResponse.json({ error: 'الدفعة مش موجودة.' }, { status: 404 });
+
+  const selected = selectExportRows(batch.rows, { scope, includeExcluded });
+  const rows = selected.map(toExportRecord);
+
+  if (format === 'csv') {
+    const csv = toCsv(rows, EXPORT_COLUMNS);
+    return new NextResponse(csv, {
+      headers: {
+        'content-type': 'text/csv; charset=utf-8',
+        'content-disposition': `attachment; filename="mizan-${id}${scope === 'fail' ? '-failures' : ''}.csv"`
+      }
+    });
+  }
+
+  const payload = {
+    batch: {
+      id: batch.id,
+      createdAt: batch.createdAt,
+      kind: batch.kind,
+      sourceName: batch.sourceName,
+      summary: batch.summary
+    },
+    rows: selected,
+    scope
+  };
+  return new NextResponse(JSON.stringify(payload, null, 2), {
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'content-disposition': `attachment; filename="mizan-${id}.json"`
+    }
+  });
+}

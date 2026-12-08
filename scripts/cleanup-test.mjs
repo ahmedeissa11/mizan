@@ -1,0 +1,13 @@
+import pg from 'pg';
+import fs from 'node:fs';
+const url = fs.readFileSync('.env.local','utf8').split('\n').find(l=>l.startsWith('DATABASE_URL')).split('=').slice(1).join('=').replace(/"/g,'');
+const c = new pg.Client({ connectionString: url, ssl: { rejectUnauthorized: false } });
+await c.connect();
+const list = await c.query("SELECT id, source_name, row_count, owner_id, status FROM batches ORDER BY created_at DESC");
+console.log(list.rows.map(r=>`${r.id} ${r.source_name} rows=${r.row_count} owner=${r.owner_id} ${r.status}`).join('\n'));
+const del = await c.query("DELETE FROM batches WHERE source_name = 'big.csv' OR owner_id IN (SELECT id FROM users WHERE email='mizan-test@example.com')");
+const u = await c.query("DELETE FROM users WHERE email='mizan-test@example.com'");
+console.log('deleted', del.rowCount, 'users', u.rowCount);
+const after = await c.query("SELECT count(*) FROM batches");
+console.log('batches left', after.rows[0].count);
+await c.end();

@@ -1,0 +1,17 @@
+import { NextResponse } from 'next/server';
+import { getBatchMeta, runChunk } from '@/lib/repo';
+
+export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
+
+export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  try {
+    const meta = await getBatchMeta(id);
+    if (!meta) return NextResponse.json({ error: 'الدفعة مش موجودة.' }, { status: 404 });
+    const result = await runChunk(id);
+    return NextResponse.json(result);
+  } catch (error) {
+    return NextResponse.json({ error: (error as Error).message }, { status: 500 });
+  }
+}

@@ -1,0 +1,86 @@
+import { NextResponse } from 'next/server';
+import { analyzeBatch } from '@/lib/checks';
+import { decodeAudio } from '@/lib/checks/audio';
+import { extractTextsFromCsv, extractTextsFromJsonl } from '@/lib/csv';
+import { createTextJob, listBatches, saveBatch } from '@/lib/repo';
+import { getCurrentUser } from '@/lib/auth';
+
+export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
+
+const MAX_ROWS = 20000;
+const MAX_AUDIO_FILES = 30;
+
+export async function GET(request: Request) {
+  const ids = new URL(request.url).searchParams.get('ids');
+  const list = (ids || '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 20);
+  try {
+    return NextResponse.json({ batches: await listBatches(list) });
+  } catch (error) {
+    return NextResponse.json({ error: (error as Error).message }, { status: 500 });
+  }
+}
+
+export async function POST(request: Request) {
+  try {
+    const user = await getCurrentUser();
+    const form = await request.formData();
+    const kind = (form.get('kind') as string) === 'audio' ? 'audio' : 'text';
+
+    if (kind === 'text') {
+      const file = form.get('file');
+      if (!(file instanceof File)) {
+        return NextResponse.json({ error: 'مفيش ملف مرفوع.' }, { status: 400 });
+      }
+      const content = await file.text();
+      const isJsonl = /\.jsonl$/i.test(file.name) || (content.trim().startsWith('{') && content.includes('\n{'));
+      const extracted = isJsonl ? extractTextsFromJsonl(content) : extractTextsFromCsv(content);
+      if (extracted.texts.length === 0) {
+        return NextResponse.json({ error: 'مقدرناش نلاقي عمود نص في الملف.' }, { status: 400 });
+      }
+      const texts = extracted.texts.slice(0, MAX_ROWS);
+      const id = await createTextJob(texts, file.name, user?.id ?? null);
+      return NextResponse.json(
+        { id, status: 'processing', total: texts.length, processed: 0, truncated: extracted.texts.length > MAX_ROWS },
+        { status: 201 }
+      );
+    }
+
+    const audioFiles = form.getAll('audio').filter((f): f is File => f instanceof File);
+    if (audioFiles.length === 0) {
+      return NextResponse.json({ error: 'مفيش ملفات صوتية مرفوعة.' }, { status: 400 });
+    }
+    if (audioFiles.length > MAX_AUDIO_FILES) {
+      return NextResponse.json({ error: `الحد الأقصى ${MAX_AUDIO_FILES} ملف صوتي في الدفعة.` }, { status: 400 });
+    }
+
+    let transcripts: { file: string; text: string }[] = [];
+    const raw = form.get('transcripts');
+    if (typeof raw === 'string' && raw.trim()) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          transcripts = parsed
+            .filter((t) => t && typeof t.file === 'string' && typeof t.text === 'string')
+            .map((t) => ({ file: t.file, text: t.text }));
+        }
+      } catch {
+        return NextResponse.json({ error: 'صيغة الترانسكريبتس مش JSON صالح.' }, { status: 400 });
+      }
+    }
+
+    const items = [];
+    for (const file of audioFiles.slice(0, MAX_AUDIO_FILES)) {
+      const bytes = Buffer.from(await file.arrayBuffer());
+      const match = transcripts.find((t) => t.file === file.name);
+      const pcm = await decodeAudio(bytes);
+      items.push({ fileName: file.name, text: match ? match.text : '', bytes, pcm });
+    }
+
+    const result = analyzeBatch(items, 'audio', `${audioFiles.length} ملف صوتي`);
+    const id = await saveBatch(result, false, undefined, user?.id ?? null);
+    return NextResponse.json({ id, status: 'ready', rowCount: result.summary.total, passRate: result.summary.passRate }, { status: 201 });
+  } catch (error) {
+    return NextResponse.json({ error: (error as Error).message }, { status: 500 });
+  }
+}

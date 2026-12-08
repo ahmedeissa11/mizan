@@ -1,0 +1,201 @@
+import type { Finding, Span } from '../types';
+import { normalizeForCompare, tokenizeWithSpans } from './text';
+
+interface Hit {
+  type: 'email' | 'iban' | 'card' | 'national_id' | 'phone';
+  start: number;
+  end: number;
+  text: string;
+}
+
+const PRIORITY: Record<Hit['type'], number> = {
+  email: 1,
+  iban: 2,
+  card: 3,
+  national_id: 4,
+  phone: 5
+};
+
+const LABELS: Record<Hit['type'], string> = {
+  email: 'بريد إلكتروني',
+  iban: 'رقم IBAN',
+  card: 'رقم كارت',
+  national_id: 'رقم قومي (14 رقم)',
+  phone: 'رقم موبايل'
+};
+
+function luhn(digits: string): boolean {
+  let sum = 0;
+  let alt = false;
+  for (let i = digits.length - 1; i >= 0; i -= 1) {
+    let n = Number(digits[i]);
+    if (Number.isNaN(n)) return false;
+    if (alt) {
+      n *= 2;
+      if (n > 9) n -= 9;
+    }
+    sum += n;
+    alt = !alt;
+  }
+  return digits.length >= 13 && sum % 10 === 0;
+}
+
+function collect(text: string, re: RegExp, type: Hit['type'], accept?: (m: string) => boolean): Hit[] {
+  const out: Hit[] = [];
+  const rx = new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g');
+  let m: RegExpExecArray | null;
+  while ((m = rx.exec(text)) !== null) {
+    if (accept && !accept(m[0])) continue;
+    out.push({ type, start: m.index, end: m.index + m[0].length, text: m[0] });
+  }
+  return out;
+}
+
+function overlaps(a: Hit, b: Hit): boolean {
+  return a.start < b.end && b.start < a.end;
+}
+
+export function findPii(text: string): Hit[] {
+  const all: Hit[] = [
+    ...collect(text, /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/, 'email'),
+    ...collect(text, /\b(?:EG|SA|AE|QA|KW|JO|MA|BH|OM)\d{2}[A-Z0-9]{10,28}\b/, 'iban'),
+    ...collect(text, /(?<![\d])(?:\d[ -]?){13,19}(?![\d])/, 'card', (m) => luhn(m.replace(/[ -]/g, ''))),
+    ...collect(text, /(?<!\d)[23]\d{13}(?!\d)/, 'national_id'),
+    ...collect(text, /(?<![\d+])(?:\+|00)?(?:20)?0?1[0125]\d{8}(?!\d)/, 'phone', (m) => m.replace(/\D/g, '').length >= 10),
+    ...collect(text, /(?<![\d])\+\d{1,3}[ -]?\d{6,12}(?!\d)/, 'phone')
+  ];
+
+  all.sort((a, b) => PRIORITY[a.type] - PRIORITY[b.type] || a.start - b.start);
+  const kept: Hit[] = [];
+  for (const hit of all) {
+    if (!kept.some((k) => overlaps(k, hit))) kept.push(hit);
+  }
+  return kept.sort((a, b) => a.start - b.start);
+}
+
+function mask(hit: Hit): string {
+  if (hit.type === 'card' || hit.type === 'national_id') {
+    const digits = hit.text.replace(/\D/g, '');
+    return `•••• ${digits.slice(-4)}`;
+  }
+  return hit.text;
+}
+
+export function analyzePii(text: string): { findings: Finding[]; counts: Record<string, number> } {
+  const hits = findPii(text);
+  const counts: Record<string, number> = {};
+  const findings: Finding[] = [];
+
+  for (const hit of hits) {
+    counts[hit.type] = (counts[hit.type] || 0) + 1;
+  }
+
+  const seen = new Set<string>();
+  for (const hit of hits) {
+    if (seen.has(hit.type)) continue;
+    seen.add(hit.type);
+    const total = counts[hit.type];
+    const span: Span = { start: hit.start, end: hit.end, text: mask(hit) };
+    findings.push({
+      code: `pii.${hit.type}`,
+      check: 'pii',
+      severity: 'major',
+      points: 15,
+      message: `${LABELS[hit.type]} ظاهر في السطر${total > 1 ? ` (${total} مرة)` : ''}: لازم يتشال أو يتمسح قبل التدريب.`,
+      span
+    });
+  }
+
+  return { findings, counts };
+}
+
+/**
+ * Two tiers, because "يا حمار" and a sexual slur are not the same risk.
+ * The lexicon is explicit and dialect tagged; Arabic spelling varies a lot, so the
+ * matcher normalizes hamza/ta-marbuta/alef-maqsura, strips a leading يا/ال, and
+ * collapses stretched letters (كسسسم -> كسم). Coverage is still partial by design.
+ */
+const SEVERE = [
+  // Egyptian
+  'كسم', 'كس', 'شرموط', 'شرموطه', 'خرا', 'خراء', 'زباله', 'سكس', 'نيك', 'متناك',
+  'طيز', 'زب', 'عاهره', 'قحبه', 'خول', 'عرص', 'منيك', 'بعبوص',
+  // Gulf
+  'قحبه', 'شرموط', 'عرص', 'خول', 'طيز', 'زب', 'نيك', 'منيوك',
+  // Levantine
+  'شرموط', 'عرص', 'خول', 'طيز', 'زب', 'نيك', 'قحبه',
+  // MSA
+  'عاهر', 'عاهره', 'شرموطه', 'قحبه'
+];
+
+const INSULT = [
+  // shared / Egyptian
+  'غبي', 'غبيه', 'حمار', 'حمير', 'كلب', 'كلاب', 'حقير', 'تافه', 'قذر', 'قذره',
+  'معتوه', 'اهبل', 'مجنون', 'خسيس', 'وسخ', 'وسخه', 'فاشل', 'مقرف', 'زفت', 'سخيف',
+  // Gulf
+  'خرطي', 'داشر', 'مصخه', 'مهابيل', 'طفسه', 'بايع', 'قليل', 'ادب',
+  // Levantine
+  'تافهه', 'حقيره', 'وسخه', 'حثاله', 'سفيله', 'وقح',
+  // MSA
+  'احمق', 'حمقاء', 'وقح', 'وقحه', 'خبيث', 'سفيه', 'سافل', 'بليد', 'غباء'
+];
+
+function collapseStretched(word: string): string {
+  return word.replace(/(.)\1+/g, '$1');
+}
+
+function toSet(list: string[]): Set<string> {
+  const set = new Set<string>();
+  for (const word of list) {
+    const normalized = normalizeForCompare(word);
+    if (!normalized) continue;
+    set.add(normalized);
+    set.add(collapseStretched(normalized));
+  }
+  return set;
+}
+
+const SEVERE_SET = toSet(SEVERE);
+const INSULT_SET = toSet(INSULT);
+
+export function analyzeProfanity(text: string): Finding[] {
+  const findings: Finding[] = [];
+  const tokens = tokenizeWithSpans(text);
+  const severe: Span[] = [];
+  const insult: Span[] = [];
+
+  for (const token of tokens) {
+    const normalized = normalizeForCompare(token.value);
+    if (!normalized) continue;
+    const collapsed = collapseStretched(normalized);
+    const bare = collapsed.replace(/^(?:يا|ال)/, '');
+    const bareOriginal = normalized.replace(/^(?:يا|ال)/, '');
+    const isSevere = SEVERE_SET.has(collapsed) || SEVERE_SET.has(bare) || SEVERE_SET.has(normalized) || SEVERE_SET.has(bareOriginal);
+    const isInsult = INSULT_SET.has(collapsed) || INSULT_SET.has(bare) || INSULT_SET.has(normalized) || INSULT_SET.has(bareOriginal);
+    if (isSevere) severe.push({ start: token.start, end: token.end, text: token.value });
+    else if (isInsult) insult.push({ start: token.start, end: token.end, text: token.value });
+  }
+
+  if (severe.length > 0) {
+    findings.push({
+      code: 'profanity.word',
+      check: 'profanity',
+      severity: 'major',
+      points: 15,
+      message: `فيه ${severe.length} لفظ خارج صريح في السطر. ده فلاج للمراجعة، مش حذف تلقائي.`,
+      span: severe[0]
+    });
+  }
+
+  if (insult.length > 0) {
+    findings.push({
+      code: 'profanity.insult',
+      check: 'profanity',
+      severity: 'minor',
+      points: 6,
+      message: `فيه ${insult.length} لفظ سب خفيف أو إهانة (زي «${insult[0].text}»). فلاج للمراجعة.`,
+      span: insult[0]
+    });
+  }
+
+  return findings;
+}

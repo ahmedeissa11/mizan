@@ -1,0 +1,4 @@
+model,quantization,clips,audio_seconds,ref_words,wer_pct,cer_pct,environment,measured_at,source_file
+whisper-small,q8,40,291.3,509,30.5,10.1,"Node 22, transformers.js 4.3.2, 2 GB sandbox",2026-12-08,score-small40.json
+whisper-base,q8,40,291.3,509,84.3,38.1,"Node 22, transformers.js 4.3.2, 2 GB sandbox",2026-12-08,score-base40.json
+whisper-large-v3-turbo,q4,12,91.8,161,12.4,4.2,"Chrome/WASM, transformers.js 4.3.2, cloud browser (12 clips only)",2026-12-08,score-turbo12.json

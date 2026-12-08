@@ -1,0 +1,472 @@
+import { randomUUID } from 'node:crypto';
+import { getPool, ensureSchema } from './db';
+import { analyzeBatch, analyzeRow, applyBatchChecks, buildRowResults, type RowCore } from './checks';
+import { scoreRow, summarize } from './checks/score';
+import { recomputeStats } from './recompute';
+import { DEMO_ROWS } from './demo';
+import type { BatchResult, BatchSummary, Finding, RowMetrics, RowResult } from './types';
+
+export const DEMO_BATCH_ID = 'demo';
+/** Rows processed per request. Keeps every request well inside the serverless time limit. */
+export const CHUNK_SIZE = 400;
+
+export type BatchStatus = 'processing' | 'ready' | 'failed';
+
+export interface BatchRecord {
+  id: string;
+  createdAt: string;
+  kind: 'text' | 'audio';
+  sourceName: string;
+  rowCount: number;
+  passCount: number;
+  failCount: number;
+  passRate: number;
+  summary: BatchSummary | null;
+  isDemo: boolean;
+  ownerId: string | null;
+  status: BatchStatus;
+  totalRows: number;
+  processedRows: number;
+  error: string | null;
+  /** 'recomputing' while a review edit is waiting for the batch statistics to be rebuilt. */
+  statsState: 'ready' | 'recomputing';
+  statsUpdatedAt: string | null;
+  statsVersion: number;
+}
+
+export interface BatchWithRows extends BatchRecord {
+  rows: RowResult[];
+}
+
+export interface ChunkResult {
+  status: BatchStatus;
+  processed: number;
+  total: number;
+  passRate: number | null;
+}
+
+const BATCH_COLUMNS = `id, created_at, kind, source_name, row_count, pass_count, fail_count, pass_rate,
+  summary, is_demo, owner_id, status, total_rows, processed_rows, error, stats_state, stats_updated_at, stats_version`;
+
+function mapBatch(b: Record<string, unknown>): BatchRecord {
+  return {
+    id: String(b.id),
+    createdAt: new Date(b.created_at as string).toISOString(),
+    kind: b.kind as 'text' | 'audio',
+    sourceName: String(b.source_name),
+    rowCount: Number(b.row_count),
+    passCount: Number(b.pass_count),
+    failCount: Number(b.fail_count),
+    passRate: Number(b.pass_rate),
+    summary: (b.summary as BatchSummary) ?? null,
+    isDemo: Boolean(b.is_demo),
+    ownerId: (b.owner_id as string | null) ?? null,
+    status: ((b.status as BatchStatus) ?? 'ready'),
+    totalRows: Number(b.total_rows ?? b.row_count ?? 0),
+    processedRows: Number(b.processed_rows ?? 0),
+    error: (b.error as string | null) ?? null,
+    statsState: ((b.stats_state as string) === 'recomputing' ? 'recomputing' : 'ready') as 'ready' | 'recomputing',
+    statsUpdatedAt: b.stats_updated_at ? new Date(b.stats_updated_at as string).toISOString() : null,
+    statsVersion: Number(b.stats_version ?? 0)
+  };
+}
+
+/** Whole batch in one write. Used by the audio path and the seeded demo. */
+/**
+ * Brings a batch's stored statistics up to date when a review edit left them
+ * marked stale. Used by readers that have no UI to show a processing state
+ * (the PDF report), so they never publish the pre-edit numbers.
+ */
+export async function refreshBatchStats(id: string): Promise<boolean> {
+  const full = await getBatch(id).catch(() => null);
+  if (!full || full.statsState !== 'recomputing') return false;
+  const stats = recomputeStats(full.rows, full.kind);
+  const result = await getPool().query(
+    `UPDATE batches
+        SET summary = $2::jsonb, pass_count = $3, fail_count = $4, pass_rate = $5, row_count = $6,
+            stats_state = 'ready', stats_updated_at = now()
+      WHERE id = $1 AND stats_version = $7`,
+    [id, JSON.stringify(stats.summary), stats.summary.pass, stats.summary.fail, stats.summary.passRate, stats.rows, full.statsVersion]
+  );
+  return Boolean(result.rowCount);
+}
+
+export async function saveBatch(result: BatchResult, isDemo = false, id?: string, ownerId: string | null = null): Promise<string> {
+  await ensureSchema();
+  const batchId = id ?? randomUUID().replace(/-/g, '');
+  const client = await getPool().connect();
+  try {
+    await client.query('BEGIN');
+    await client.query(
+      `INSERT INTO batches (id, kind, source_name, row_count, pass_count, fail_count, pass_rate, summary, is_demo,
+        owner_id, status, total_rows, processed_rows)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'ready',$4,$4)
+       ON CONFLICT (id) DO NOTHING`,
+      [
+        batchId,
+        result.kind,
+        result.sourceName,
+        result.summary.total,
+        result.summary.pass,
+        result.summary.fail,
+        result.summary.passRate,
+        JSON.stringify(result.summary),
+        isDemo,
+        ownerId
+      ]
+    );
+    await insertRows(client, batchId, result.rows.map((row) => ({
+      idx: row.index,
+      text: row.text,
+      score: row.score,
+      verdict: row.verdict,
+      findings: row.findings,
+      metrics: row.metrics,
+      audioFile: row.audioFileName ?? null
+    })));
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+  return batchId;
+}
+
+type RowInsert = {
+  idx: number;
+  text: string;
+  score: number;
+  verdict: string;
+  findings: Finding[];
+  metrics: RowMetrics | Record<string, never>;
+  audioFile: string | null;
+};
+
+async function insertRows(client: { query: (sql: string, values?: unknown[]) => Promise<unknown> }, batchId: string, rows: RowInsert[]) {
+  const step = 500;
+  for (let start = 0; start < rows.length; start += step) {
+    const slice = rows.slice(start, start + step);
+    await client.query(
+      `INSERT INTO batch_rows (batch_id, idx, text, score, verdict, findings, metrics, audio_file)
+       SELECT $1, u.idx, u.text, u.score, u.verdict, u.findings::jsonb, u.metrics::jsonb, u.audio_file
+       FROM unnest($2::int[], $3::text[], $4::int[], $5::text[], $6::text[], $7::text[], $8::text[])
+         AS u(idx, text, score, verdict, findings, metrics, audio_file)
+       ON CONFLICT (batch_id, idx) DO NOTHING`,
+      [
+        batchId,
+        slice.map((r) => r.idx),
+        slice.map((r) => r.text),
+        slice.map((r) => r.score),
+        slice.map((r) => r.verdict),
+        slice.map((r) => JSON.stringify(r.findings)),
+        slice.map((r) => JSON.stringify(r.metrics)),
+        slice.map((r) => r.audioFile)
+      ]
+    );
+  }
+}
+
+/** Creates a text batch in `processing` state with every row stored and unscored. */
+export async function createTextJob(texts: string[], sourceName: string, ownerId: string | null): Promise<string> {
+  await ensureSchema();
+  const batchId = randomUUID().replace(/-/g, '');
+  const client = await getPool().connect();
+  try {
+    await client.query('BEGIN');
+    await client.query(
+      `INSERT INTO batches (id, kind, source_name, row_count, pass_count, fail_count, pass_rate, summary, is_demo,
+        owner_id, status, total_rows, processed_rows)
+       VALUES ($1,'text',$2,$3,0,0,0,'{}'::jsonb,false,$4,'processing',$3,0)`,
+      [batchId, sourceName, texts.length, ownerId]
+    );
+    await insertRows(client, batchId, texts.map((text, idx) => ({
+      idx,
+      text,
+      score: 0,
+      verdict: 'pending',
+      findings: [],
+      metrics: {},
+      audioFile: null
+    })));
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+  return batchId;
+}
+
+export async function getBatchMeta(id: string): Promise<BatchRecord | null> {
+  await ensureSchema();
+  const res = await getPool().query(`SELECT ${BATCH_COLUMNS} FROM batches WHERE id = $1`, [id]);
+  if (!res.rowCount) return null;
+  return mapBatch(res.rows[0]);
+}
+
+export interface RowQuery {
+  offset: number;
+  limit: number;
+  verdict?: 'fail' | 'pass';
+  check?: string | null;
+}
+
+function rowFilter(batchId: string, query: RowQuery): { where: string; values: unknown[] } {
+  const clauses = ["batch_id = $1", "verdict <> 'pending'"];
+  const values: unknown[] = [batchId];
+  if (query.verdict) {
+    values.push(query.verdict);
+    clauses.push(`verdict = $${values.length}::text`);
+  }
+  if (query.check) {
+    values.push(query.check);
+    clauses.push(`EXISTS (SELECT 1 FROM jsonb_array_elements(findings) f WHERE f->>'code' = $${values.length}::text)`);
+  }
+  return { where: clauses.join(' AND '), values };
+}
+
+/** One page of rows, plus how many rows match the same filter. */
+export async function getBatchRows(
+  batchId: string,
+  query: RowQuery
+): Promise<{ rows: RowResult[]; total: number }> {
+  await ensureSchema();
+  const pool = getPool();
+  const { where, values } = rowFilter(batchId, query);
+  const countRes = await pool.query(`SELECT count(*)::int AS total FROM batch_rows WHERE ${where}`, values);
+  const rowsRes = await pool.query(
+    `SELECT idx, text, corrected_text, rescore_score, rescore_verdict, rescore_findings, excluded, score, verdict, findings, metrics, audio_file
+     FROM batch_rows WHERE ${where} ORDER BY idx ASC LIMIT $${values.length + 1}::int OFFSET $${values.length + 2}::int`,
+    [...values, query.limit, query.offset]
+  );
+  const rows: RowResult[] = rowsRes.rows.map((r) => ({
+    index: r.idx,
+    text: r.text,
+    correctedText: r.corrected_text ?? null,
+    rescoreScore: r.rescore_score ?? null,
+    rescoreVerdict: (r.rescore_verdict as 'pass' | 'fail' | null) ?? null,
+    rescoreFindings: r.rescore_findings ?? null,
+    excluded: Boolean(r.excluded),
+    score: r.score,
+    verdict: r.verdict,
+    findings: r.findings,
+    metrics: r.metrics,
+    audioFileName: r.audio_file ?? undefined
+  }));
+  return { rows, total: Number(countRes.rows[0]?.total ?? 0) };
+}
+
+export async function getBatch(id: string): Promise<BatchWithRows | null> {
+  const meta = await getBatchMeta(id);
+  if (!meta) return null;
+  const rowsRes = await getPool().query(
+    `SELECT idx, text, corrected_text, rescore_score, rescore_verdict, rescore_findings, excluded, score, verdict, findings, metrics, audio_file
+     FROM batch_rows WHERE batch_id = $1 AND verdict <> 'pending' ORDER BY idx ASC`,
+    [id]
+  );
+  const rows: RowResult[] = rowsRes.rows.map((r) => ({
+    index: r.idx,
+    text: r.text,
+    correctedText: r.corrected_text ?? null,
+    rescoreScore: r.rescore_score ?? null,
+    rescoreVerdict: (r.rescore_verdict as 'pass' | 'fail' | null) ?? null,
+    rescoreFindings: r.rescore_findings ?? null,
+    excluded: Boolean(r.excluded),
+    score: r.score,
+    verdict: r.verdict,
+    findings: r.findings,
+    metrics: r.metrics,
+    audioFileName: r.audio_file ?? undefined
+  }));
+  return { ...meta, rows };
+}
+
+/** Processes at most one chunk, then finalizes the batch when the last row is done. */
+export async function runChunk(batchId: string): Promise<ChunkResult> {
+  const meta = await getBatchMeta(batchId);
+  if (!meta) throw new Error('الدفعة مش موجودة.');
+  if (meta.status !== 'processing') {
+    return { status: meta.status, processed: meta.processedRows, total: meta.totalRows, passRate: meta.passRate };
+  }
+
+  const pending = await getPool().query(
+    `SELECT idx, text, audio_file FROM batch_rows
+     WHERE batch_id = $1 AND verdict = 'pending' ORDER BY idx ASC LIMIT $2`,
+    [batchId, CHUNK_SIZE]
+  );
+
+  if (!pending.rowCount) {
+    await finalizeBatch(batchId);
+    const done = await getBatchMeta(batchId);
+    return { status: done?.status ?? 'ready', processed: done?.processedRows ?? 0, total: done?.totalRows ?? 0, passRate: done?.passRate ?? null };
+  }
+
+  const results = pending.rows.map((row) => {
+    const core = analyzeRow({ text: row.text, fileName: row.audio_file ?? undefined }, meta.kind);
+    const scored = scoreRow(core.findings);
+    return { idx: row.idx as number, score: scored.score, verdict: scored.verdict, findings: core.findings, metrics: core.metrics };
+  });
+
+  await getPool().query(
+    `UPDATE batch_rows AS br
+     SET score = u.score, verdict = u.verdict, findings = u.findings::jsonb, metrics = u.metrics::jsonb
+     FROM unnest($2::int[], $3::int[], $4::text[], $5::text[], $6::text[])
+       AS u(idx, score, verdict, findings, metrics)
+     WHERE br.batch_id = $1 AND br.idx = u.idx`,
+    [
+      batchId,
+      results.map((r) => r.idx),
+      results.map((r) => r.score),
+      results.map((r) => r.verdict),
+      results.map((r) => JSON.stringify(r.findings)),
+      results.map((r) => JSON.stringify(r.metrics))
+    ]
+  );
+
+  const bumped = await getPool().query(
+    `UPDATE batches SET processed_rows = processed_rows + $2 WHERE id = $1 RETURNING processed_rows, total_rows`,
+    [batchId, results.length]
+  );
+  const processed = Number(bumped.rows[0]?.processed_rows ?? 0);
+  const total = Number(bumped.rows[0]?.total_rows ?? meta.totalRows);
+
+  if (processed >= total) {
+    await finalizeBatch(batchId);
+    const done = await getBatchMeta(batchId);
+    return { status: done?.status ?? 'ready', processed: done?.processedRows ?? processed, total, passRate: done?.passRate ?? null };
+  }
+
+  return { status: 'processing', processed, total, passRate: null };
+}
+
+/** Batch level checks over every row, then the summary and the final counts. */
+export async function finalizeBatch(batchId: string): Promise<void> {
+  const meta = await getBatchMeta(batchId);
+  if (!meta) throw new Error('الدفعة مش موجودة.');
+  const res = await getPool().query(
+    `SELECT idx, text, score, verdict, findings, metrics, audio_file
+     FROM batch_rows WHERE batch_id = $1 ORDER BY idx ASC`,
+    [batchId]
+  );
+
+  const cores: RowCore[] = res.rows.map((r) => ({
+    text: r.text,
+    fileName: r.audio_file ?? undefined,
+    findings: r.findings,
+    metrics: r.metrics
+  }));
+
+  const changed = applyBatchChecks(cores);
+  const rows = buildRowResults(cores);
+  const summary = summarize(rows, meta.kind);
+
+  if (changed.size > 0) {
+    const picked = [...changed].sort((a, b) => a - b).map((i) => rows[i]).filter(Boolean);
+    await getPool().query(
+      `UPDATE batch_rows AS br
+       SET score = u.score, verdict = u.verdict, findings = u.findings::jsonb, metrics = u.metrics::jsonb
+       FROM unnest($2::int[], $3::int[], $4::text[], $5::text[], $6::text[])
+         AS u(idx, score, verdict, findings, metrics)
+       WHERE br.batch_id = $1 AND br.idx = u.idx`,
+      [
+        batchId,
+        picked.map((r) => r.index),
+        picked.map((r) => r.score),
+        picked.map((r) => r.verdict),
+        picked.map((r) => JSON.stringify(r.findings)),
+        picked.map((r) => JSON.stringify(r.metrics))
+      ]
+    );
+  }
+
+  await getPool().query(
+    `UPDATE batches
+     SET status = 'ready', row_count = $2, pass_count = $3, fail_count = $4, pass_rate = $5,
+         summary = $6::jsonb, processed_rows = $2
+     WHERE id = $1`,
+    [batchId, summary.total, summary.pass, summary.fail, summary.passRate, JSON.stringify(summary)]
+  );
+}
+
+export async function listBatches(ids: string[]): Promise<BatchRecord[]> {
+  if (ids.length === 0) return [];
+  await ensureSchema();
+  const res = await getPool().query(
+    `SELECT ${BATCH_COLUMNS} FROM batches WHERE id = ANY($1::text[]) ORDER BY created_at DESC LIMIT 20`,
+    [ids]
+  );
+  return res.rows.map(mapBatch);
+}
+
+export async function listBatchesByOwner(ownerId: string, limit = 50): Promise<BatchRecord[]> {
+  await ensureSchema();
+  const res = await getPool().query(
+    `SELECT ${BATCH_COLUMNS} FROM batches WHERE owner_id = $1 AND status <> 'failed'
+     ORDER BY created_at DESC LIMIT $2`,
+    [ownerId, limit]
+  );
+  return res.rows.map(mapBatch);
+}
+
+export async function claimBatch(batchId: string, ownerId: string): Promise<boolean> {
+  await ensureSchema();
+  const res = await getPool().query(
+    'UPDATE batches SET owner_id = $2 WHERE id = $1 AND owner_id IS NULL RETURNING id',
+    [batchId, ownerId]
+  );
+  return Boolean(res.rowCount);
+}
+
+/** Idempotent: the seeded demo batch always exists at a fixed id. */
+export async function ensureDemoBatch(): Promise<string> {
+  await ensureSchema();
+  const existing = await getPool().query('SELECT id FROM batches WHERE id = $1', [DEMO_BATCH_ID]);
+  if (existing.rowCount && existing.rowCount > 0) return DEMO_BATCH_ID;
+  const result = analyzeBatch(DEMO_ROWS.map((text) => ({ text })), 'text', 'demo-batch-arabic.csv');
+  await saveBatch(result, true, DEMO_BATCH_ID);
+  return DEMO_BATCH_ID;
+}
+
+export interface ReviewStats {
+  rows: number;
+  pass: number;
+  avgScore: number;
+  excluded: number;
+  changed: number;
+}
+
+/**
+ * Batch numbers as they stand after review work: excluded rows drop out and a
+ * re-checked row uses its new verdict. Reads the rows, so the dashboard can
+ * never disagree with what the explorer shows.
+ */
+export async function reviewStats(ids: string[]): Promise<Map<string, ReviewStats>> {
+  const out = new Map<string, ReviewStats>();
+  if (!ids.length) return out;
+  await ensureSchema();
+  const res = await getPool().query(
+    `SELECT batch_id,
+            count(*) FILTER (WHERE NOT excluded)::int AS rows,
+            count(*) FILTER (WHERE NOT excluded AND coalesce(rescore_verdict, verdict) = 'pass')::int AS pass,
+            count(*) FILTER (WHERE excluded)::int AS excluded,
+            count(*) FILTER (WHERE coalesce(rescore_verdict, verdict) <> verdict)::int AS changed,
+            coalesce(avg(coalesce(rescore_score, score)) FILTER (WHERE NOT excluded), 0) AS avg_score
+     FROM batch_rows
+     WHERE batch_id = ANY($1::text[]) AND verdict <> 'pending'
+     GROUP BY batch_id`,
+    [ids]
+  );
+  for (const row of res.rows) {
+    out.set(String(row.batch_id), {
+      rows: Number(row.rows ?? 0),
+      pass: Number(row.pass ?? 0),
+      avgScore: Number(row.avg_score ?? 0),
+      excluded: Number(row.excluded ?? 0),
+      changed: Number(row.changed ?? 0)
+    });
+  }
+  return out;
+}

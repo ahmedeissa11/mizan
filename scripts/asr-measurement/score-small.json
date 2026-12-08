@@ -1,0 +1,94 @@
+{
+  "model": "onnx-community/whisper-small",
+  "clips": 12,
+  "audioSeconds": 91.8,
+  "refWords": 161,
+  "wer": 29.2,
+  "cer": 8.6,
+  "rows": [
+    {
+      "file": "10019390257075855641.wav",
+      "refWords": 15,
+      "wer": 40,
+      "cer": 6,
+      "audioSeconds": 8.16
+    },
+    {
+      "file": "10219273669592698682.wav",
+      "refWords": 12,
+      "wer": 0,
+      "cer": 0,
+      "audioSeconds": 8.34
+    },
+    {
+      "file": "10361044285640817256.wav",
+      "refWords": 13,
+      "wer": 69.2,
+      "cer": 32.2,
+      "audioSeconds": 6.36
+    },
+    {
+      "file": "10459237854135592487.wav",
+      "refWords": 10,
+      "wer": 20,
+      "cer": 4,
+      "audioSeconds": 6
+    },
+    {
+      "file": "10634940561331464457.wav",
+      "refWords": 13,
+      "wer": 30.8,
+      "cer": 14.8,
+      "audioSeconds": 7.38
+    },
+    {
+      "file": "10863341459609935739.wav",
+      "refWords": 12,
+      "wer": 8.3,
+      "cer": 3.4,
+      "audioSeconds": 7.12
+    },
+    {
+      "file": "11186992850652335587.wav",
+      "refWords": 19,
+      "wer": 36.8,
+      "cer": 11.5,
+      "audioSeconds": 7.56
+    },
+    {
+      "file": "11227987955646784069.wav",
+      "refWords": 15,
+      "wer": 13.3,
+      "cer": 3.2,
+      "audioSeconds": 8.88
+    },
+    {
+      "file": "11364966518482896810.wav",
+      "refWords": 12,
+      "wer": 50,
+      "cer": 8.5,
+      "audioSeconds": 6.66
+    },
+    {
+      "file": "1145014263517642240.wav",
+      "refWords": 17,
+      "wer": 17.6,
+      "cer": 3.7,
+      "audioSeconds": 8.76
+    },
+    {
+      "file": "11450204748158344817.wav",
+      "refWords": 11,
+      "wer": 27.3,
+      "cer": 9.3,
+      "audioSeconds": 7.92
+    },
+    {
+      "file": "11462550791476817532.wav",
+      "refWords": 12,
+      "wer": 33.3,
+      "cer": 9.1,
+      "audioSeconds": 8.7
+    }
+  ]
+}
