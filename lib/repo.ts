@@ -326,14 +326,28 @@ export async function runChunk(batchId: string): Promise<ChunkResult> {
     ]
   );
 
-  const bumped = await getPool().query(
-    `UPDATE batches SET processed_rows = processed_rows + $2 WHERE id = $1 RETURNING processed_rows, total_rows`,
-    [batchId, results.length]
+  // Progress is derived from the rows themselves, never incremented. A retried, duplicated or
+  // overlapping request writes the same verdicts and therefore the same count, so no chunk can be
+  // counted twice and processed_rows can never pass total_rows.
+  const counted = await getPool().query(
+    `UPDATE batches b
+     SET processed_rows = pending.done
+     FROM (
+       SELECT count(*) FILTER (WHERE verdict <> 'pending')::int AS done,
+              count(*) FILTER (WHERE verdict = 'pending')::int AS remaining
+       FROM batch_rows WHERE batch_id = $1
+     ) AS pending
+     WHERE b.id = $1
+     RETURNING b.processed_rows, b.total_rows, pending.remaining`,
+    [batchId]
   );
-  const processed = Number(bumped.rows[0]?.processed_rows ?? 0);
-  const total = Number(bumped.rows[0]?.total_rows ?? meta.totalRows);
+  const processed = Number(counted.rows[0]?.processed_rows ?? 0);
+  const total = Number(counted.rows[0]?.total_rows ?? meta.totalRows);
+  const remaining = Number(counted.rows[0]?.remaining ?? 0);
 
-  if (processed >= total) {
+  // Finalize only when no row is left unscored. The report and the summary read verdict <> 'pending',
+  // so closing the batch while a row was still pending would drop that row from the counts.
+  if (remaining === 0) {
     await finalizeBatch(batchId);
     const done = await getBatchMeta(batchId);
     return { status: done?.status ?? 'ready', processed: done?.processedRows ?? processed, total, passRate: done?.passRate ?? null };

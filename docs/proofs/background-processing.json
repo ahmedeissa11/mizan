@@ -1,0 +1,401 @@
+{
+  "summary": {
+    "base": "http://localhost:3111",
+    "batchId": "93f55010aa7f48319fbc3c91c86e80b5",
+    "uploadedRows": 12000,
+    "elapsedSeconds": 44.7,
+    "requests": 30,
+    "longestRequestMs": 5179,
+    "clientAborts": 3,
+    "finalProgress": {
+      "status": "ready",
+      "processed": 12000,
+      "total": 12000,
+      "passRate": 80
+    },
+    "database": {
+      "rows": 12000,
+      "distinct_idx": 12000,
+      "pending": 0,
+      "pass": 9600,
+      "fail": 2400
+    },
+    "batchRow": {
+      "total_rows": 12000,
+      "processed_rows": 12000,
+      "row_count": 12000,
+      "pass_count": 9600,
+      "fail_count": 2400,
+      "status": "ready"
+    },
+    "checks": {
+      "everyRowScoredOnce": true,
+      "countsAddUp": true,
+      "processedNeverExceededTotal": true,
+      "batchFinished": true,
+      "longestRequestUnderLimit": true,
+      "multipleRequestsNeeded": true
+    },
+    "passed": true
+  },
+  "timeline": [
+    {
+      "at": "2026-12-08T07:27:40.345Z",
+      "event": "uploaded",
+      "id": "93f55010aa7f48319fbc3c91c86e80b5",
+      "rows": 12000
+    },
+    {
+      "at": "2026-12-08T07:27:41.634Z",
+      "event": "client_aborted",
+      "chunk": 0,
+      "error": "AbortError",
+      "progressAfterAbort": {
+        "status": "processing",
+        "processed": 0,
+        "total": 12000,
+        "passRate": 0
+      }
+    },
+    {
+      "at": "2026-12-08T07:27:41.931Z",
+      "event": "client_aborted",
+      "chunk": 1,
+      "error": "AbortError",
+      "progressAfterAbort": {
+        "status": "processing",
+        "processed": 400,
+        "total": 12000,
+        "passRate": 0
+      }
+    },
+    {
+      "at": "2026-12-08T07:27:43.146Z",
+      "event": "client_aborted",
+      "chunk": 2,
+      "error": "AbortError",
+      "progressAfterAbort": {
+        "status": "processing",
+        "processed": 800,
+        "total": 12000,
+        "passRate": 0
+      }
+    },
+    {
+      "at": "2026-12-08T07:27:44.831Z",
+      "event": "chunk",
+      "chunk": 3,
+      "ms": 1685,
+      "status": "processing",
+      "processed": 1200,
+      "total": 12000,
+      "passRate": null
+    },
+    {
+      "at": "2026-12-08T07:27:46.059Z",
+      "event": "chunk",
+      "chunk": 4,
+      "ms": 1228,
+      "status": "processing",
+      "processed": 1600,
+      "total": 12000,
+      "passRate": null
+    },
+    {
+      "at": "2026-12-08T07:27:47.803Z",
+      "event": "overlap",
+      "results": [
+        {
+          "status": "processing",
+          "processed": 2000,
+          "total": 12000,
+          "ms": 1121
+        },
+        {
+          "status": "processing",
+          "processed": 2000,
+          "total": 12000,
+          "ms": 1743
+        },
+        {
+          "status": "processing",
+          "processed": 2000,
+          "total": 12000,
+          "ms": 1619
+        }
+      ]
+    },
+    {
+      "at": "2026-12-08T07:27:48.885Z",
+      "event": "chunk",
+      "chunk": 5,
+      "ms": 1082,
+      "status": "processing",
+      "processed": 2400,
+      "total": 12000,
+      "passRate": null
+    },
+    {
+      "at": "2026-12-08T07:27:49.972Z",
+      "event": "chunk",
+      "chunk": 6,
+      "ms": 1086,
+      "status": "processing",
+      "processed": 2800,
+      "total": 12000,
+      "passRate": null
+    },
+    {
+      "at": "2026-12-08T07:27:51.070Z",
+      "event": "chunk",
+      "chunk": 7,
+      "ms": 1097,
+      "status": "processing",
+      "processed": 3200,
+      "total": 12000,
+      "passRate": null
+    },
+    {
+      "at": "2026-12-08T07:27:51.213Z",
+      "event": "paused",
+      "note": "stopped driving the loop, as a closed tab would",
+      "progress": {
+        "status": "processing",
+        "processed": 3200,
+        "total": 12000,
+        "passRate": 0
+      }
+    },
+    {
+      "at": "2026-12-08T07:27:53.359Z",
+      "event": "resumed",
+      "note": "new client picks up from the stored progress",
+      "progress": {
+        "status": "processing",
+        "processed": 3200,
+        "total": 12000,
+        "passRate": 0
+      }
+    },
+    {
+      "at": "2026-12-08T07:27:54.986Z",
+      "event": "chunk",
+      "chunk": 8,
+      "ms": 1627,
+      "status": "processing",
+      "processed": 3600,
+      "total": 12000,
+      "passRate": null
+    },
+    {
+      "at": "2026-12-08T07:27:56.066Z",
+      "event": "chunk",
+      "chunk": 9,
+      "ms": 1080,
+      "status": "processing",
+      "processed": 4000,
+      "total": 12000,
+      "passRate": null
+    },
+    {
+      "at": "2026-12-08T07:27:57.152Z",
+      "event": "chunk",
+      "chunk": 10,
+      "ms": 1086,
+      "status": "processing",
+      "processed": 4400,
+      "total": 12000,
+      "passRate": null
+    },
+    {
+      "at": "2026-12-08T07:27:58.234Z",
+      "event": "chunk",
+      "chunk": 11,
+      "ms": 1082,
+      "status": "processing",
+      "processed": 4800,
+      "total": 12000,
+      "passRate": null
+    },
+    {
+      "at": "2026-12-08T07:27:59.312Z",
+      "event": "chunk",
+      "chunk": 12,
+      "ms": 1078,
+      "status": "processing",
+      "processed": 5200,
+      "total": 12000,
+      "passRate": null
+    },
+    {
+      "at": "2026-12-08T07:28:00.395Z",
+      "event": "chunk",
+      "chunk": 13,
+      "ms": 1083,
+      "status": "processing",
+      "processed": 5600,
+      "total": 12000,
+      "passRate": null
+    },
+    {
+      "at": "2026-12-08T07:28:01.576Z",
+      "event": "chunk",
+      "chunk": 14,
+      "ms": 1180,
+      "status": "processing",
+      "processed": 6000,
+      "total": 12000,
+      "passRate": null
+    },
+    {
+      "at": "2026-12-08T07:28:02.677Z",
+      "event": "chunk",
+      "chunk": 15,
+      "ms": 1101,
+      "status": "processing",
+      "processed": 6400,
+      "total": 12000,
+      "passRate": null
+    },
+    {
+      "at": "2026-12-08T07:28:03.487Z",
+      "event": "chunk",
+      "chunk": 16,
+      "ms": 810,
+      "status": "processing",
+      "processed": 6800,
+      "total": 12000,
+      "passRate": null
+    },
+    {
+      "at": "2026-12-08T07:28:04.295Z",
+      "event": "chunk",
+      "chunk": 17,
+      "ms": 808,
+      "status": "processing",
+      "processed": 7200,
+      "total": 12000,
+      "passRate": null
+    },
+    {
+      "at": "2026-12-08T07:28:05.105Z",
+      "event": "chunk",
+      "chunk": 18,
+      "ms": 809,
+      "status": "processing",
+      "processed": 7600,
+      "total": 12000,
+      "passRate": null
+    },
+    {
+      "at": "2026-12-08T07:28:05.914Z",
+      "event": "chunk",
+      "chunk": 19,
+      "ms": 809,
+      "status": "processing",
+      "processed": 8000,
+      "total": 12000,
+      "passRate": null
+    },
+    {
+      "at": "2026-12-08T07:28:06.728Z",
+      "event": "chunk",
+      "chunk": 20,
+      "ms": 814,
+      "status": "processing",
+      "processed": 8400,
+      "total": 12000,
+      "passRate": null
+    },
+    {
+      "at": "2026-12-08T07:28:07.540Z",
+      "event": "chunk",
+      "chunk": 21,
+      "ms": 812,
+      "status": "processing",
+      "processed": 8800,
+      "total": 12000,
+      "passRate": null
+    },
+    {
+      "at": "2026-12-08T07:28:08.349Z",
+      "event": "chunk",
+      "chunk": 22,
+      "ms": 809,
+      "status": "processing",
+      "processed": 9200,
+      "total": 12000,
+      "passRate": null
+    },
+    {
+      "at": "2026-12-08T07:28:09.155Z",
+      "event": "chunk",
+      "chunk": 23,
+      "ms": 806,
+      "status": "processing",
+      "processed": 9600,
+      "total": 12000,
+      "passRate": null
+    },
+    {
+      "at": "2026-12-08T07:28:09.966Z",
+      "event": "chunk",
+      "chunk": 24,
+      "ms": 811,
+      "status": "processing",
+      "processed": 10000,
+      "total": 12000,
+      "passRate": null
+    },
+    {
+      "at": "2026-12-08T07:28:10.772Z",
+      "event": "chunk",
+      "chunk": 25,
+      "ms": 806,
+      "status": "processing",
+      "processed": 10400,
+      "total": 12000,
+      "passRate": null
+    },
+    {
+      "at": "2026-12-08T07:28:11.581Z",
+      "event": "chunk",
+      "chunk": 26,
+      "ms": 809,
+      "status": "processing",
+      "processed": 10800,
+      "total": 12000,
+      "passRate": null
+    },
+    {
+      "at": "2026-12-08T07:28:12.394Z",
+      "event": "chunk",
+      "chunk": 27,
+      "ms": 813,
+      "status": "processing",
+      "processed": 11200,
+      "total": 12000,
+      "passRate": null
+    },
+    {
+      "at": "2026-12-08T07:28:13.199Z",
+      "event": "chunk",
+      "chunk": 28,
+      "ms": 805,
+      "status": "processing",
+      "processed": 11600,
+      "total": 12000,
+      "passRate": null
+    },
+    {
+      "at": "2026-12-08T07:28:18.378Z",
+      "event": "chunk",
+      "chunk": 29,
+      "ms": 5179,
+      "status": "ready",
+      "processed": 12000,
+      "total": 12000,
+      "passRate": 80
+    }
+  ]
+}
