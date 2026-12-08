@@ -1,0 +1,350 @@
+{
+  "measuredAt": "2026-12-08T07:29:48.989Z",
+  "base": "http://localhost:3111",
+  "batchId": "653f1fd1f4b04cbbabe466603711c4fb",
+  "sampleSize": 22,
+  "labelledBy": "single annotator (the agent), labels written from the row text before running the checker",
+  "table": [
+    {
+      "check": "language",
+      "positives": 2,
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    {
+      "check": "pii",
+      "positives": 4,
+      "tp": 4,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.8,
+      "recall": 1,
+      "f1": 0.889
+    },
+    {
+      "check": "profanity",
+      "positives": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    {
+      "check": "repetition",
+      "positives": 5,
+      "tp": 2,
+      "fp": 0,
+      "fn": 3,
+      "precision": 1,
+      "recall": 0.4,
+      "f1": 0.571
+    },
+    {
+      "check": "script",
+      "positives": 2,
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    {
+      "check": "shape",
+      "positives": 2,
+      "tp": 2,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.667,
+      "recall": 1,
+      "f1": 0.8
+    }
+  ],
+  "rows": [
+    {
+      "id": "c01",
+      "expected": [],
+      "fired": [],
+      "codes": [],
+      "missed": [],
+      "spurious": []
+    },
+    {
+      "id": "c02",
+      "expected": [],
+      "fired": [],
+      "codes": [],
+      "missed": [],
+      "spurious": []
+    },
+    {
+      "id": "c03",
+      "expected": [],
+      "fired": [],
+      "codes": [],
+      "missed": [],
+      "spurious": []
+    },
+    {
+      "id": "c04",
+      "expected": [],
+      "fired": [],
+      "codes": [],
+      "missed": [],
+      "spurious": []
+    },
+    {
+      "id": "c05",
+      "expected": [],
+      "fired": [],
+      "codes": [],
+      "missed": [],
+      "spurious": []
+    },
+    {
+      "id": "c06",
+      "expected": [],
+      "fired": [],
+      "codes": [],
+      "missed": [],
+      "spurious": []
+    },
+    {
+      "id": "s01",
+      "expected": [
+        "script"
+      ],
+      "fired": [
+        "script"
+      ],
+      "codes": [
+        "script.mixed_latin"
+      ],
+      "missed": [],
+      "spurious": []
+    },
+    {
+      "id": "s02",
+      "expected": [
+        "script"
+      ],
+      "fired": [
+        "script"
+      ],
+      "codes": [
+        "script.mixed_latin"
+      ],
+      "missed": [],
+      "spurious": []
+    },
+    {
+      "id": "l01",
+      "expected": [
+        "language"
+      ],
+      "fired": [
+        "language"
+      ],
+      "codes": [
+        "language.not_arabic"
+      ],
+      "missed": [],
+      "spurious": []
+    },
+    {
+      "id": "l02",
+      "expected": [
+        "language"
+      ],
+      "fired": [
+        "language"
+      ],
+      "codes": [
+        "language.not_arabic"
+      ],
+      "missed": [],
+      "spurious": []
+    },
+    {
+      "id": "r01",
+      "expected": [
+        "repetition"
+      ],
+      "fired": [],
+      "codes": [],
+      "missed": [
+        "repetition"
+      ],
+      "spurious": []
+    },
+    {
+      "id": "r02",
+      "expected": [
+        "repetition"
+      ],
+      "fired": [
+        "repetition",
+        "shape"
+      ],
+      "codes": [
+        "repetition.ngram",
+        "repetition.padding",
+        "shape.length_outlier"
+      ],
+      "missed": [],
+      "spurious": [
+        "shape"
+      ]
+    },
+    {
+      "id": "r03",
+      "expected": [
+        "repetition"
+      ],
+      "fired": [
+        "pii"
+      ],
+      "codes": [
+        "pii.person_name"
+      ],
+      "missed": [
+        "repetition"
+      ],
+      "spurious": [
+        "pii"
+      ]
+    },
+    {
+      "id": "p01",
+      "expected": [
+        "pii"
+      ],
+      "fired": [
+        "pii"
+      ],
+      "codes": [
+        "pii.email"
+      ],
+      "missed": [],
+      "spurious": []
+    },
+    {
+      "id": "p02",
+      "expected": [
+        "pii"
+      ],
+      "fired": [
+        "pii"
+      ],
+      "codes": [
+        "pii.phone"
+      ],
+      "missed": [],
+      "spurious": []
+    },
+    {
+      "id": "p03",
+      "expected": [
+        "pii"
+      ],
+      "fired": [
+        "pii"
+      ],
+      "codes": [
+        "pii.person_name"
+      ],
+      "missed": [],
+      "spurious": []
+    },
+    {
+      "id": "p04",
+      "expected": [
+        "pii"
+      ],
+      "fired": [
+        "pii"
+      ],
+      "codes": [
+        "pii.address"
+      ],
+      "missed": [],
+      "spurious": []
+    },
+    {
+      "id": "f01",
+      "expected": [
+        "profanity"
+      ],
+      "fired": [
+        "profanity"
+      ],
+      "codes": [
+        "profanity.insult"
+      ],
+      "missed": [],
+      "spurious": []
+    },
+    {
+      "id": "h01",
+      "expected": [
+        "shape"
+      ],
+      "fired": [
+        "shape"
+      ],
+      "codes": [
+        "shape.too_short",
+        "shape.length_outlier"
+      ],
+      "missed": [],
+      "spurious": []
+    },
+    {
+      "id": "h02",
+      "expected": [
+        "shape"
+      ],
+      "fired": [
+        "shape"
+      ],
+      "codes": [
+        "shape.too_short",
+        "shape.length_outlier"
+      ],
+      "missed": [],
+      "spurious": []
+    },
+    {
+      "id": "d01",
+      "expected": [
+        "repetition"
+      ],
+      "fired": [],
+      "codes": [],
+      "missed": [
+        "repetition"
+      ],
+      "spurious": []
+    },
+    {
+      "id": "d02",
+      "expected": [
+        "repetition"
+      ],
+      "fired": [
+        "repetition"
+      ],
+      "codes": [
+        "repetition.near_duplicate"
+      ],
+      "missed": [],
+      "spurious": []
+    }
+  ]
+}
