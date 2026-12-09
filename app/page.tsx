@@ -284,6 +284,18 @@ export default function HomePage() {
           </div>
         </div>
 
+        {!me && (
+          <div className="mb-4 rounded-xl border border-amber-400/30 bg-amber-400/[0.07] p-3.5">
+            <p className="text-sm font-bold text-amber-200">إنت مش مسجّل دخول</p>
+            <p className="mt-1 text-xs leading-6 text-amber-100/80">
+              الدفعة هتتحفظ في المتصفح ده بس. لو مسحت بيانات المتصفح، أو فتحت من جهاز تاني، مش هتلاقيها.
+            </p>
+            <Link href="/login" className="btn-primary mt-2.5 inline-block text-[11px]">
+              سجّل دخول واحتفظ بدفعاتك
+            </Link>
+          </div>
+        )}
+
         {mode === 'text' ? (
           <form onSubmit={submitText} className="space-y-4">
             <div className="rounded-xl border border-dashed border-white/20 bg-white/[0.02] p-6 text-center">
@@ -401,13 +413,7 @@ export default function HomePage() {
           {me ? (
             <>الدفعات بتتحفظ في حسابك ({me.email}) وتشوفها من أي جهاز.</>
           ) : (
-            <>
-              من غير حساب الدفعة بتشتغل عادي، بس تاريخها بيتحفظ في المتصفح ده بس.{' '}
-              <Link href="/login" className="text-mint-400 hover:underline">
-                سجّل دخول
-              </Link>{' '}
-              عشان يتحفظ في حسابك.
-            </>
+            <>بتقدر ترفع من غير حساب، بس الدفعة بتفضل على المتصفح ده بس.</>
           )}
         </p>
       </section>
