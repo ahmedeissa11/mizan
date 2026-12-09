@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const SAMPLE = [
   'النهارده نزلت السوق الصبح وجبت طماطم وخيار وبطاطس، والأسعار كانت أرخص من الأسبوع اللي فات بشوية.',
@@ -9,6 +9,11 @@ const SAMPLE = [
 ].join('\n');
 
 const ENDPOINT = '/api/v1/batches';
+
+// The server cannot know the browser's origin, so the first render (server and client alike)
+// uses this canonical one and the effect swaps in the real origin after mount. Rendering
+// window.location.origin during hydration is what caused React error #418.
+const CANONICAL_ORIGIN = process.env.NEXT_PUBLIC_SITE_URL || 'https://mizan-arabic-data-quality.vercel.app';
 
 interface RunLog {
   at: string;
@@ -23,6 +28,11 @@ export function ApiPlayground() {
   const [log, setLog] = useState<RunLog[]>([]);
   const [payload, setPayload] = useState<string | null>(null);
   const [batchId, setBatchId] = useState<string | null>(null);
+  const [origin, setOrigin] = useState(CANONICAL_ORIGIN);
+
+  useEffect(() => {
+    if (window.location.origin && window.location.origin !== origin) setOrigin(window.location.origin);
+  }, [origin]);
 
   const rows = texts
     .split('\n')
@@ -30,7 +40,7 @@ export function ApiPlayground() {
     .filter(Boolean);
 
   const curl = [
-    `curl -X POST ${typeof window === 'undefined' ? '' : window.location.origin}${ENDPOINT} \\`,
+    `curl -X POST ${origin}${ENDPOINT} \\`,
     '  -H "Authorization: Bearer $MIZAN_KEY" \\',
     '  -H "content-type: application/json" \\',
     `  -d '{"texts": ${JSON.stringify(rows)} }'`
