@@ -11,7 +11,7 @@ Started 9 Dec 2026. This file is the handoff: a later run reads it first and con
 | Baseline run on production | done: `runs/baseline.json`, batch deleted after the run |
 | Per-check TP/FP/TN/FN, precision, recall, F1 | done for the baseline: `results/baseline-result.json` |
 | Bug list | baseline disagreements reviewed; see "Baseline findings" below |
-| Fixes + regression tests | round 1 done (dialect connectors, dialect single marker, repetition double-charge): `runs/after-dialect.json` |
+| Fixes + regression tests | round 1 (dialect connectors, single marker, repetition once) and round 2 (phone, profanity context, mixed_latin, inflection) done: `runs/after-dialect.json`, `runs/after-round2.json` |
 | Final Arabic report | not started |
 
 ## Rules that came from Ahmed and are not negotiable
@@ -110,3 +110,44 @@ repetition precision 0.857 -> 0.9.
 
 Ground-truth corrections in round 1: B07/B15 (homoglyph letter must be inside an Arabic word),
 F12 (own text, and it is Egyptian not MSA). Both documented here before the re-run.
+
+## Round 2 after the phone / profanity / mixed_latin fixes (9 Dec 2026, same dataset)
+
+| measure | baseline | round 1 | round 2 |
+|---|---|---|---|
+| verdict agreement | 94.7% | 97.4% | 98.4% |
+| score agreement | 84.2% | 87.4% | 91.6% |
+| exact codes agreement | 82.6% | 85.8% | 90.0% |
+| dialect accuracy | 49.1% | 61.6% | 62.3% |
+| false positives | 30 | 26 | 19 |
+| false negatives | 5 | 3 | 2 |
+
+profanity precision 0.75 -> 1.0 and recall 0.938 -> 1.0 · pii precision 0.815 -> 0.846 ·
+script precision 0.867 -> 0.929 · per category agreement: A 1.0, B 0.905, C 0.941, D 1.0,
+E 1.0, F 1.0, G 1.0, H 1.0.
+
+### What the 19 remaining false positives are
+
+- 11 are `shape.length_outlier` on legitimate long paragraphs and on short single-word rows in a
+  batch that also contains long text. Documented behaviour (3.5 MAD), never fails a row alone.
+  This is the one item that needs Ahmed's decision, not code.
+- 2 are `pii.person_name` on «شهد الاجتماع» and «شهر رمضان» (verb and month read as names).
+  Zero points, so no row changes verdict; still a detection-level false positive.
+- 1 is `pii.person_name` on «محمــد» inside a row whose point is the tatweel (B05), 1 is
+  `script.tatweel` on F13 where the ground truth forgot the tatweel finding (my omission, the
+  engine is right), 1 is a near-duplicate between B11 and A18 which is genuinely a near
+  duplicate, 1 is B21 (name + near duplicate with F13's sentence).
+- The remaining 2 false negatives: C07/C16 label disagreements (engine says ngram, ground truth
+  says repeated_sentence/padding: detection happened, the code differs).
+
+### Next steps, in order
+
+1. Dialect morphology: بـ/بيـ verb prefix, هـ future, اتـ passive, مش/ما...ش negation, plus the
+   common Egyptian function words that are still missing. This is the biggest number left
+   (43 clear Egyptian rows still come back msa).
+2. Decide the length_outlier policy with Ahmed: keep the 6-point warning, raise the threshold,
+   or only flag when the batch is otherwise uniform.
+3. Then the final Arabic report: environment, overall agreement, the per-check table, the
+   functional results (upload, processing, review, auth, export), the bug list with fixes and
+   regression tests, before/after, and what remains unverified (audio checks, concurrent
+   processing, account isolation between two real accounts).
