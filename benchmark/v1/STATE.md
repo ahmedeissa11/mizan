@@ -11,7 +11,7 @@ Started 9 Dec 2026. This file is the handoff: a later run reads it first and con
 | Baseline run on production | done: `runs/baseline.json`, batch deleted after the run |
 | Per-check TP/FP/TN/FN, precision, recall, F1 | done for the baseline: `results/baseline-result.json` |
 | Bug list | baseline disagreements reviewed; see "Baseline findings" below |
-| Fixes + regression tests | not started |
+| Fixes + regression tests | round 1 done (dialect connectors, dialect single marker, repetition double-charge): `runs/after-dialect.json` |
 | Final Arabic report | not started |
 
 ## Rules that came from Ahmed and are not negotiable
@@ -74,3 +74,39 @@ Policy question for Ahmed (documented behaviour, not a bug):
 - shape.length_outlier fires on any row 3.5 MAD from the median, so a legitimate long paragraph
   in a batch of short sentences gets a 6-point warning (10 rows in the baseline). It never fails
   a row on its own.
+
+## Round 1 after the first two fixes (9 Dec 2026, same dataset)
+
+| measure | baseline | after round 1 |
+|---|---|---|
+| verdict agreement | 94.7% | 97.4% |
+| score agreement | 84.2% | 87.4% |
+| exact codes agreement | 82.6% | 85.8% |
+| dialect accuracy (159 clear rows) | 49.1% | 61.6% |
+| false positives | 30 | 26 |
+| false negatives | 5 | 3 |
+
+script recall 0.846 -> 1.0 (the two homoglyph rows now really contain a mixed token),
+repetition precision 0.857 -> 0.9.
+
+### What is still open after round 1
+
+1. Dialect: 43 clear Egyptian rows still come back msa, 6 levantine, 5 unknown. Cause: the
+   marker list is a word list, and Egyptian is carried by prefixes and inflections
+   (بـ/بيـ verb prefix, هـ future, اتـ passive, negation مش/ما...ش) that no word list catches.
+   The next step is morphological markers, not more words. This is the single biggest number
+   left in the report.
+2. shape.length_outlier: 9 of the 26 false positives. Documented behaviour (3.5 MAD), never
+   fails a row alone. Policy question for Ahmed, not a bug.
+3. profanity context: 6 false positives (كلب الحراسة، الأدب العربي، القليل، بايع، حمار وحشي).
+   Needs phrase/context guards, not a bigger dictionary.
+4. pii.phone accepts a bare 10-digit number starting 1[0125] (F16).
+5. script.mixed_latin fires on و+Latin (H07 «وnumpy»).
+6. profanity misses inflections: «فاشلة» vs «فاشل» (G18). Needs the same light stemming the
+   near-duplicate rule already does.
+7. C07/C16 are label disagreements, not misses: the engine reports repetition.ngram (major)
+   where the ground truth says repeated_sentence/padding. Detection happened, the code and the
+   points differ. Decide the label, do not "fix" the detection.
+
+Ground-truth corrections in round 1: B07/B15 (homoglyph letter must be inside an Arabic word),
+F12 (own text, and it is Egyptian not MSA). Both documented here before the re-run.

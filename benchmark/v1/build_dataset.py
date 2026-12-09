@@ -307,7 +307,7 @@ row('F10', 'F', 'السيد محمد أحمد حضر الاجتماع ومعه �
 row('F11', 'F', 'محمد أحمد كتب التقرير ومرماه على المدير قبل نهاية اليوم.', dialect='egyptian',
     exp=['pii.person_name'], pts={'pii.person_name': 6}, note='اسمين ورا بعض: قاعدة تركيبية.')
 row('F12', 'F', 'قابلت مريم في المكتبة الصبح وسألتها عن الكتاب اللي كانت بتدور عليه.',
-    dialect='msa', exp=['pii.person_name'], pts={'pii.person_name': 0},
+    dialect='egyptian', exp=['pii.person_name'], pts={'pii.person_name': 0},
     note='اسم قوي لوحده: flag ب0 نقطة، hint للمراجع، مش سبب رفض.')
 row('F13', 'F', 'محمــد ذهب إلى المكتبة صباح اليوم ليستعير كتاب عن التاريخ.',
     dialect='msa', exp=['pii.person_name'], pts={'pii.person_name': 0},

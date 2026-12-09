@@ -1,0 +1,3504 @@
+{
+ "label": "after-dialect",
+ "ran_at": "2026-12-09T18:14:58+0200",
+ "site": "https://mizan-arabic-data-quality.vercel.app",
+ "batch_id": "4a8cd22db0224ed1ba8bba0eba5738c8",
+ "upload_seconds": 1.72,
+ "process_seconds": 5.12,
+ "status": "ready",
+ "mode": "sentences",
+ "counts": {
+  "pass": 148,
+  "review": 4,
+  "fail": 53
+ },
+ "pass_rate": 72.2,
+ "summary": {
+  "fail": 53,
+  "pass": 148,
+  "audio": null,
+  "total": 205,
+  "checks": [
+   {
+    "check": "script",
+    "flagged": 15
+   },
+   {
+    "check": "language",
+    "flagged": 2
+   },
+   {
+    "check": "repetition",
+    "flagged": 21
+   },
+   {
+    "check": "shape",
+    "flagged": 19
+   },
+   {
+    "check": "audio",
+    "flagged": 0
+   },
+   {
+    "check": "pii",
+    "flagged": 27
+   },
+   {
+    "check": "profanity",
+    "flagged": 20
+   }
+  ],
+  "length": {
+   "max": 221,
+   "min": 0,
+   "p90": 82,
+   "median": 63
+  },
+  "review": 4,
+  "avgScore": 93.9,
+  "dialects": [
+   {
+    "lean": "msa",
+    "rows": 98
+   },
+   {
+    "lean": "egyptian",
+    "rows": 72
+   },
+   {
+    "lean": "unknown",
+    "rows": 17
+   },
+   {
+    "lean": "levantine",
+    "rows": 13
+   },
+   {
+    "lean": "gulf",
+    "rows": 4
+   },
+   {
+    "lean": "mixed",
+    "rows": 1
+   }
+  ],
+  "passRate": 72.2,
+  "duplicates": {
+   "rows": 9,
+   "clusters": 9
+  },
+  "topReasons": [
+   {
+    "code": "shape.length_outlier",
+    "check": "shape",
+    "count": 19,
+    "label": "طول شاذ عن الدفعة",
+    "samples": [
+     54,
+     60,
+     65
+    ],
+    "severity": "minor"
+   },
+   {
+    "code": "profanity.insult",
+    "check": "profanity",
+    "count": 18,
+    "label": "سب خفيف / إهانة",
+    "samples": [
+     130,
+     131,
+     132
+    ],
+    "severity": "minor"
+   },
+   {
+    "code": "pii.person_name",
+    "check": "pii",
+    "count": 10,
+    "label": "اسم شخص محتمل",
+    "samples": [
+     38,
+     105,
+     106
+    ],
+    "severity": "minor"
+   },
+   {
+    "code": "repetition.near_duplicate",
+    "check": "repetition",
+    "count": 9,
+    "label": "سطر شبه مكرر من سطر تاني",
+    "samples": [
+     45,
+     110,
+     119
+    ],
+    "severity": "major"
+   },
+   {
+    "code": "repetition.ngram",
+    "check": "repetition",
+    "count": 8,
+    "label": "تكرار جوّه السطر",
+    "samples": [
+     58,
+     59,
+     64
+    ],
+    "severity": "major"
+   },
+   {
+    "code": "pii.phone",
+    "check": "pii",
+    "count": 7,
+    "label": "رقم موبايل",
+    "samples": [
+     96,
+     97,
+     98
+    ],
+    "severity": "major"
+   },
+   {
+    "code": "script.invisible_chars",
+    "check": "script",
+    "count": 7,
+    "label": "حروف غير مرئية",
+    "samples": [
+     35,
+     36,
+     37
+    ],
+    "severity": "major"
+   },
+   {
+    "code": "shape.too_short",
+    "check": "shape",
+    "count": 7,
+    "label": "سطر قصير جدًا",
+    "samples": [
+     84,
+     86,
+     88
+    ],
+    "severity": "minor"
+   },
+   {
+    "code": "shape.single_token",
+    "check": "shape",
+    "count": 4,
+    "label": "كلمة واحدة (سياق مش كافي)",
+    "samples": [
+     86,
+     87,
+     88
+    ],
+    "severity": "info"
+   },
+   {
+    "code": "pii.email",
+    "check": "pii",
+    "count": 3,
+    "label": "بريد إلكتروني",
+    "samples": [
+     99,
+     117,
+     124
+    ],
+    "severity": "major"
+   }
+  ],
+  "medianScore": 100
+ },
+ "rows": [
+  {
+   "index": 0,
+   "text": "ذهبت إلى المكتبة صباح اليوم لاستعارة كتاب جديد عن تاريخ العلوم عند العرب.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 73
+  },
+  {
+   "index": 1,
+   "text": "الاجتماع الوزاري ناقش خطة التنمية الاقتصادية للسنوات الخمس القادمة وخرج بعدة توصيات.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 84
+  },
+  {
+   "index": 2,
+   "text": "بدأت الشركة في تطوير نظام جديد لإدارة المخزون يعتمد على قراءة الباركود لحظيًا.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 78
+  },
+  {
+   "index": 3,
+   "text": "هذا النص يشرح كيفية إعداد خادم بريد إلكتروني آمن داخل شبكة محلية صغيرة.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 71
+  },
+  {
+   "index": 4,
+   "text": "إحنا كنا قاعدين في القهوة بنتكلم عن الشغل الجديد اللي هنبدأ فيه الأسبوع الجاي.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.93,
+   "chars": 78
+  },
+  {
+   "index": 5,
+   "text": "مش عارف ليه الناس بتستعجل على حاجة لسه محتاجة وقت عشان تظبط صح من أول مرة.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.86,
+   "chars": 74
+  },
+  {
+   "index": 6,
+   "text": "النهارده الجو حر شوية، فخلينا نأجل المشوار للبكرة الصبح بدري قبل الزحمة.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 72
+  },
+  {
+   "index": 7,
+   "text": "شلونك يا طيب؟ اليوم بنراجع ملفات المشروع وبعدين نطلع نتغدى مع الفريق كله.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "gulf",
+   "dialect_confidence": 0.74,
+   "chars": 73
+  },
+  {
+   "index": 8,
+   "text": "الحين صار لازم نرتب الشغل قبل نهاية الأسبوع عشان ما يتأخر التسليم على العميل.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 77
+  },
+  {
+   "index": 9,
+   "text": "كيفك اليوم؟ بدي رتب الأوراق قبل ما نروح على الاجتماع بكير شوي عن الموعد.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "levantine",
+   "dialect_confidence": 0.8,
+   "chars": 72
+  },
+  {
+   "index": 10,
+   "text": "هلق صار لازم نخلص الشغل منيح قبل ما يجي المدير ويتأكد من كل الأرقام.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "levantine",
+   "dialect_confidence": 0.2,
+   "chars": 68
+  },
+  {
+   "index": 11,
+   "text": "المشروع ده اتأخر أسبوعين بسبب مشاكل في السيرفر، والحل كان زيادة عدد النسخ الاحتياطية.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 85
+  },
+  {
+   "index": 12,
+   "text": "تقرير المراجعة الشهرية بيوضح إن عدد السطور اللي فيها مشاكل قل بنسبة عشرين في المية.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 83
+  },
+  {
+   "index": 13,
+   "text": "استخدمنا مكتبة pandas في تحليل البيانات، وبعدها طلعنا النتايج على شكل تقرير بسيط.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 81
+  },
+  {
+   "index": 14,
+   "text": "الفريق كتب unit tests للدوال الجديدة قبل ما يعمل deploy على السيرفر.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 68
+  },
+  {
+   "index": 15,
+   "text": "بنستخدم Docker في التشغيل، وبنحفظ الـ logs في ملف منفصل لكل يوم.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 64
+  },
+  {
+   "index": 16,
+   "text": "التقرير السنوي بيوضح إن الإيرادات زادت خمسة وعشرين في المية عن السنة اللي فاتت.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 79
+  },
+  {
+   "index": 17,
+   "text": "الفريق اتفق على تأجيل قرار الشراء لحد ما تخلص مراجعة الميزانية الجديدة.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 71
+  },
+  {
+   "index": 18,
+   "text": "المحاضرة اتكلمت عن تاريخ الأندلس وازاي انتقلت العلوم من قرطبة لباقي أوروبا.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 75
+  },
+  {
+   "index": 19,
+   "text": "الطقس جميل النهارده والجو مناسب للخروج مع الأصدقاء بعد الضهر.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 61
+  },
+  {
+   "index": 20,
+   "text": "الزراعة في الوادي تعتمد على مياه النيل منذ آلاف السنين وتطورت أدواتها كثيرًا.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 77
+  },
+  {
+   "index": 21,
+   "text": "تتطلب إدارة المشاريع الكبيرة تنسيقًا دقيقًا بين الفرق وتواصلًا مستمرًا مع أصحاب المصلحة.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 88
+  },
+  {
+   "index": 22,
+   "text": "قررت اللجنة تأجيل القرار النهائي حتى تتوفر نتائج الدراسة الميدانية كاملة.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 73
+  },
+  {
+   "index": 23,
+   "text": "المستخدم يقدر يرفع ملف CSV من صفحة الرفع، وبعد كده يشوف النتيجة سطر بسطر.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 73
+  },
+  {
+   "index": 24,
+   "text": "لو النت قطع في نص الرفع، الموقع بيرجع يكمل من المكان اللي وقف عنده.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 67
+  },
+  {
+   "index": 25,
+   "text": "الشغل خلص والنتيجة طلعت أحسن من المتوقع بكتير على كل المقاييس.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "levantine",
+   "dialect_confidence": 0.2,
+   "chars": 62
+  },
+  {
+   "index": 26,
+   "text": "بنتعلم من الأخطاء اللي بنعملها، وكل مرة بنحاول نعمل حاجة أحسن من اللي قبلها.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.74,
+   "chars": 76
+  },
+  {
+   "index": 27,
+   "text": "الماء عنصر أساسي في حياة الكائنات الحية، ولا يمكن لأي كائن أن يستغني عنه.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 73
+  },
+  {
+   "index": 28,
+   "text": "الشمس تشرق من الشرق وتغرب في الغرب، وهي مصدر الضوء والحرارة لكوكب الأرض.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 72
+  },
+  {
+   "index": 29,
+   "text": "التعليم الجيد يحتاج معلمين مدربين ومناهج محدثة وبيئة مدرسية آمنة للطلاب.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 72
+  },
+  {
+   "index": 30,
+   "text": "خلصنا المراجعة الأسبوعية وطلعنا بثلاث نقاط محتاجة متابعة الأسبوع الجاي.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 71
+  },
+  {
+   "index": 31,
+   "text": "البرنامج بيراجع الملف كله في ثواني وبيقولك أنهي سطور محتاجة مراجعة بشرية.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 73
+  },
+  {
+   "index": 32,
+   "text": "العميل طلب تعديلات على تصميم الصفحة الرئيسية وحدد موعد اجتماع الأسبوع الجاي.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 76
+  },
+  {
+   "index": 33,
+   "text": "سافرنا القاهرة بالقطر الصبح ووصلنا قبل الظهر، والمشوار كان مريح جدًا.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 69
+  },
+  {
+   "index": 34,
+   "text": "هذا النص فيه حرف تالف � في المنتصف ولا بد من إصلاحه قبل التدريب.",
+   "score": 60,
+   "verdict": "fail",
+   "codes": [
+    "script.broken_encoding"
+   ],
+   "findings": [
+    {
+     "code": "script.broken_encoding",
+     "severity": "critical",
+     "points": 40,
+     "span": "�"
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 64
+  },
+  {
+   "index": 35,
+   "text": "هذه​جملة فيها مسافة صفرية مخفية بين الكلمات ولا تظهر للعين.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "script.invisible_chars"
+   ],
+   "findings": [
+    {
+     "code": "script.invisible_chars",
+     "severity": "major",
+     "points": 15,
+     "span": "​"
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 59
+  },
+  {
+   "index": 36,
+   "text": "علامة اتجاه مخفية ‏ هنا بتكسر المطابقة بين النص والنسخة المخزنة.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "script.invisible_chars"
+   ],
+   "findings": [
+    {
+     "code": "script.invisible_chars",
+     "severity": "major",
+     "points": 15,
+     "span": "‏"
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 64
+  },
+  {
+   "index": 37,
+   "text": "نص فيه تحكم اتجاه غير معتاد ‮ يعكس ترتيب العرض على الشاشة.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "script.invisible_chars"
+   ],
+   "findings": [
+    {
+     "code": "script.invisible_chars",
+     "severity": "major",
+     "points": 15,
+     "span": "‮"
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 58
+  },
+  {
+   "index": 38,
+   "text": "محمـــــد ذهب إلى الســـوق ليشتري بعـــض الأشياء الضرورية للبيت.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "pii.person_name",
+    "script.tatweel"
+   ],
+   "findings": [
+    {
+     "code": "script.tatweel",
+     "severity": "minor",
+     "points": 6,
+     "span": "ـ"
+    },
+    {
+     "code": "pii.person_name",
+     "severity": "minor",
+     "points": 0,
+     "span": "محمـــــد"
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 64
+  },
+  {
+   "index": 39,
+   "text": "بندرس إضافة فحص جديد للكشف عن الأسماء العربية في الداتا قبل التدريب.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 68
+  },
+  {
+   "index": 40,
+   "text": "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ وَالصَّلَاةُ عَلَى رَسُولِهِ الْكَرِيمِ.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "script.diacritics"
+   ],
+   "findings": [
+    {
+     "code": "script.diacritics",
+     "severity": "minor",
+     "points": 6,
+     "span": "ْ"
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 78
+  },
+  {
+   "index": 41,
+   "text": "هذه كلМة فيها حرف كيريلي بدل الميم العربي في وسط الجملة.",
+   "score": 60,
+   "verdict": "fail",
+   "codes": [
+    "script.homoglyph"
+   ],
+   "findings": [
+    {
+     "code": "script.homoglyph",
+     "severity": "critical",
+     "points": 40,
+     "span": "كلМة"
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 56
+  },
+  {
+   "index": 42,
+   "text": "الملف جاهز للتحميl الآن ونحتاج مراجعة سريعة قبل التسليم.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "script.mixed_latin"
+   ],
+   "findings": [
+    {
+     "code": "script.mixed_latin",
+     "severity": "major",
+     "points": 15,
+     "span": "للتحميl"
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 56
+  },
+  {
+   "index": 43,
+   "text": "كتب الطالب الدرسَ في دفتره ثم رجع إلى البيت قبل المغرب.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 55
+  },
+  {
+   "index": 44,
+   "text": "انتهى الاجتماع في الساعة ٢:٣٠ بعد الظهر واتفقنا على الخطة الجديدة.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 66
+  },
+  {
+   "index": 45,
+   "text": "الطقس جميل اليوم ☀️ والجو مناسب للخروج مع الأصدقاء بعد الضهر.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "repetition.near_duplicate"
+   ],
+   "findings": [
+    {
+     "code": "repetition.near_duplicate",
+     "severity": "major",
+     "points": 15,
+     "span": null
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 61
+  },
+  {
+   "index": 46,
+   "text": "الملف اتراجع والبيانات اتظبطت والتقرير اتبعت للعميل في نفس اليوم.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 65
+  },
+  {
+   "index": 47,
+   "text": "كلمة فيها شرطة ناعمة مخفية ­ بين الحروف لا تظهر في المحرر.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "script.invisible_chars"
+   ],
+   "findings": [
+    {
+     "code": "script.invisible_chars",
+     "severity": "major",
+     "points": 15,
+     "span": "­"
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 58
+  },
+  {
+   "index": 48,
+   "text": "بدأ‎ النص بعلامة اتجاه قسرية في أوله فاختلط الترتيب.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "script.invisible_chars"
+   ],
+   "findings": [
+    {
+     "code": "script.invisible_chars",
+     "severity": "major",
+     "points": 15,
+     "span": "‎"
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 52
+  },
+  {
+   "index": 49,
+   "text": "التقرير اتصدّر بصيغة PDF والملفات المرفقة كانت بصيغة XLSX عادية.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 64
+  },
+  {
+   "index": 50,
+   "text": "كلمΟ فيها حرف يوناني بدل الحرف العربي في وسط الجملة تمامًا.",
+   "score": 60,
+   "verdict": "fail",
+   "codes": [
+    "script.homoglyph"
+   ],
+   "findings": [
+    {
+     "code": "script.homoglyph",
+     "severity": "critical",
+     "points": 40,
+     "span": "كلمΟ"
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 59
+  },
+  {
+   "index": 51,
+   "text": "كلمتان موصولتان بحرف غير مرئي ZWNJ‌ بينهما داخل نفس السطر.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "script.invisible_chars"
+   ],
+   "findings": [
+    {
+     "code": "script.invisible_chars",
+     "severity": "major",
+     "points": 15,
+     "span": "‌"
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 58
+  },
+  {
+   "index": 52,
+   "text": "جملة فيها Word Joiner ⁠ بين كلمتين وده بيمنع فصل الكلمات.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "script.invisible_chars"
+   ],
+   "findings": [
+    {
+     "code": "script.invisible_chars",
+     "severity": "major",
+     "points": 15,
+     "span": "⁠"
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 57
+  },
+  {
+   "index": 53,
+   "text": "الميزانية الجديدة خصصت مبلغ أكبر للتدريب وقللت مصروف السفر للخارج.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 66
+  },
+  {
+   "index": 54,
+   "text": "الاجتماع الأسبوعي ناقش خطة العمل القادمة لمدة ساعة تقريبًا، ثم كتبنا محـــضرًا قصيرًا يوضح القرارات المهمة والتوصيات التي خرجنا بها، ووزّعناه على كل أعضاء الفريق حتى يكون الجميع على علم بالتفاصيل قبل بداية الأسبوع الجديد.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "shape.length_outlier"
+   ],
+   "findings": [
+    {
+     "code": "shape.length_outlier",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.25,
+   "chars": 221
+  },
+  {
+   "index": 55,
+   "text": "قال لي: «الملف خلص»، وبعدها سألني: هل راجعته؟ قلت له: أيوه، كله تمام.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "levantine",
+   "dialect_confidence": 0.2,
+   "chars": 69
+  },
+  {
+   "index": 56,
+   "text": "شغّلنا المشروع على Google Cloud وحفظنا النتايج في ملف واحد كبير.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 64
+  },
+  {
+   "index": 57,
+   "text": "جميل جميل جميل المنظر في الصباح الباكر عند البحر مع النسيم الخفيف.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 66
+  },
+  {
+   "index": 58,
+   "text": "بدأ الاجتماع في الصباح ثم ناقش الفريق الخطة، وبعد ذلك بدأ الاجتماع في الصباح.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "repetition.ngram"
+   ],
+   "findings": [
+    {
+     "code": "repetition.ngram",
+     "severity": "major",
+     "points": 15,
+     "span": null
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 77
+  },
+  {
+   "index": 59,
+   "text": "مراجعة الملف ضرورية قبل التسليم، مراجعة الملف ضرورية دائمًا، مراجعة الملف ضرورية للجميع.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "repetition.ngram"
+   ],
+   "findings": [
+    {
+     "code": "repetition.ngram",
+     "severity": "major",
+     "points": 15,
+     "span": null
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 88
+  },
+  {
+   "index": 60,
+   "text": "الاجتماع الوزاري ناقش خطة التنمية الاقتصادية للسنوات الخمس القادمة وخرج بعدة توصيات، أهمها زيادة الاستثمار في التعليم الفني وتوسيع برامج التدريب المهني للشباب، مع ربط المناهج باحتياجات سوق العمل المحلي والإقليمي.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "shape.length_outlier"
+   ],
+   "findings": [
+    {
+     "code": "shape.length_outlier",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 212
+  },
+  {
+   "index": 61,
+   "text": "التقرير جاهز للمراجعة النهائية. التقرير جاهز للمراجعة النهائية.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "repetition.repeated_sentence"
+   ],
+   "findings": [
+    {
+     "code": "repetition.repeated_sentence",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 63
+  },
+  {
+   "index": 62,
+   "text": "البيانات ناقصة في الملف ده. البيانات ناقصة في الملف ده. البيانات ناقصة في الملف ده.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "repetition.padding"
+   ],
+   "findings": [
+    {
+     "code": "repetition.padding",
+     "severity": "major",
+     "points": 15,
+     "span": null
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 83
+  },
+  {
+   "index": 63,
+   "text": "الاجتماع انتهى بسرعة! الاجتماع انتهى بسرعة؟",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "repetition.repeated_sentence"
+   ],
+   "findings": [
+    {
+     "code": "repetition.repeated_sentence",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    }
+   ],
+   "dialect": "unknown",
+   "dialect_confidence": 0.2,
+   "chars": 43
+  },
+  {
+   "index": 64,
+   "text": "الفريق عمل شغل كويس   الفريق عمل شغل كويس",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "repetition.ngram"
+   ],
+   "findings": [
+    {
+     "code": "repetition.ngram",
+     "severity": "major",
+     "points": 15,
+     "span": null
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 41
+  },
+  {
+   "index": 65,
+   "text": "في الفترة الأخيرة زاد الطلب على الطاقة الشمسية، وارتفعت أسعار الألواح في السوق المحلي، فبدأ الناس يفكروا في الحلول البديلة بجدية أكبر من قبل.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "shape.length_outlier"
+   ],
+   "findings": [
+    {
+     "code": "shape.length_outlier",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 141
+  },
+  {
+   "index": 66,
+   "text": "نزلنا السوق الصبح واشترينا خضار وفاكهة، وبعدها رحنا القهوة وقعدنا نتكلم شوية، وفي الآخر رجعنا البيت بدري.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 105
+  },
+  {
+   "index": 67,
+   "text": "الطلاب رجعوا من الرحلة وهم مبسوطين جدًا وحكوا لكل أصحابهم عن اللي شافوه.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 72
+  },
+  {
+   "index": 68,
+   "text": "الخطة اتغيرت الخطة اتغيرت الخطة اتغيرت الخطة اتغيرت الخطة اتغيرت الخطة اتغيرت",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "repetition.ngram"
+   ],
+   "findings": [
+    {
+     "code": "repetition.ngram",
+     "severity": "major",
+     "points": 15,
+     "span": null
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 77
+  },
+  {
+   "index": 69,
+   "text": "في بداية المشروع قسمنا الشغل على تلات فرق، وكل فريق كان مسؤول عن جزء واضح، وبعد أسبوعين راجعنا التقدم وعدّلنا الخطة، وبعد كده قسمنا الشغل على تلات فرق تاني بشكل مختلف شوية عشان نوازن الحمل.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "shape.length_outlier"
+   ],
+   "findings": [
+    {
+     "code": "shape.length_outlier",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.8,
+   "chars": 189
+  },
+  {
+   "index": 70,
+   "text": "الملف كبير جدا جدا جدا والمراجعة محتاجة وقت أطول شوية.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 54
+  },
+  {
+   "index": 71,
+   "text": "المستخدم بيرفع الملف من صفحة الرفع. المستخدم يقدر يرفع الملف من صفحة الرفع بسهولة.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "repetition.ngram"
+   ],
+   "findings": [
+    {
+     "code": "repetition.ngram",
+     "severity": "major",
+     "points": 15,
+     "span": null
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 82
+  },
+  {
+   "index": 72,
+   "text": "بنحسب نسبة الحروف العربية في السطر، وبعدها بنرجّح اللهجة بعدّ كلمات دالة معروفة، والنتيجة بتظهر مع درجة ثقة.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 108
+  },
+  {
+   "index": 73,
+   "text": "أكدنا على ضرورة المراجعة، أكدنا على ضرورة المراجعة، أكدنا على ضرورة المراجعة، قبل التسليم.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "repetition.ngram"
+   ],
+   "findings": [
+    {
+     "code": "repetition.ngram",
+     "severity": "major",
+     "points": 15,
+     "span": null
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 90
+  },
+  {
+   "index": 74,
+   "text": "المشروع متأخر. المشروع متأخر. المشروع متأخر. المشروع متأخر.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "repetition.ngram"
+   ],
+   "findings": [
+    {
+     "code": "repetition.ngram",
+     "severity": "major",
+     "points": 15,
+     "span": null
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 59
+  },
+  {
+   "index": 75,
+   "text": "الملف اتفتح مرتين عشان نتأكد من الأرقام قبل ما نبعت التقرير للعميل.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 67
+  },
+  {
+   "index": 76,
+   "text": "راجعنا الأرقام كلها، وبعدين راجعنا الأرقام كلها تاني مع المدير قبل الاجتماع.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "gulf",
+   "dialect_confidence": 0.2,
+   "chars": 76
+  },
+  {
+   "index": 77,
+   "text": "كل صباح بنفتح الملفات ونرتبها حسب التاريخ، وبعدها بنراجع السطور اللي فيها مشاكل، وفي آخر اليوم بنكتب ملخص صغير عن اللي اتعمل.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "shape.length_outlier"
+   ],
+   "findings": [
+    {
+     "code": "shape.length_outlier",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 125
+  },
+  {
+   "index": 78,
+   "text": "قبل ما نبدأ لازم نتفق على الشغل المطلوب بالظبط، وبعدها نوزع المهام، وفي النهاية نتفق على الشغل المطلوب بالظبط تاني عشان مفيش لبس.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "shape.length_outlier"
+   ],
+   "findings": [
+    {
+     "code": "shape.length_outlier",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.74,
+   "chars": 129
+  },
+  {
+   "index": 79,
+   "text": "الفريق اجتمع يوم الأحد وناقش أولويات الشهر، وفي نفس اليوم كتبنا ملاحظات الاجتماع ووزعناها على الأعضاء، والفريق اجتمع تاني يوم الثلاثاء عشان يحدد المسؤوليات، وبعدها بدأ التنفيذ فعليًا في نفس الأسبوع.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "shape.length_outlier"
+   ],
+   "findings": [
+    {
+     "code": "shape.length_outlier",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 198
+  },
+  {
+   "index": 80,
+   "text": "الملف اتقرا بنجاح. البيانات سليمة تمامًا. الملف اتقرا بنجاح.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "repetition.repeated_sentence"
+   ],
+   "findings": [
+    {
+     "code": "repetition.repeated_sentence",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 60
+  },
+  {
+   "index": 81,
+   "text": "خرجنا من البيت بدري، ومشينا على الكورنيش، وشربنا قهوة، ورجعنا قبل ما الدنيا تزحم.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 81
+  },
+  {
+   "index": 82,
+   "text": "لا لا لا لا لا لا نعم نعم نعم",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "repetition.ngram"
+   ],
+   "findings": [
+    {
+     "code": "repetition.ngram",
+     "severity": "major",
+     "points": 15,
+     "span": null
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 29
+  },
+  {
+   "index": 83,
+   "text": "",
+   "score": 54,
+   "verdict": "fail",
+   "codes": [
+    "shape.empty",
+    "shape.length_outlier"
+   ],
+   "findings": [
+    {
+     "code": "shape.empty",
+     "severity": "critical",
+     "points": 40,
+     "span": null
+    },
+    {
+     "code": "shape.length_outlier",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    }
+   ],
+   "dialect": "unknown",
+   "dialect_confidence": 0.1,
+   "chars": 0
+  },
+  {
+   "index": 84,
+   "text": "مرحبا بالعالم",
+   "score": 88,
+   "verdict": "pass",
+   "codes": [
+    "shape.length_outlier",
+    "shape.too_short"
+   ],
+   "findings": [
+    {
+     "code": "shape.too_short",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    },
+    {
+     "code": "shape.length_outlier",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    }
+   ],
+   "dialect": "unknown",
+   "dialect_confidence": 0.1,
+   "chars": 13
+  },
+  {
+   "index": 85,
+   "text": "الجو جميل جدا والدنيا هادية",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "unknown",
+   "dialect_confidence": 0.2,
+   "chars": 27
+  },
+  {
+   "index": 86,
+   "text": "كتاب",
+   "score": 88,
+   "verdict": "review",
+   "codes": [
+    "shape.length_outlier",
+    "shape.single_token",
+    "shape.too_short"
+   ],
+   "findings": [
+    {
+     "code": "shape.too_short",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    },
+    {
+     "code": "shape.single_token",
+     "severity": "info",
+     "points": 0,
+     "span": null
+    },
+    {
+     "code": "shape.length_outlier",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    }
+   ],
+   "dialect": "unknown",
+   "dialect_confidence": 0.1,
+   "chars": 4
+  },
+  {
+   "index": 87,
+   "text": "الكهرومغناطيسية",
+   "score": 94,
+   "verdict": "review",
+   "codes": [
+    "shape.length_outlier",
+    "shape.single_token"
+   ],
+   "findings": [
+    {
+     "code": "shape.single_token",
+     "severity": "info",
+     "points": 0,
+     "span": null
+    },
+    {
+     "code": "shape.length_outlier",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    }
+   ],
+   "dialect": "unknown",
+   "dialect_confidence": 0.1,
+   "chars": 15
+  },
+  {
+   "index": 88,
+   "text": "الاستقلالية",
+   "score": 88,
+   "verdict": "review",
+   "codes": [
+    "shape.length_outlier",
+    "shape.single_token",
+    "shape.too_short"
+   ],
+   "findings": [
+    {
+     "code": "shape.too_short",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    },
+    {
+     "code": "shape.single_token",
+     "severity": "info",
+     "points": 0,
+     "span": null
+    },
+    {
+     "code": "shape.length_outlier",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    }
+   ],
+   "dialect": "unknown",
+   "dialect_confidence": 0.1,
+   "chars": 11
+  },
+  {
+   "index": 89,
+   "text": "هذا النص طويل نسبيًا عن باقي السطور لأنه بيشرح فكرة كاملة في جملة واحدة مترابطة.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 80
+  },
+  {
+   "index": 90,
+   "text": "الملف اتفتح والبيانات اتقرأت والنتيجة ظهرت في أقل من دقيقة.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 59
+  },
+  {
+   "index": 91,
+   "text": "بنراجع السطور واحد واحد وبنسجل كل ملاحظة مع رقم السطر عشان المراجعة تبقى سهلة.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 78
+  },
+  {
+   "index": 92,
+   "text": "القرار اتأجل للاجتماع الجاي.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "unknown",
+   "dialect_confidence": 0.2,
+   "chars": 28
+  },
+  {
+   "index": 93,
+   "text": "",
+   "score": 54,
+   "verdict": "fail",
+   "codes": [
+    "shape.empty",
+    "shape.length_outlier"
+   ],
+   "findings": [
+    {
+     "code": "shape.empty",
+     "severity": "critical",
+     "points": 40,
+     "span": null
+    },
+    {
+     "code": "shape.length_outlier",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    }
+   ],
+   "dialect": "unknown",
+   "dialect_confidence": 0.1,
+   "chars": 0
+  },
+  {
+   "index": 94,
+   "text": "...!!!",
+   "score": 88,
+   "verdict": "review",
+   "codes": [
+    "shape.length_outlier",
+    "shape.single_token",
+    "shape.too_short"
+   ],
+   "findings": [
+    {
+     "code": "shape.too_short",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    },
+    {
+     "code": "shape.single_token",
+     "severity": "info",
+     "points": 0,
+     "span": null
+    },
+    {
+     "code": "shape.length_outlier",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    }
+   ],
+   "dialect": "unknown",
+   "dialect_confidence": 0.1,
+   "chars": 6
+  },
+  {
+   "index": 95,
+   "text": "الجو حر",
+   "score": 88,
+   "verdict": "pass",
+   "codes": [
+    "shape.length_outlier",
+    "shape.too_short"
+   ],
+   "findings": [
+    {
+     "code": "shape.too_short",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    },
+    {
+     "code": "shape.length_outlier",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    }
+   ],
+   "dialect": "unknown",
+   "dialect_confidence": 0.1,
+   "chars": 7
+  },
+  {
+   "index": 96,
+   "text": "كلمني على 01012345678 لما توصل عشان أفتحلك الباب.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "pii.phone"
+   ],
+   "findings": [
+    {
+     "code": "pii.phone",
+     "severity": "major",
+     "points": 15,
+     "span": "01012345678"
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 49
+  },
+  {
+   "index": 97,
+   "text": "رقم الواتساب بتاعي هو +201012345678 وممكن تراسلني عليه في أي وقت.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "pii.phone"
+   ],
+   "findings": [
+    {
+     "code": "pii.phone",
+     "severity": "major",
+     "points": 15,
+     "span": "+201012345678"
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 65
+  },
+  {
+   "index": 98,
+   "text": "الرقم القديم كان 010 1234 5678 ومبقاش شغال من سنة.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "pii.phone"
+   ],
+   "findings": [
+    {
+     "code": "pii.phone",
+     "severity": "major",
+     "points": 15,
+     "span": "010 1234 5678"
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 50
+  },
+  {
+   "index": 99,
+   "text": "ابعت الملف على ahmed.test@example.com وخلّي نسخة عندك.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "pii.email"
+   ],
+   "findings": [
+    {
+     "code": "pii.email",
+     "severity": "major",
+     "points": 15,
+     "span": "ahmed.test@example.com"
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 54
+  },
+  {
+   "index": 100,
+   "text": "الرقم القومي اللي في الاستمارة 29801011234567 ومحتاج مراجعة.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "pii.national_id"
+   ],
+   "findings": [
+    {
+     "code": "pii.national_id",
+     "severity": "major",
+     "points": 15,
+     "span": "•••• 4567"
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 60
+  },
+  {
+   "index": 101,
+   "text": "دفعنا بالكارت 4111111111111111 والفاتورة اتسجلت في النظام.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "pii.card"
+   ],
+   "findings": [
+    {
+     "code": "pii.card",
+     "severity": "major",
+     "points": 15,
+     "span": "•••• 1111"
+    }
+   ],
+   "dialect": "unknown",
+   "dialect_confidence": 0.2,
+   "chars": 58
+  },
+  {
+   "index": 102,
+   "text": "الرقم 4111111111111112 شكله زي الكارت بس مش صحيح رياضيًا.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.93,
+   "chars": 57
+  },
+  {
+   "index": 103,
+   "text": "حولنا المبلغ على حساب EG380019000500000000263180002 ووصل في نفس اليوم.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "pii.iban"
+   ],
+   "findings": [
+    {
+     "code": "pii.iban",
+     "severity": "major",
+     "points": 15,
+     "span": "EG380019000500000000263180002"
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 70
+  },
+  {
+   "index": 104,
+   "text": "العنوان هو شارع الجيش، عمارة 12، الدور التالت، الشقة 5.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "pii.address"
+   ],
+   "findings": [
+    {
+     "code": "pii.address",
+     "severity": "major",
+     "points": 15,
+     "span": "شارع الجيش، عمارة 12،"
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 55
+  },
+  {
+   "index": 105,
+   "text": "السيد محمد أحمد حضر الاجتماع ومعه ملفات المشروع كاملة.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "pii.person_name"
+   ],
+   "findings": [
+    {
+     "code": "pii.person_name",
+     "severity": "minor",
+     "points": 6,
+     "span": "السيد محمد أحمد"
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 54
+  },
+  {
+   "index": 106,
+   "text": "محمد أحمد كتب التقرير ومرماه على المدير قبل نهاية اليوم.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "pii.person_name"
+   ],
+   "findings": [
+    {
+     "code": "pii.person_name",
+     "severity": "minor",
+     "points": 6,
+     "span": "محمد أحمد"
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 56
+  },
+  {
+   "index": 107,
+   "text": "قابلت مريم في المكتبة الصبح وسألتها عن الكتاب اللي كانت بتدور عليه.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [
+    "pii.person_name"
+   ],
+   "findings": [
+    {
+     "code": "pii.person_name",
+     "severity": "minor",
+     "points": 0,
+     "span": "مريم"
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 67
+  },
+  {
+   "index": 108,
+   "text": "محمــد ذهب إلى المكتبة صباح اليوم ليستعير كتاب عن التاريخ.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "pii.person_name",
+    "script.tatweel"
+   ],
+   "findings": [
+    {
+     "code": "script.tatweel",
+     "severity": "minor",
+     "points": 6,
+     "span": "ـ"
+    },
+    {
+     "code": "pii.person_name",
+     "severity": "minor",
+     "points": 0,
+     "span": "محمــد"
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 58
+  },
+  {
+   "index": 109,
+   "text": "شهد الاجتماع عدد من الخبراء وخرجوا بقرارات واضحة للفترة الجاية.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [
+    "pii.person_name"
+   ],
+   "findings": [
+    {
+     "code": "pii.person_name",
+     "severity": "minor",
+     "points": 0,
+     "span": "شهد"
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 63
+  },
+  {
+   "index": 110,
+   "text": "الفريق اتفق على تأجيل قرار البيع لحد ما تخلص مراجعة الميزانية الجديدة.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "repetition.near_duplicate"
+   ],
+   "findings": [
+    {
+     "code": "repetition.near_duplicate",
+     "severity": "major",
+     "points": 15,
+     "span": null
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 70
+  },
+  {
+   "index": 111,
+   "text": "شهر رمضان الجاي هيبقى فيه مواعيد عمل مختلفة للشركة.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [
+    "pii.person_name"
+   ],
+   "findings": [
+    {
+     "code": "pii.person_name",
+     "severity": "minor",
+     "points": 0,
+     "span": "رمضان"
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 51
+  },
+  {
+   "index": 112,
+   "text": "رقم أمر الشراء 1234567890 اتسجل في النظام ومحتاج مطابقة.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "pii.phone"
+   ],
+   "findings": [
+    {
+     "code": "pii.phone",
+     "severity": "major",
+     "points": 15,
+     "span": "1234567890"
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 56
+  },
+  {
+   "index": 113,
+   "text": "المشروع بدأ في عام 2024 وخلص في 2025 بعد تمديد واحد.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "levantine",
+   "dialect_confidence": 0.2,
+   "chars": 52
+  },
+  {
+   "index": 114,
+   "text": "كود الفاتورة INV-2024-0091 اتطابق مع السجل ومفيش فرق.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 53
+  },
+  {
+   "index": 115,
+   "text": "العنوان في ميدان التحرير، جنب البنك الكبير، الدور الأول.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "pii.address"
+   ],
+   "findings": [
+    {
+     "code": "pii.address",
+     "severity": "major",
+     "points": 15,
+     "span": "ميدان التحرير،"
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 56
+  },
+  {
+   "index": 116,
+   "text": "عبد الرحمن سلم الشغل للمهندس خالد قبل الميعاد بيوم.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "pii.person_name"
+   ],
+   "findings": [
+    {
+     "code": "pii.person_name",
+     "severity": "minor",
+     "points": 6,
+     "span": "عبد الرحمن"
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 51
+  },
+  {
+   "index": 117,
+   "text": "ابعتلي رسالة على sara.test@example.org أو كلمني على 01234567890.",
+   "score": 70,
+   "verdict": "fail",
+   "codes": [
+    "pii.email",
+    "pii.phone"
+   ],
+   "findings": [
+    {
+     "code": "pii.email",
+     "severity": "major",
+     "points": 15,
+     "span": "sara.test@example.org"
+    },
+    {
+     "code": "pii.phone",
+     "severity": "major",
+     "points": 15,
+     "span": "01234567890"
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 64
+  },
+  {
+   "index": 118,
+   "text": "الرقم القومي بالعربي ٢٩٨٠١٠١١٢٣٤٥٦٧ محفوظ في الاستمارة الورقية.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "pii.national_id"
+   ],
+   "findings": [
+    {
+     "code": "pii.national_id",
+     "severity": "major",
+     "points": 15,
+     "span": "•••• 4567"
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 63
+  },
+  {
+   "index": 119,
+   "text": "تقرير المراجعة الشهرية بيوضح إن عدد السطور اللي فيها مشاكل قل بنسبة عشرين في المية.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "repetition.near_duplicate"
+   ],
+   "findings": [
+    {
+     "code": "repetition.near_duplicate",
+     "severity": "major",
+     "points": 15,
+     "span": null
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 83
+  },
+  {
+   "index": 120,
+   "text": "الكارت 4111 1111 1111 1111 مسجل باسم الشركة عند الدفع.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "pii.card"
+   ],
+   "findings": [
+    {
+     "code": "pii.card",
+     "severity": "major",
+     "points": 15,
+     "span": "•••• 1111"
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 54
+  },
+  {
+   "index": 121,
+   "text": "اتصل على 01012345678 أو 01123456789 قبل ما تيجي.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "pii.phone"
+   ],
+   "findings": [
+    {
+     "code": "pii.phone",
+     "severity": "major",
+     "points": 15,
+     "span": "01012345678"
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 48
+  },
+  {
+   "index": 122,
+   "text": "العميل البريطاني رقمه +447700900123 ومحتاج متابعة بكرة.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "pii.phone"
+   ],
+   "findings": [
+    {
+     "code": "pii.phone",
+     "severity": "major",
+     "points": 15,
+     "span": "+447700900123"
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 55
+  },
+  {
+   "index": 123,
+   "text": "مريم وسارة ونورهان حضروا التدريب وكتبوا الملاحظات.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [
+    "pii.person_name"
+   ],
+   "findings": [
+    {
+     "code": "pii.person_name",
+     "severity": "minor",
+     "points": 0,
+     "span": "مريم"
+    }
+   ],
+   "dialect": "unknown",
+   "dialect_confidence": 0.2,
+   "chars": 50
+  },
+  {
+   "index": 124,
+   "text": "بيانات التواصل: support.test@example.net والفاكس مش شغال.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "pii.email"
+   ],
+   "findings": [
+    {
+     "code": "pii.email",
+     "severity": "major",
+     "points": 15,
+     "span": "support.test@example.net"
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 57
+  },
+  {
+   "index": 125,
+   "text": "الحساب البنكي IBAN SA0380000000608010167519 اتأكد منه المحاسب.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "pii.iban"
+   ],
+   "findings": [
+    {
+     "code": "pii.iban",
+     "severity": "major",
+     "points": 15,
+     "span": "SA0380000000608010167519"
+    }
+   ],
+   "dialect": "unknown",
+   "dialect_confidence": 0.2,
+   "chars": 62
+  },
+  {
+   "index": 126,
+   "text": "الملف اتسمى على اسم صاحبه بس مفيش أي بيانات شخصية جوّاه.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 56
+  },
+  {
+   "index": 127,
+   "text": "الفاتورة رقم 2024-0091 اتأكدت والدفع تم من حساب الشركة الرسمي.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 62
+  },
+  {
+   "index": 128,
+   "text": "النتيجة طلعت أحسن من المتوقع بكتير والشغل خلص على كل المقاييس.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "repetition.near_duplicate"
+   ],
+   "findings": [
+    {
+     "code": "repetition.near_duplicate",
+     "severity": "major",
+     "points": 15,
+     "span": null
+    }
+   ],
+   "dialect": "levantine",
+   "dialect_confidence": 0.2,
+   "chars": 62
+  },
+  {
+   "index": 129,
+   "text": "النص ده فيه لفظ خارج صريح زي كسم عشان نتأكد إن الفلتر شغال.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "profanity.word"
+   ],
+   "findings": [
+    {
+     "code": "profanity.word",
+     "severity": "major",
+     "points": 15,
+     "span": "كسم"
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.93,
+   "chars": 59
+  },
+  {
+   "index": 130,
+   "text": "يا حمار ما تسمعش الكلام وتخلص الشغل بدل الكلام الفاضي ده.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "profanity.insult"
+   ],
+   "findings": [
+    {
+     "code": "profanity.insult",
+     "severity": "minor",
+     "points": 6,
+     "span": "حمار"
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 57
+  },
+  {
+   "index": 131,
+   "text": "الواد ده ابن الكلب كسر الشيشة وقام جري.",
+   "score": 79,
+   "verdict": "fail",
+   "codes": [
+    "profanity.insult",
+    "profanity.word"
+   ],
+   "findings": [
+    {
+     "code": "profanity.word",
+     "severity": "major",
+     "points": 15,
+     "span": "ابن الكلب"
+    },
+    {
+     "code": "profanity.insult",
+     "severity": "minor",
+     "points": 6,
+     "span": "الكلب"
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 39
+  },
+  {
+   "index": 132,
+   "text": "التقرير ده غبي جدًا ومحدش هيفهم منه حاجة.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "profanity.insult"
+   ],
+   "findings": [
+    {
+     "code": "profanity.insult",
+     "severity": "minor",
+     "points": 6,
+     "span": "غبي"
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 41
+  },
+  {
+   "index": 133,
+   "text": "كلامك خرطي وما له أي معنى، راجع الملف تاني.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "profanity.insult"
+   ],
+   "findings": [
+    {
+     "code": "profanity.insult",
+     "severity": "minor",
+     "points": 6,
+     "span": "خرطي"
+    }
+   ],
+   "dialect": "levantine",
+   "dialect_confidence": 0.2,
+   "chars": 43
+  },
+  {
+   "index": 134,
+   "text": "هالجملة حثالة وما بتنفع تتحط في داتا تدريب أبدًا.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "profanity.insult"
+   ],
+   "findings": [
+    {
+     "code": "profanity.insult",
+     "severity": "minor",
+     "points": 6,
+     "span": "حثالة"
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 49
+  },
+  {
+   "index": 135,
+   "text": "هذا الرأي أحمق ولا يستند إلى أي دليل علمي واضح.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "profanity.insult"
+   ],
+   "findings": [
+    {
+     "code": "profanity.insult",
+     "severity": "minor",
+     "points": 6,
+     "span": "أحمق"
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 47
+  },
+  {
+   "index": 136,
+   "text": "سافرنا لمنطقة سكسونيا في ألمانيا وشوفنا مدن قديمة كتير.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "levantine",
+   "dialect_confidence": 0.2,
+   "chars": 55
+  },
+  {
+   "index": 137,
+   "text": "طلب العميل تغييرات في شكل الصفحة الأولى واتفقنا نتقابل الأسبوع القادم.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 70
+  },
+  {
+   "index": 138,
+   "text": "كلب الحراسة كان قاعد جنب البوابة وما حدش قدر يدخل.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "profanity.insult"
+   ],
+   "findings": [
+    {
+     "code": "profanity.insult",
+     "severity": "minor",
+     "points": 6,
+     "span": "كلب"
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 50
+  },
+  {
+   "index": 139,
+   "text": "الأدب العربي القديم فيه قصايد كتير تستحق الدراسة والتحليل.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "profanity.insult"
+   ],
+   "findings": [
+    {
+     "code": "profanity.insult",
+     "severity": "minor",
+     "points": 6,
+     "span": "الأدب"
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 58
+  },
+  {
+   "index": 140,
+   "text": "القليل من الماء بيكفي النبتة الصغيرة في أول أسبوع بس.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "profanity.insult"
+   ],
+   "findings": [
+    {
+     "code": "profanity.insult",
+     "severity": "minor",
+     "points": 6,
+     "span": "القليل"
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 53
+  },
+  {
+   "index": 141,
+   "text": "رصفوا الشارع بالزفت الجديد فبقى ناعم ومريح للمشي.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 49
+  },
+  {
+   "index": 142,
+   "text": "النص ده فيه لفظ ممدود كسسسم عشان نتأكد إن التطبيع بيشتغل.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "profanity.word"
+   ],
+   "findings": [
+    {
+     "code": "profanity.word",
+     "severity": "major",
+     "points": 15,
+     "span": "كسسسم"
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.93,
+   "chars": 57
+  },
+  {
+   "index": 143,
+   "text": "يا غبي راجع الأرقام تاني قبل ما تبعت التقرير.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "profanity.insult"
+   ],
+   "findings": [
+    {
+     "code": "profanity.insult",
+     "severity": "minor",
+     "points": 6,
+     "span": "غبي"
+    }
+   ],
+   "dialect": "levantine",
+   "dialect_confidence": 0.2,
+   "chars": 45
+  },
+  {
+   "index": 144,
+   "text": "بنستخدم أدوات مفتوحة المصدر في المشروع وبنكتب اختبارات لكل وظيفة جديدة.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 71
+  },
+  {
+   "index": 145,
+   "text": "هو بايع العربية القديمة واشترى واحدة جديدة الشهر اللي فات.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "profanity.insult"
+   ],
+   "findings": [
+    {
+     "code": "profanity.insult",
+     "severity": "minor",
+     "points": 6,
+     "span": "بايع"
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 58
+  },
+  {
+   "index": 146,
+   "text": "التصرف ده حقير ومينفعش يتكرر تاني في الشغل.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "profanity.insult"
+   ],
+   "findings": [
+    {
+     "code": "profanity.insult",
+     "severity": "minor",
+     "points": 6,
+     "span": "حقير"
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 43
+  },
+  {
+   "index": 147,
+   "text": "في نفس اليوم اتبعت التقرير للعميل والبيانات اتظبطت والملف اتراجع.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "repetition.near_duplicate"
+   ],
+   "findings": [
+    {
+     "code": "repetition.near_duplicate",
+     "severity": "major",
+     "points": 15,
+     "span": null
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 65
+  },
+  {
+   "index": 148,
+   "text": "المحاولة دي فاشلة وخلاص، لازم نغيّر الطريقة كلها.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 49
+  },
+  {
+   "index": 149,
+   "text": "المكان ده وسخ ومحتاج تنظيف قبل ما نستقبل حد فيه.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "profanity.insult"
+   ],
+   "findings": [
+    {
+     "code": "profanity.insult",
+     "severity": "minor",
+     "points": 6,
+     "span": "وسخ"
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 48
+  },
+  {
+   "index": 150,
+   "text": "اللي عمل كده خسيس وما يستاهلش الثقة اللي اتديتله.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "profanity.insult"
+   ],
+   "findings": [
+    {
+     "code": "profanity.insult",
+     "severity": "minor",
+     "points": 6,
+     "span": "خسيس"
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 49
+  },
+  {
+   "index": 151,
+   "text": "الكلام ده سافل ومينفعش يتقال قدام الناس.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "profanity.insult"
+   ],
+   "findings": [
+    {
+     "code": "profanity.insult",
+     "severity": "minor",
+     "points": 6,
+     "span": "سافل"
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 40
+  },
+  {
+   "index": 152,
+   "text": "ردك كان وقح ومحدش يستاهل يتكلم معاه بالطريقة دي.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "profanity.insult"
+   ],
+   "findings": [
+    {
+     "code": "profanity.insult",
+     "severity": "minor",
+     "points": 6,
+     "span": "وقح"
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 48
+  },
+  {
+   "index": 153,
+   "text": "شوفنا حمار وحشي في حديقة الحيوان والأطفال اتبسطوا جدًا.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "profanity.insult"
+   ],
+   "findings": [
+    {
+     "code": "profanity.insult",
+     "severity": "minor",
+     "points": 6,
+     "span": "حمار"
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 55
+  },
+  {
+   "index": 154,
+   "text": "الموقف ده معتوه بصراحة ومحتاج إعادة نظر من الأساس.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "profanity.insult"
+   ],
+   "findings": [
+    {
+     "code": "profanity.insult",
+     "severity": "minor",
+     "points": 6,
+     "span": "معتوه"
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 50
+  },
+  {
+   "index": 155,
+   "text": "احنا هنبدأ الشغل بكرة الصبح بدري عشان نخلص قبل الزحمة.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.93,
+   "chars": 54
+  },
+  {
+   "index": 156,
+   "text": "التدريب على أدوات التحليل بقى أولوية، ومصروف السفر اتقل شوية في الخطة.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.93,
+   "chars": 70
+  },
+  {
+   "index": 157,
+   "text": "الحين بنراجع الملفات وبعدين نروح نتغدى مع الفريق كله.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "gulf",
+   "dialect_confidence": 0.2,
+   "chars": 53
+  },
+  {
+   "index": 158,
+   "text": "هلق بدي خلص الأوراق قبل ما يجي المدير على المكتب.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "levantine",
+   "dialect_confidence": 0.93,
+   "chars": 49
+  },
+  {
+   "index": 159,
+   "text": "يجب على الفريق مراجعة جميع الملفات قبل نهاية الأسبوع الحالي.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.25,
+   "chars": 60
+  },
+  {
+   "index": 160,
+   "text": "The quarterly report was reviewed and approved by the committee yesterday.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "language.not_arabic"
+   ],
+   "findings": [
+    {
+     "code": "language.not_arabic",
+     "severity": "major",
+     "points": 15,
+     "span": null
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 74
+  },
+  {
+   "index": 161,
+   "text": "This sentence is mostly written in English with a few Arabic words زي كده بس.",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "language.mixed_row"
+   ],
+   "findings": [
+    {
+     "code": "language.mixed_row",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.93,
+   "chars": 77
+  },
+  {
+   "index": 162,
+   "text": "استخدمنا مكتبة pandas وnumpy في تحليل الداتا وطلعنا النتايج في تقرير بسيط.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "script.mixed_latin"
+   ],
+   "findings": [
+    {
+     "code": "script.mixed_latin",
+     "severity": "major",
+     "points": 15,
+     "span": "وnumpy"
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 74
+  },
+  {
+   "index": 163,
+   "text": "يلا بينا",
+   "score": 88,
+   "verdict": "pass",
+   "codes": [
+    "shape.length_outlier",
+    "shape.too_short"
+   ],
+   "findings": [
+    {
+     "code": "shape.too_short",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    },
+    {
+     "code": "shape.length_outlier",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    }
+   ],
+   "dialect": "unknown",
+   "dialect_confidence": 0.1,
+   "chars": 8
+  },
+  {
+   "index": 164,
+   "text": "شو هاد الكلام",
+   "score": 88,
+   "verdict": "pass",
+   "codes": [
+    "shape.length_outlier",
+    "shape.too_short"
+   ],
+   "findings": [
+    {
+     "code": "shape.too_short",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    },
+    {
+     "code": "shape.length_outlier",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    }
+   ],
+   "dialect": "unknown",
+   "dialect_confidence": 0.1,
+   "chars": 13
+  },
+  {
+   "index": 165,
+   "text": "كيف الحال اليوم",
+   "score": 94,
+   "verdict": "pass",
+   "codes": [
+    "shape.length_outlier"
+   ],
+   "findings": [
+    {
+     "code": "shape.length_outlier",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    }
+   ],
+   "dialect": "unknown",
+   "dialect_confidence": 0.1,
+   "chars": 15
+  },
+  {
+   "index": 166,
+   "text": "احنا الحين قاعدين في القهوة بنتكلم عن الشغل الجديد.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 51
+  },
+  {
+   "index": 167,
+   "text": "بص يا صاحبي، الشغل محتاج تركيز شوية، ومش كل حاجة تتعمل في يوم واحد.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.93,
+   "chars": 67
+  },
+  {
+   "index": 168,
+   "text": "شنو رايك نأجل الاجتماع ليوم الأحد الجاي عشان الكل يقدر يحضر؟",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 60
+  },
+  {
+   "index": 169,
+   "text": "منيح إنك جيت بدري، بدنا نراجع الأوراق سوا قبل الاجتماع.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "levantine",
+   "dialect_confidence": 0.2,
+   "chars": 55
+  },
+  {
+   "index": 170,
+   "text": "لم يتم استلام أي ملاحظات على النسخة الأخيرة من التقرير حتى الآن.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.25,
+   "chars": 64
+  },
+  {
+   "index": 171,
+   "text": "عايزين نخلص الفحص النهارده عشان نسلم بكرة الصبح.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 48
+  },
+  {
+   "index": 172,
+   "text": "وايد زين اللي سويته، بس بعدنا محتاجين نراجع الأرقام مرة ثانية.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "mixed",
+   "dialect_confidence": 0.43,
+   "chars": 62
+  },
+  {
+   "index": 173,
+   "text": "بندرس إضافة فحص جديد للكشف عن الأسماء العربية في الداتا بعد التدريب.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "repetition.near_duplicate"
+   ],
+   "findings": [
+    {
+     "code": "repetition.near_duplicate",
+     "severity": "major",
+     "points": 15,
+     "span": null
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 68
+  },
+  {
+   "index": 174,
+   "text": "هيك منخلص الشغل بسرعة وبنروح عالبيت مرتاحين.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "levantine",
+   "dialect_confidence": 0.2,
+   "chars": 44
+  },
+  {
+   "index": 175,
+   "text": "إن إتمام المشروع في الوقت المحدد يتطلب تنسيقًا دقيقًا بين جميع الأطراف.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 71
+  },
+  {
+   "index": 176,
+   "text": "الملف ده مش عايز أي مراجعة زيادة، كله تمام كده.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.93,
+   "chars": 47
+  },
+  {
+   "index": 177,
+   "text": "ماكو مشكلة، بنراجع الملف الحين ونرد عليك بسرعة.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "gulf",
+   "dialect_confidence": 0.2,
+   "chars": 47
+  },
+  {
+   "index": 178,
+   "text": "كتير منيح هالشغل، بس بدنا نضيف شغلة صغيرة على التقرير.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "levantine",
+   "dialect_confidence": 0.74,
+   "chars": 54
+  },
+  {
+   "index": 179,
+   "text": "تم رفض الطلب بسبب نقص المستندات المطلوبة في الملف المرفوع.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 58
+  },
+  {
+   "index": 180,
+   "text": "بص، الملف ده محتاج مراجعة تانية قبل التسليم، مش هنقدر نبعت كده.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.93,
+   "chars": 63
+  },
+  {
+   "index": 181,
+   "text": "القطر وصل المحطة في الميعاد والركاب نزلوا بهدوء من غير أي زحمة.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 63
+  },
+  {
+   "index": 182,
+   "text": "الاجتماع الوزاري ناقش خطة التنمية الاقتصادية للسنوات الخمس القادمة وخرج بعدة توصيات، أهمها زيادة الاستثمار في التعليم الفني وتوسيع برامج التدريب المهني للشباب، مع ربط المناهج باحتياجات سوق العمل المحلي والإقليمي.",
+   "score": 79,
+   "verdict": "fail",
+   "codes": [
+    "repetition.near_duplicate",
+    "shape.length_outlier"
+   ],
+   "findings": [
+    {
+     "code": "repetition.near_duplicate",
+     "severity": "major",
+     "points": 15,
+     "span": null
+    },
+    {
+     "code": "shape.length_outlier",
+     "severity": "minor",
+     "points": 6,
+     "span": null
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 212
+  },
+  {
+   "index": 183,
+   "text": "الشركة أعلنت عن خطة جديدة لتقليل استهلاك الطاقة في المصانع خلال السنوات القادمة.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 80
+  },
+  {
+   "index": 184,
+   "text": "بنحفظ نسخة احتياطية كل يوم على سيرفر تاني عشان لو حصلت مشكلة.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 61
+  },
+  {
+   "index": 185,
+   "text": "المكتبة العامة فتحت فرع جديد قريب من البيت وفيه قاعة دراسة هادية.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 65
+  },
+  {
+   "index": 186,
+   "text": "يُنصح بمراجعة العقد مع محامٍ قبل التوقيع على أي بند إضافي.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 58
+  },
+  {
+   "index": 187,
+   "text": "الحملة التسويقية الجديدة ركزت على السوشيال ميديا وزادت التفاعل بشكل واضح.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 73
+  },
+  {
+   "index": 188,
+   "text": "الطلبة قدّموا مشروع التخرج في الوقت المحدد ووصفوا النتائج بدقة.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 63
+  },
+  {
+   "index": 189,
+   "text": "المطعم الجديد في الكورنيش أسعاره معقولة والأكل بتاعه طيب جدًا.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 62
+  },
+  {
+   "index": 190,
+   "text": "الطُلاب رَجَعوا مِن الرحلة وهم مبسوطين جدًا وحكوا لكل أصحابهم عن اللي شافوه.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "repetition.near_duplicate"
+   ],
+   "findings": [
+    {
+     "code": "repetition.near_duplicate",
+     "severity": "major",
+     "points": 15,
+     "span": null
+    }
+   ],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 76
+  },
+  {
+   "index": 191,
+   "text": "أوضح التقرير أن الإنتاجية ارتفعت بعد إدخال النظام الجديد في المصنع.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 67
+  },
+  {
+   "index": 192,
+   "text": "كل ما نخلص مرحلة بنراجع اللي عملناه ونشوف إيه اللي محتاج تحسين.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 63
+  },
+  {
+   "index": 193,
+   "text": "الورشة اتعلمنا فيها إزاي نستخدم الأدوات الجديدة وإزاي نتعامل مع الأخطاء الشائعة.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 80
+  },
+  {
+   "index": 194,
+   "text": "أكد المدير أن الأولوية للجودة وليس للسرعة، وأن أي تأخير مبرر أفضل من خطأ يصل للعميل.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 84
+  },
+  {
+   "index": 195,
+   "text": "النتايج طلعت مطابقة للتوقعات والفرق كان بسيط جدًا في آخر أسبوع بس.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 66
+  },
+  {
+   "index": 196,
+   "text": "الملف بيحتوي على بيانات تجريبية بس، مفيش أي بيانات حقيقية لأي شخص.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 66
+  },
+  {
+   "index": 197,
+   "text": "تم تحديث دليل الاستخدام بإضافة أمثلة جديدة لكل فحص من فحوصات الجودة.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 68
+  },
+  {
+   "index": 198,
+   "text": "الحكاية كلها كانت إن السيرفر وقع ساعة، وبعدها رجعنا شغلنا عادي.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 63
+  },
+  {
+   "index": 199,
+   "text": "المشروع بيقيس جودة النص العربي قبل ما يدخل في تدريب أي موديل.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 61
+  },
+  {
+   "index": 200,
+   "text": "يظهر التقرير عدد السطور التي تحتاج مراجعة، مع سبب واضح لكل سطر.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 63
+  },
+  {
+   "index": 201,
+   "text": "الاجتماع الأسبوعي بقى أقصر والفريق بقى أسرع في اتخاذ القرارات.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 62
+  },
+  {
+   "index": 202,
+   "text": "تمت أرشفة الملفات القديمة في مجلد منفصل حفاظًا على ترتيب مساحة العمل.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 69
+  },
+  {
+   "index": 203,
+   "text": "كتب محمّد الدرس في دفتره الجديد ثم رجع إلى البيت قبل المغرب.",
+   "score": 85,
+   "verdict": "fail",
+   "codes": [
+    "pii.person_name",
+    "repetition.near_duplicate"
+   ],
+   "findings": [
+    {
+     "code": "pii.person_name",
+     "severity": "minor",
+     "points": 0,
+     "span": "محمّد"
+    },
+    {
+     "code": "repetition.near_duplicate",
+     "severity": "major",
+     "points": 15,
+     "span": null
+    }
+   ],
+   "dialect": "msa",
+   "dialect_confidence": 0.2,
+   "chars": 60
+  },
+  {
+   "index": 204,
+   "text": "الفاتورة اتأكدت والدفع اتم من الحساب الرسمي، ورقم العملية 2024123456789012 مش رقم كارت.",
+   "score": 100,
+   "verdict": "pass",
+   "codes": [],
+   "findings": [],
+   "dialect": "egyptian",
+   "dialect_confidence": 0.2,
+   "chars": 87
+  }
+ ]
+}

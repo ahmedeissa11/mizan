@@ -1,0 +1,527 @@
+{
+ "run": "after-dialect",
+ "batch_id": "4a8cd22db0224ed1ba8bba0eba5738c8",
+ "ran_at": "2026-12-09T18:14:58+0200",
+ "rows": 205,
+ "scored_rows": 190,
+ "ambiguous_rows": 15,
+ "site_counts": {
+  "pass": 148,
+  "review": 4,
+  "fail": 53
+ },
+ "pass_rate": 72.2,
+ "per_check": {
+  "script": {
+   "tp": 13,
+   "fp": 2,
+   "tn": 175,
+   "fn": 0,
+   "precision": 0.867,
+   "recall": 1.0,
+   "f1": 0.929,
+   "accuracy": 0.989
+  },
+  "language": {
+   "tp": 2,
+   "fp": 0,
+   "tn": 188,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "accuracy": 1.0
+  },
+  "repetition": {
+   "tp": 18,
+   "fp": 2,
+   "tn": 170,
+   "fn": 0,
+   "precision": 0.9,
+   "recall": 1.0,
+   "f1": 0.947,
+   "accuracy": 0.989
+  },
+  "shape": {
+   "tp": 5,
+   "fp": 5,
+   "tn": 180,
+   "fn": 0,
+   "precision": 0.5,
+   "recall": 1.0,
+   "f1": 0.667,
+   "accuracy": 0.974
+  },
+  "pii": {
+   "tp": 22,
+   "fp": 5,
+   "tn": 163,
+   "fn": 0,
+   "precision": 0.815,
+   "recall": 1.0,
+   "f1": 0.898,
+   "accuracy": 0.974
+  },
+  "profanity": {
+   "tp": 15,
+   "fp": 5,
+   "tn": 169,
+   "fn": 1,
+   "precision": 0.75,
+   "recall": 0.938,
+   "f1": 0.834,
+   "accuracy": 0.968
+  }
+ },
+ "row_level": {
+  "verdict_agreement": 0.974,
+  "verdict_agree_n": 185,
+  "score_agreement": 0.874,
+  "score_agree_n": 166,
+  "exact_codes_agreement": 0.858,
+  "exact_codes_agree_n": 163
+ },
+ "per_category": {
+  "A": {
+   "agree": 50,
+   "rows": 50,
+   "rate": 1.0
+  },
+  "B": {
+   "agree": 19,
+   "rows": 21,
+   "rate": 0.905
+  },
+  "C": {
+   "agree": 16,
+   "rows": 17,
+   "rate": 0.941
+  },
+  "D": {
+   "agree": 17,
+   "rows": 17,
+   "rate": 1.0
+  },
+  "E": {
+   "agree": 10,
+   "rows": 10,
+   "rate": 1.0
+  },
+  "F": {
+   "agree": 30,
+   "rows": 31,
+   "rate": 0.968
+  },
+  "G": {
+   "agree": 24,
+   "rows": 24,
+   "rate": 1.0
+  },
+  "H": {
+   "agree": 19,
+   "rows": 20,
+   "rate": 0.95
+  }
+ },
+ "dialect": {
+  "clear_rows": 159,
+  "correct": 98,
+  "accuracy": 0.616,
+  "ambiguous_rows": 5,
+  "confusion": {
+   "egyptian->egyptian": 58,
+   "egyptian->levantine": 6,
+   "egyptian->msa": 43,
+   "egyptian->unknown": 5,
+   "gulf->egyptian": 2,
+   "gulf->gulf": 3,
+   "gulf->levantine": 1,
+   "gulf->mixed": 1,
+   "levantine->levantine": 6,
+   "levantine->msa": 1,
+   "msa->egyptian": 2,
+   "msa->msa": 31
+  }
+ },
+ "false_positives": [
+  {
+   "id": "B05",
+   "cat": "B",
+   "extra": [
+    "pii.person_name"
+   ],
+   "expected": [
+    "script.tatweel"
+   ],
+   "score": 94,
+   "verdict": "pass"
+  },
+  {
+   "id": "B11",
+   "cat": "B",
+   "extra": [
+    "repetition.near_duplicate"
+   ],
+   "expected": [],
+   "score": 85,
+   "verdict": "fail"
+  },
+  {
+   "id": "B18",
+   "cat": "B",
+   "extra": [
+    "shape.length_outlier"
+   ],
+   "expected": [],
+   "score": 94,
+   "verdict": "pass"
+  },
+  {
+   "id": "D15",
+   "cat": "D",
+   "extra": [
+    "shape.length_outlier"
+   ],
+   "expected": [],
+   "score": 94,
+   "verdict": "pass"
+  },
+  {
+   "id": "C07",
+   "cat": "C",
+   "extra": [
+    "repetition.ngram"
+   ],
+   "expected": [
+    "repetition.repeated_sentence"
+   ],
+   "score": 85,
+   "verdict": "fail"
+  },
+  {
+   "id": "C08",
+   "cat": "C",
+   "extra": [
+    "shape.length_outlier"
+   ],
+   "expected": [],
+   "score": 94,
+   "verdict": "pass"
+  },
+  {
+   "id": "C16",
+   "cat": "C",
+   "extra": [
+    "repetition.ngram"
+   ],
+   "expected": [
+    "repetition.padding"
+   ],
+   "score": 85,
+   "verdict": "fail"
+  },
+  {
+   "id": "C19",
+   "cat": "C",
+   "extra": [
+    "shape.length_outlier"
+   ],
+   "expected": [],
+   "score": 94,
+   "verdict": "pass"
+  },
+  {
+   "id": "E02",
+   "cat": "E",
+   "extra": [
+    "shape.length_outlier"
+   ],
+   "expected": [
+    "shape.too_short"
+   ],
+   "score": 88,
+   "verdict": "pass"
+  },
+  {
+   "id": "E04",
+   "cat": "E",
+   "extra": [
+    "shape.length_outlier"
+   ],
+   "expected": [
+    "shape.too_short",
+    "shape.single_token"
+   ],
+   "score": 88,
+   "verdict": "review"
+  },
+  {
+   "id": "E05",
+   "cat": "E",
+   "extra": [
+    "shape.length_outlier"
+   ],
+   "expected": [
+    "shape.single_token"
+   ],
+   "score": 94,
+   "verdict": "review"
+  },
+  {
+   "id": "E06",
+   "cat": "E",
+   "extra": [
+    "shape.length_outlier"
+   ],
+   "expected": [
+    "shape.too_short",
+    "shape.single_token"
+   ],
+   "score": 88,
+   "verdict": "review"
+  },
+  {
+   "id": "E13",
+   "cat": "E",
+   "extra": [
+    "shape.length_outlier"
+   ],
+   "expected": [
+    "shape.too_short"
+   ],
+   "score": 88,
+   "verdict": "pass"
+  },
+  {
+   "id": "F13",
+   "cat": "F",
+   "extra": [
+    "script.tatweel"
+   ],
+   "expected": [
+    "pii.person_name"
+   ],
+   "score": 94,
+   "verdict": "pass"
+  },
+  {
+   "id": "F14",
+   "cat": "F",
+   "extra": [
+    "pii.person_name"
+   ],
+   "expected": [],
+   "score": 100,
+   "verdict": "pass"
+  },
+  {
+   "id": "F15",
+   "cat": "F",
+   "extra": [
+    "pii.person_name"
+   ],
+   "expected": [],
+   "score": 100,
+   "verdict": "pass"
+  },
+  {
+   "id": "F16",
+   "cat": "F",
+   "extra": [
+    "pii.phone"
+   ],
+   "expected": [],
+   "score": 85,
+   "verdict": "fail"
+  },
+  {
+   "id": "G03",
+   "cat": "G",
+   "extra": [
+    "profanity.insult"
+   ],
+   "expected": [
+    "profanity.word"
+   ],
+   "score": 79,
+   "verdict": "fail"
+  },
+  {
+   "id": "G09",
+   "cat": "G",
+   "extra": [
+    "profanity.insult"
+   ],
+   "expected": [],
+   "score": 94,
+   "verdict": "pass"
+  },
+  {
+   "id": "G10",
+   "cat": "G",
+   "extra": [
+    "profanity.insult"
+   ],
+   "expected": [],
+   "score": 94,
+   "verdict": "pass"
+  },
+  {
+   "id": "G11",
+   "cat": "G",
+   "extra": [
+    "profanity.insult"
+   ],
+   "expected": [],
+   "score": 94,
+   "verdict": "pass"
+  },
+  {
+   "id": "G16",
+   "cat": "G",
+   "extra": [
+    "profanity.insult"
+   ],
+   "expected": [],
+   "score": 94,
+   "verdict": "pass"
+  },
+  {
+   "id": "G23",
+   "cat": "G",
+   "extra": [
+    "profanity.insult"
+   ],
+   "expected": [],
+   "score": 94,
+   "verdict": "pass"
+  },
+  {
+   "id": "H07",
+   "cat": "H",
+   "extra": [
+    "script.mixed_latin"
+   ],
+   "expected": [],
+   "score": 85,
+   "verdict": "fail"
+  },
+  {
+   "id": "D16",
+   "cat": "D",
+   "extra": [
+    "shape.length_outlier"
+   ],
+   "expected": [
+    "repetition.near_duplicate"
+   ],
+   "score": 79,
+   "verdict": "fail"
+  },
+  {
+   "id": "B21",
+   "cat": "B",
+   "extra": [
+    "pii.person_name",
+    "repetition.near_duplicate"
+   ],
+   "expected": [],
+   "score": 85,
+   "verdict": "fail"
+  }
+ ],
+ "false_negatives": [
+  {
+   "id": "C07",
+   "cat": "C",
+   "missing": [
+    "repetition.repeated_sentence"
+   ],
+   "actual": [
+    "repetition.ngram"
+   ],
+   "score": 85,
+   "verdict": "fail"
+  },
+  {
+   "id": "C16",
+   "cat": "C",
+   "missing": [
+    "repetition.padding"
+   ],
+   "actual": [
+    "repetition.ngram"
+   ],
+   "score": 85,
+   "verdict": "fail"
+  },
+  {
+   "id": "G18",
+   "cat": "G",
+   "missing": [
+    "profanity.insult"
+   ],
+   "actual": [],
+   "score": 100,
+   "verdict": "pass"
+  }
+ ],
+ "verdict_disagreements": [
+  {
+   "id": "B11",
+   "cat": "B",
+   "expected": "pass",
+   "actual": "fail",
+   "score": 85,
+   "expected_score": 100,
+   "codes": [
+    "repetition.near_duplicate"
+   ]
+  },
+  {
+   "id": "C07",
+   "cat": "C",
+   "expected": "pass",
+   "actual": "fail",
+   "score": 85,
+   "expected_score": 94,
+   "codes": [
+    "repetition.ngram"
+   ]
+  },
+  {
+   "id": "F16",
+   "cat": "F",
+   "expected": "pass",
+   "actual": "fail",
+   "score": 85,
+   "expected_score": 100,
+   "codes": [
+    "pii.phone"
+   ]
+  },
+  {
+   "id": "H07",
+   "cat": "H",
+   "expected": "pass",
+   "actual": "fail",
+   "score": 85,
+   "expected_score": 100,
+   "codes": [
+    "script.mixed_latin"
+   ]
+  },
+  {
+   "id": "B21",
+   "cat": "B",
+   "expected": "pass",
+   "actual": "fail",
+   "score": 85,
+   "expected_score": 100,
+   "codes": [
+    "pii.person_name",
+    "repetition.near_duplicate"
+   ]
+  }
+ ]
+}

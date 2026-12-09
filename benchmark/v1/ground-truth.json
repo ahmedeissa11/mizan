@@ -1495,7 +1495,7 @@
    ],
    "expected_score": 100,
    "expected_verdict": "pass",
-   "expected_dialect": "msa",
+   "expected_dialect": "egyptian",
    "ambiguous": false,
    "note": "اسم قوي لوحده: flag ب0 نقطة، hint للمراجع، مش سبب رفض."
   },
