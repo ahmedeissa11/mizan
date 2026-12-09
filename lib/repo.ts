@@ -367,6 +367,19 @@ export async function runChunk(batchId: string): Promise<ChunkResult> {
   return { status: 'processing', processed, total, passRate: null };
 }
 
+/**
+ * Keeps processing chunks until the batch is done or the time budget is nearly spent,
+ * so a 20,000-row upload no longer waits for a browser tab to stay open and poll.
+ */
+export async function runChunks(batchId: string, budgetMs = 50_000): Promise<ChunkResult> {
+  const started = Date.now();
+  let result = await runChunk(batchId);
+  while (result.status === 'processing' && Date.now() - started < budgetMs) {
+    result = await runChunk(batchId);
+  }
+  return result;
+}
+
 /** Batch level checks over every row, then the summary and the final counts. */
 export async function finalizeBatch(batchId: string): Promise<void> {
   const meta = await getBatchMeta(batchId);

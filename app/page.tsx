@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { DEMO_AUDIO } from '@/lib/demo';
 import { isAudioName, isTranscriptName, pairAudioWithTranscripts, type PairResult } from '@/lib/pairing';
+import { ResumePending } from '@/components/ResumePending';
 
 interface RecentItem {
   id: string;
@@ -186,6 +187,7 @@ export default function HomePage() {
 
   return (
     <div className="space-y-10">
+      <ResumePending />
       <section className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
         <div className="space-y-5">
           <span className="chip border-mint-500/30 bg-mint-500/10 text-mint-400">فحص حتمي بدون موديلات مدفوعة</span>

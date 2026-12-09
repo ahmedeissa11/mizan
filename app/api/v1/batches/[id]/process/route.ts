@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 import { guard, withRateHeaders } from '@/lib/apiv1';
-import { getBatchMeta, runChunk } from '@/lib/repo';
+import { getBatchMeta, runChunks } from '@/lib/repo';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
-/** Advances a processing batch by one chunk. Call it until status is "ready". Safe to repeat. */
+/** Finishes a processing batch inside one request (chunks in a loop, ~50s budget). Safe to repeat. */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const g = await guard(request);
   if (!g.ok) return g.response;
@@ -15,7 +15,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return withRateHeaders(NextResponse.json({ error: 'not_found', message: 'مفيش دفعة بالـ id ده على حسابك.' }, { status: 404 }), g.rate);
   }
   try {
-    const result = await runChunk(id);
+    const result = await runChunks(id);
     return withRateHeaders(
       NextResponse.json({ id, status: result.status, total: result.total, processed: result.processed, passRate: result.status === 'ready' ? result.passRate : null }),
       g.rate

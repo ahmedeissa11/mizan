@@ -7,6 +7,7 @@ import { ApiKeys } from '@/components/ApiKeys';
 import { ChangePassword } from '@/components/ChangePassword';
 import { DeleteAccountButton } from '@/components/DeleteButton';
 import { VerifyBanner } from '@/components/VerifyBanner';
+import { ResumePending } from '@/components/ResumePending';
 import { mailerConfigured } from '@/lib/email';
 
 export const dynamic = 'force-dynamic';
@@ -20,6 +21,7 @@ export default async function AccountPage() {
 
   return (
     <div className="space-y-6">
+      <ResumePending />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">حسابك</h1>

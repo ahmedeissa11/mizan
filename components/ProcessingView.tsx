@@ -54,7 +54,9 @@ export function ProcessingView({ id, processed, total, status, error }: Props) {
       <div className="card p-6">
         <h1 className="text-lg font-bold">{failure ? 'الدفعة وقفت' : 'بنجهّز التقرير…'}</h1>
         <p className="mt-1 text-xs text-sand-400">
-          {failure ? failure : 'بنفحص الأسطر على دفعات صغيرة عشان الدفعات الكبيرة تعدّي من غير timeout.'}
+          {failure
+            ? failure
+            : 'الفحص بيكمل لوحده على السيرفر، تقدر تقفل الصفحة وتيجي بعدين وتلاقي الدفعة خلصت.'}
         </p>
         <div className="mt-5 h-2 overflow-hidden rounded-full bg-white/10">
           <div className="h-full rounded-full bg-mint-500 transition-all" style={{ width: `${pct}%` }} />
