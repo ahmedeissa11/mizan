@@ -51,6 +51,13 @@ export default async function ExplorerPage({
   const originalPass = full?.rows.length
     ? (full.rows.filter((row) => row.verdict === 'pass').length / full.rows.length) * 100
     : 0;
+  const batchSummary = {
+    rows: after.rows,
+    pass: after.pass,
+    fail: after.fail,
+    excluded: after.excluded,
+    passRate: Math.round(after.acceptance * 10) / 10
+  };
 
   const toReasons = (findings: { code: string; severity: string }[]): ExplorerRow['reasons'] =>
     findings.map((finding) => ({
@@ -152,7 +159,8 @@ export default async function ExplorerPage({
       {explorerRows.length === 0 ? (
         <div className="card p-8 text-center text-sm text-sand-300">مفيش سطور مطابقة للفلتر ده.</div>
       ) : (
-        <RowExplorer batchId={batch.id} rows={explorerRows} />
+        <RowExplorer
+        summary={batchSummary} batchId={batch.id} rows={explorerRows} />
       )}
 
       {info.pages > 1 ? (

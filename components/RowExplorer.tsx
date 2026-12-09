@@ -28,13 +28,32 @@ type Patch = {
   excluded?: boolean;
 };
 
-export function RowExplorer({ batchId, rows }: { batchId: string; rows: ExplorerRow[] }) {
+export interface ExplorerSummary {
+  rows: number;
+  pass: number;
+  fail: number;
+  excluded: number;
+  passRate: number;
+}
+
+export function RowExplorer({
+  batchId,
+  rows,
+  summary: initialSummary
+}: {
+  batchId: string;
+  rows: ExplorerRow[];
+  summary: ExplorerSummary;
+}) {
   const [state, setState] = useState<ExplorerRow[]>(rows);
   const [editing, setEditing] = useState<number | null>(null);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  // The whole batch, not the filtered page: a reviewer must see the effect of an edit on
+  // the numbers the report will show, without leaving the explorer.
+  const [summary, setSummary] = useState<ExplorerSummary>(initialSummary);
 
   const send = async (row: ExplorerRow, patch: Patch) => {
     setBusy(row.index);
@@ -60,8 +79,21 @@ export function RowExplorer({ batchId, rows }: { batchId: string; rows: Explorer
             : item
         )
       );
-      // The batch statistics are rebuilt in the background after every edit.
-      void fetch(`/api/batches/${batchId}/recompute`, { method: 'POST' }).catch(() => undefined);
+      // The batch statistics are rebuilt after every edit; the response carries the new numbers.
+      fetch(`/api/batches/${batchId}/recompute`, { method: 'POST' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data: { ok?: boolean; summary?: { total: number; pass: number; fail: number; passRate: number }; excluded?: number } | null) => {
+          if (data?.ok && data.summary) {
+            setSummary({
+              rows: data.summary.total,
+              pass: data.summary.pass,
+              fail: data.summary.fail,
+              excluded: data.excluded ?? 0,
+              passRate: data.summary.passRate
+            });
+          }
+        })
+        .catch(() => undefined);
       if (data.note) setNote(data.note);
       setEditing(null);
       setDraft('');
@@ -74,6 +106,24 @@ export function RowExplorer({ batchId, rows }: { batchId: string; rows: Explorer
 
   return (
     <div className="space-y-3">
+      <section className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="card p-3">
+          <p className="text-[11px] text-sand-500">نسبة النجاح</p>
+          <p className="num mt-1 text-xl font-bold text-mint-400">{summary.passRate}%</p>
+        </div>
+        <div className="card p-3">
+          <p className="text-[11px] text-sand-500">عدّت</p>
+          <p className="num mt-1 text-xl font-bold text-mint-400">{summary.pass}</p>
+        </div>
+        <div className="card p-3">
+          <p className="text-[11px] text-sand-500">محتاجة مراجعة</p>
+          <p className="num mt-1 text-xl font-bold text-red-300">{summary.fail}</p>
+        </div>
+        <div className="card p-3">
+          <p className="text-[11px] text-sand-500">مستبعدة</p>
+          <p className="num mt-1 text-xl font-bold text-sand-300">{summary.excluded}</p>
+        </div>
+      </section>
       <p className="card p-3 text-[11px] leading-6 text-sand-300">
         الأصل محفوظ دايمًا: التصحيح بيتخزن جنبه، والفحص بيتعاد على النص المصحّح فبتشوف الدرجة والأسباب الجديدة. السطر
         المستبعد بيفضل ظاهر هنا بس بيخرج من أرقام الدفعة ومن التصدير.
