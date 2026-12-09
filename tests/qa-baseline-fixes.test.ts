@@ -99,3 +99,43 @@ describe('script: a conjunction glued to a Latin word is not a keyboard error', 
     expect(findings.map((f) => f.code)).toContain('script.mixed_latin');
   });
 });
+
+import { analyzeBatch } from '../lib/checks';
+
+describe('shape.length_outlier fires only when the batch is comparable in length', () => {
+  const subjects = ['الفريق', 'المدير', 'العميل', 'المحاسب', 'المهندس', 'الموظف', 'الزميل',
+    'المراجع', 'المشرف', 'المسؤول', 'الوكيل', 'الشريك', 'المدرب', 'الباحث', 'المحلل',
+    'المساعد', 'المستشار', 'المبرمج', 'المصور'];
+  const verbs = ['راجع', 'ناقش', 'كتب', 'قرأ', 'صحح', 'أرسل', 'سلم', 'أنهى', 'بدأ', 'رتب',
+    'جمع', 'قارن', 'فحص', 'سجل', 'لخص', 'شرح', 'قدم', 'طلب', 'تابع'];
+  const normal = subjects.map((subject, i) => ({
+    text: `${subject} ${verbs[i]} التقرير الشهري مع الفريق كله قبل نهاية الأسبوع الحالي.`
+  }));
+  const longParagraph =
+    'كتبنا ملخصًا طويلًا عن كل ما تم الاتفاق عليه في الاجتماع الأخير، بداية من الخطة التي عرضها ' +
+    'الفريق، ومرورًا بالملاحظات التي أبداها العميل على النسخة الأولى من التقرير، وانتهاءً بالمواعيد ' +
+    'التي حددناها للتسليم القادم، ثم أضفنا جدولًا صغيرًا يوضح المسؤول عن كل مهمة والوقت المتوقع ' +
+    'لإنجازها، وكتبنا في النهاية توصية واضحة بضرورة مراجعة الأرقام مرة أخرى قبل الاعتماد النهائي.';
+
+  it('flags a real outlier inside a homogeneous batch', () => {
+    const result = analyzeBatch([...normal, { text: longParagraph }], 'text', 'homogeneous.csv');
+    const flagged = result.rows.filter((row) => row.findings.some((f) => f.code === 'shape.length_outlier'));
+    expect(flagged.map((row) => row.index)).toEqual([normal.length]);
+  });
+
+  it('does not flag a long paragraph among one-word rows', () => {
+    const mixed = ['كتاب', 'قلم', 'ورقة', 'مكتب', 'باب', 'شباك', 'كرسي', 'طاولة', 'مسطرة', 'منبه']
+      .map((text) => ({ text }));
+    const result = analyzeBatch([...mixed, { text: longParagraph }], 'text', 'mixed.csv');
+    expect(result.rows.every((row) => !row.findings.some((f) => f.code === 'shape.length_outlier'))).toBe(true);
+  });
+
+  it('never fails a row on its own', () => {
+    const result = analyzeBatch([...normal, { text: longParagraph }], 'text', 'homogeneous.csv');
+    const outlier = result.rows[normal.length];
+    const flag = outlier.findings.find((f) => f.code === 'shape.length_outlier');
+    expect(flag?.points).toBe(6);
+    expect(flag?.severity).toBe('minor');
+    expect(outlier.verdict).not.toBe('fail');
+  });
+});

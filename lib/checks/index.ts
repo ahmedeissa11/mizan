@@ -5,7 +5,7 @@ import { analyzeRepetition, findNearDuplicates } from './repetition';
 import { analyzePii, analyzeProfanity } from './pii';
 import { analyzeEntities } from './entities';
 import { analyzeAudio } from './audio';
-import { lengthStats } from './shape';
+import { lengthStats, mad } from './shape';
 import { scoreRow, summarize } from './score';
 
 export interface BatchItem {
@@ -45,6 +45,13 @@ export interface RowCore {
   findings: Finding[];
   metrics: RowMetrics;
 }
+
+/**
+ * How much length variation a batch may have before an outlier stops meaning anything.
+ * 0.35 means the median absolute deviation is under a third of the median length: rows are
+ * broadly the same size, so a row far from the median is genuinely anomalous.
+ */
+export const LENGTH_HOMOGENEOUS_SPREAD = 0.35;
 
 /** Batch level checks are recomputed on the whole batch, so they are always rebuilt from scratch. */
 const BATCH_CODES = new Set(['repetition.near_duplicate', 'shape.length_outlier']);
@@ -155,10 +162,16 @@ export function applyBatchChecks(cores: RowCore[]): Set<number> {
 
   const lengths = cores.map((c) => c.metrics.chars);
   const stats = lengthStats(lengths);
+  // A row is only an outlier if the rest of the batch is comparable. When one-word rows sit next
+  // to long paragraphs the spread is the data, not a defect, so nothing is flagged: the same
+  // principle as the name rule, the detection stays available but does not fire on ordinary
+  // content. Decided with the product owner on 9 Dec 2026 (recorded in the QA report).
+  const spread = stats.median > 0 ? mad(lengths) / stats.median : 0;
+  const homogeneous = lengths.length >= 5 && spread <= LENGTH_HOMOGENEOUS_SPREAD;
   cores.forEach((row, i) => {
     const z = stats.z[i] || 0;
     row.metrics.lengthZ = Math.round(z * 100) / 100;
-    if (Math.abs(z) > 3.5 && lengths.length >= 5) {
+    if (homogeneous && Math.abs(z) > 3.5) {
       row.findings.push({
         code: 'shape.length_outlier',
         check: 'shape',
@@ -241,7 +254,7 @@ export const CHECKS: CheckDoc[] = [
     id: 'shape',
     title: 'الشكل والطول',
     what: 'طول السطر بالنسبة لتوزيع الدفعة (انحراف قوي عن الوسيط بـ MAD)، وأسطر قصيرة جدًا.',
-    limits: 'الانحراف بيتحسب على الدفعة نفسها، فدفعة كلها أسطر قصيرة مش هتتفلاج. محتاج 5 أسطر على الأقل عشان الإحصاء يبقى له معنى. السطر اللي فيه كلمة واحدة في وضع الجمل مش حكم عليه: بيتحوّل لمراجعة بشرية من غير خصم، لأن كلمة واحدة مش كفاية للحكم على الجودة أو اللهجة أو المعنى. في وضع قائمة الكلمات (قاموس/مصطلحات) الكلمة الواحدة طبيعية ومش بتتحوّل لمراجعة.',
+    limits: 'الانحراف بيتحسب على الدفعة نفسها، والفلاج مش بيظهر غير لما الدفعة تبقى متجانسة في الطول (انحراف متوسط أقل من 35% من الوسيط)، لأن دفعة فيها كلمة واحدة وفقرة طويلة التشتت فيها هو طبيعة الداتا مش عيب. محتاج 5 أسطر على الأقل عشان الإحصاء يبقى له معنى. السطر اللي فيه كلمة واحدة في وضع الجمل مش حكم عليه: بيتحوّل لمراجعة بشرية من غير خصم، لأن كلمة واحدة مش كفاية للحكم على الجودة أو اللهجة أو المعنى. في وضع قائمة الكلمات (قاموس/مصطلحات) الكلمة الواحدة طبيعية ومش بتتحوّل لمراجعة.',
     weights: 'طول شاذ: minor (-6). سطر أقل من 15 حرف: minor (-6). كلمة واحدة في وضع الجمل: مراجعة بشرية (0 نقطة).'
   },
   {
