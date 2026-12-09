@@ -91,6 +91,12 @@ CREATE TABLE IF NOT EXISTS email_tokens (
 );
 CREATE INDEX IF NOT EXISTS email_tokens_user_idx ON email_tokens(user_id, purpose);
 CREATE INDEX IF NOT EXISTS email_tokens_expiry_idx ON email_tokens(expires_at);
+CREATE TABLE IF NOT EXISTS login_failures (
+  key TEXT NOT NULL,
+  bucket TIMESTAMPTZ NOT NULL,
+  count INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (key, bucket)
+);
 `;
 
 let pool: Pool | null = null;

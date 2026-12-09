@@ -54,7 +54,7 @@ when its score drops below 70.
 npm install
 cp .env.example .env.local      # or write DATABASE_URL yourself
 npm run dev                     # http://localhost:3000
-npm test                        # unit tests for the check engine, tokens and pagination
+npm test                        # unit tests: checks, scoring, tokens, pagination, login throttle
 npm run build && npm start
 ```
 
@@ -63,7 +63,7 @@ npm run build && npm start
 
 ## Accounts
 
-Email + password, no third-party auth service. Passwords are hashed with scrypt, sessions live in Postgres and the
+Email + password, no third-party auth service. Failed sign-ins are throttled: 8 failures per account and per IP in a 15 minute window, then HTTP 429 with `Retry-After` (counters are hashed and stored in Postgres). Passwords are hashed with scrypt, sessions live in Postgres and the
 browser holds an HttpOnly cookie. A signed-in upload is owned by the account and shows up in `/account` from any
 device. Anonymous uploads still work and keep their history in the browser only.
 
@@ -110,7 +110,7 @@ progress bar, so a 20,000 row batch never sits inside one serverless request. Wh
 ## Layout
 
 ```
-app/                 pages (home, /login, /account, /batches/[id], /methodology, /docs) and API routes
+app/                 pages (home, /login, /account, /batches/[id], /methodology, /docs, /transcribe, /measurement) and API routes
 components/          client components (progress view, API keys, score ring)
 lib/checks/          the check engine: text, dialect, repetition, pii, entities, audio, shape, score
 lib/db.ts            pool + idempotent schema
@@ -120,6 +120,8 @@ lib/email.ts         transactional email through Brevo, off unless BREVO_API_KEY
 lib/emailTokens.ts   single-use, expiring verify/reset tokens
 lib/paging.ts        report pagination and filter parsing
 lib/apikeys.ts       API keys + rate limiting
+lib/loginThrottle.ts failed-login throttle
+lib/asr.ts           in-browser Whisper transcription (/transcribe)
 lib/csv.ts           CSV/JSONL parsing and CSV output
 tests/               unit tests for the check engine
 ```
@@ -145,7 +147,7 @@ Published page: `/measurement/fleurs-ar-eg/`.
 ## Known limits
 
 - MP3, OGG (Opus) and FLAC are decoded to PCM (WASM) so silence is measured; M4A/AAC has no free decoder bundled, so only its container duration is read.
-- No ASR: the transcript is never compared to the audio semantically, only in length and silence.
+- The batch audio check does not run speech recognition: a transcript is compared to its audio only by length and silence. Speech recognition exists separately at `/transcribe` (Whisper in the browser, no server cost) and its accuracy is measured on 40 clips, see below.
 - Person names and addresses are found by gazetteer and structural rules, not by a trained NER model, so they both
   over- and under-fire. Names are a minor finding, addresses a major one.
 - The profanity lexicon is explicit and dialect tagged, but coverage is partial.
@@ -153,6 +155,4 @@ Published page: `/measurement/fleurs-ar-eg/`.
 - Caps: 20,000 text rows, 30 audio files, 5,000 characters per row (API), 5 live API keys per account.
 - Email verification and password reset exist in code but are disabled on the live site (no transactional sender);
   password change while signed in is the only recovery path.
-- Names and addresses are found by rules and a gazetteer, not a trained model, so expect both false positives and
-  misses on real data.
 - The report is paginated at 25 rows per page; there is no full-text search inside a batch yet.
