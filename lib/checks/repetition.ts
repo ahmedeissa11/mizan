@@ -42,6 +42,39 @@ export function analyzeRepetition(text: string): RepetitionAnalysis {
     }
   }
 
+  // The 3-gram rule above misses a long phrase repeated exactly twice (the 3-gram count is 2)
+  // and a phrase repeated inside other words (the share stays under the cut). A phrase of 5+
+  // words that covers at least half of the line is a repeat however the share is computed.
+  if (words.length >= 10) {
+    let longest = 0;
+    let longestCount = 0;
+    for (let size = Math.min(12, Math.floor(words.length / 2)); size >= 5; size -= 1) {
+      const counts = new Map<string, number>();
+      for (let i = 0; i + size - 1 < words.length; i += 1) {
+        const gram = words.slice(i, i + size).join(' ');
+        counts.set(gram, (counts.get(gram) || 0) + 1);
+      }
+      let best = 0;
+      for (const count of counts.values()) best = Math.max(best, count);
+      if (best >= 2) {
+        longest = size;
+        longestCount = best;
+        break;
+      }
+    }
+    const coverage = words.length ? (longest * longestCount) / words.length : 0;
+    const already = findings.some((finding) => finding.code === 'repetition.ngram');
+    if (!already && longest > 0 && coverage >= 0.5) {
+      findings.push({
+        code: 'repetition.ngram',
+        check: 'repetition',
+        severity: 'major',
+        points: 15,
+        message: `عبارة من ${longest} كلمة اتكررت ${longestCount} مرات وبتغطي ${Math.round(coverage * 100)}% من السطر. ده تكرار جوّه السطر نفسه.`
+      });
+    }
+  }
+
   const sentences = text
     .split(SENTENCE_SPLIT)
     .map((s) => normalizeForCompare(s))
@@ -108,6 +141,10 @@ export function findNearDuplicates(texts: string[], threshold = 0.8): Map<number
     }
   });
 
+  // «والنتيجة» and «النتيجة» are the same word with the conjunction glued on, so the
+  // comparison drops a leading و/ف. Short words keep their letters (واحد stays واحد).
+  const bareWord = (word: string) => (word.length > 3 ? word.replace(/^[وف]/, '') : word);
+  const wordSets = normalized.map((t) => new Set(t.split(' ').filter(Boolean).map(bareWord)));
   const hits = new Map<number, DuplicateHit>();
 
   for (let row = 0; row < sets.length; row += 1) {
@@ -130,6 +167,24 @@ export function findNearDuplicates(texts: string[], threshold = 0.8): Map<number
       const score = union === 0 ? 0 : shared / union;
       if (score >= threshold && (!best || score > best.score)) {
         best = { index: row, of: other, score };
+      }
+    }
+    if (!best) {
+      // A reordered sentence («الشغل خلص والنتيجة…» / «النتيجة طلعت والشغل خلص…») shares almost
+      // no 3-word window, so the shingle score stays low even though it is the same content.
+      // For short lines, compare the word sets instead; a natural pair of sentences does not
+      // share 85% of its exact words.
+      const ownWords = wordSets[row];
+      if (ownWords.size >= 4) {
+        for (let other = 0; other < row; other += 1) {
+          const otherWords = wordSets[other];
+          if (otherWords.size < 4) continue;
+          let shared = 0;
+          for (const word of ownWords) if (otherWords.has(word)) shared += 1;
+          const union = ownWords.size + otherWords.size - shared;
+          const score = union === 0 ? 0 : shared / union;
+          if (score >= 0.85 && (!best || score > best.score)) best = { index: row, of: other, score };
+        }
       }
     }
     if (best) hits.set(row, best);

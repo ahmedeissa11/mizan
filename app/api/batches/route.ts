@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { serverError } from '@/lib/log';
 import { analyzeBatch } from '@/lib/checks';
 import { decodeAudio } from '@/lib/checks/audio';
-import { extractTextsFromCsv, extractTextsFromJsonl } from '@/lib/csv';
+import { extractTextsFromCsv, extractTextsFromJsonl, extractTextsFromLines } from '@/lib/csv';
 import { createTextJob, listBatches, saveBatch } from '@/lib/repo';
 import { getCurrentUser } from '@/lib/auth';
 import { grantEditToken } from '@/lib/access';
@@ -46,7 +46,13 @@ export async function POST(request: Request) {
       }
       const content = await file.text();
       const isJsonl = /\.jsonl$/i.test(file.name) || (content.trim().startsWith('{') && content.includes('\n{'));
-      const extracted = isJsonl ? extractTextsFromJsonl(content) : extractTextsFromCsv(content);
+      // A .txt is one row per line; a comma in a sentence must not split it.
+      const isPlainText = /\.txt$/i.test(file.name);
+      const extracted = isJsonl
+        ? extractTextsFromJsonl(content)
+        : isPlainText
+          ? extractTextsFromLines(content)
+          : extractTextsFromCsv(content);
       if (extracted.problem) {
         return NextResponse.json({ error: extracted.problem }, { status: 400 });
       }

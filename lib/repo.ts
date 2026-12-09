@@ -380,6 +380,35 @@ export async function runChunks(batchId: string, budgetMs = 50_000): Promise<Chu
   return result;
 }
 
+/**
+ * Every stored row, including one the worker never scored. The export must be lossless:
+ * a row that was not scored is exported with its verdict, never silently left out.
+ */
+export async function getBatchRowsForExport(id: string): Promise<{ meta: BatchRecord; rows: RowResult[] } | null> {
+  const meta = await getBatchMeta(id);
+  if (!meta) return null;
+  const rowsRes = await getPool().query(
+    `SELECT idx, text, corrected_text, rescore_score, rescore_verdict, rescore_findings, excluded, score, verdict, findings, metrics, audio_file
+     FROM batch_rows WHERE batch_id = $1 ORDER BY idx ASC`,
+    [id]
+  );
+  const rows: RowResult[] = rowsRes.rows.map((r) => ({
+    index: r.idx,
+    text: r.text,
+    correctedText: r.corrected_text ?? null,
+    rescoreScore: r.rescore_score ?? null,
+    rescoreVerdict: (r.rescore_verdict as 'pass' | 'fail' | null) ?? null,
+    rescoreFindings: r.rescore_findings ?? null,
+    excluded: Boolean(r.excluded),
+    score: r.score,
+    verdict: r.verdict,
+    findings: r.findings,
+    metrics: r.metrics,
+    audioFileName: r.audio_file ?? undefined
+  }));
+  return { meta, rows };
+}
+
 /** Batch level checks over every row, then the summary and the final counts. */
 export async function finalizeBatch(batchId: string): Promise<void> {
   const meta = await getBatchMeta(batchId);

@@ -40,6 +40,9 @@ export function stripMarks(text: string): string {
 /** Normalization used for duplicate / repetition comparison only. Never shown to users. */
 export function normalizeForCompare(text: string): string {
   return stripMarks(text)
+    // Tatweel is decoration inside a word: «محمـد» is «محمد», so it must not hide a name
+    // from the dictionary nor create a second spelling of the same one.
+    .replace(/\u0640/g, '')
     .replace(INVISIBLE_RE, '')
     .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
     .replace(/\u0649/g, '\u064A')

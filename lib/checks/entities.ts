@@ -166,11 +166,15 @@ export function analyzeEntities(text: string): { findings: Finding[]; counts: Re
   if (nameHits.length > 0) {
     const first = nameHits[0];
     const span: Span = { start: first.start, end: first.end, text: first.text };
+    // A name on its own is a hint for the reviewer, not a defect: it costs no points unless
+    // a structural rule fired (an honorific or a full name chain). A name inside ordinary
+    // Arabic text is normal data, not a rejection reason.
+    const structural = nameHits.some((hit) => hit.confidence === 'high');
     findings.push({
       code: 'pii.person_name',
       check: 'pii',
       severity: 'minor',
-      points: 6,
+      points: structural ? 6 : 0,
       message: `اسم شخص محتمل${nameHits.length > 1 ? ` (${nameHits.length} اسم)` : ''}: «${first.text}». ده فلاج للمراجعة بمطابقة قاموس أسماء وقواعد تركيب، مش تعرّف أكيد على كيان.`,
       span
     });
