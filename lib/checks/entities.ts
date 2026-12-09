@@ -25,7 +25,7 @@ const STRONG_NAMES = new Set([
   'ريتا', 'كارول', 'شريف', 'عمرو', 'تامر', 'هشام', 'مجدي', 'ايمن', 'اشرف', 'سامي',
   'هاله', 'مني', 'نهي', 'شيماء', 'دعاء', 'رحاب', 'سمر', 'نرمين', 'مروان', 'طارق',
   'عادل', 'عاطف', 'صلاح', 'رافت', 'حسام', 'اسلام', 'مصطفي', 'زينب', 'صفيه', 'خديجه',
-  'سعاد', 'عفاف', 'ناديه', 'سميه', 'فايزه', 'ليلي', 'عبير', 'ايمان', 'ايه', 'بسمه',
+  'سعاد', 'عفاف', 'ناديه', 'سميه', 'فايزه', 'ليلي', 'عبير', 'ايمان', 'بسمه',
   'مصطفي', 'بلال', 'انس', 'معاذ', 'زياد', 'حمزه', 'عثمان', 'عمر', 'عمار', 'سيف',
   'ياسر', 'شادي', 'اوس', 'ادهم', 'ابراهيم', 'عبدالرحيم', 'عبدالستار', 'عبدالحميد'
 ]);
@@ -35,7 +35,19 @@ const WEAK_NAMES = new Set([
   'علي', 'حسن', 'حسين', 'كريم', 'سعيد', 'امين', 'سلام', 'امل', 'رجاء', 'نور', 'بدر',
   'جمال', 'كمال', 'فؤاد', 'صابر', 'حلمي', 'رمزي', 'عيد', 'صبري', 'فتحي', 'رشدي',
   'نادر', 'اسامه', 'مالك', 'ياسين', 'هدي', 'شمس', 'نجم', 'فارس', 'راضي', 'سالم',
-  'فاضل', 'شريفه', 'زكي', 'سعد', 'منير', 'نبيل', 'وجدي', 'فكري', 'لطفي', 'عرفه'
+  'فاضل', 'شريفه', 'زكي', 'سعد', 'منير', 'نبيل', 'وجدي', 'فكري', 'لطفي', 'عرفه',
+  // «آية» normalizes to the same letters as the Egyptian «إيه» (what), so it only counts
+  // next to another name token.
+  'ايه'
+]);
+
+/**
+ * Ordinary Egyptian/Gulf words that normalization can fold onto a name spelling.
+ * They are never a name on their own, whatever the gazetteer says.
+ */
+const NEVER_NAME = new Set([
+  'ايه', 'ليه', 'فين', 'ازاي', 'امتي', 'مين', 'كده', 'خلاص', 'طيب', 'بس', 'برضو',
+  'يعني', 'عشان', 'علشان', 'دلوقتي', 'النهارده', 'بكرة', 'امبارح', 'حاجة', 'حاجات'
 ]);
 
 const CONNECTORS = new Set(['بن', 'ابن', 'بنت', 'ابو']);
@@ -72,6 +84,7 @@ export interface EntityHit {
 
 function isNameToken(normalized: string, position: number): boolean {
   if (!normalized) return false;
+  if (NEVER_NAME.has(normalized)) return false;
   if (STRONG_NAMES.has(normalized) || WEAK_NAMES.has(normalized)) return true;
   return position > 0 && CONNECTORS.has(normalized);
 }
@@ -130,7 +143,7 @@ export function findEntities(text: string): EntityHit[] {
         i = j - 1;
         continue;
       }
-      if (STRONG_NAMES.has(n)) {
+      if (STRONG_NAMES.has(n) && !NEVER_NAME.has(n)) {
         push('person_name', i, i, 'low');
         continue;
       }

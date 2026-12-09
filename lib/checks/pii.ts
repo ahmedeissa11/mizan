@@ -165,6 +165,19 @@ function toSet(list: string[]): Set<string> {
   return set;
 }
 
+/**
+ * Two-word insults. The token matcher above cannot see them, and «ابن الكذا» is the
+ * usual way a severe insult is written in a dataset that avoids the explicit word.
+ */
+const INSULT_PHRASES: { phrase: string; severity: 'severe' | 'insult' }[] = [
+  { phrase: 'ابن الكذا', severity: 'insult' },
+  { phrase: 'ابن الكلب', severity: 'severe' },
+  { phrase: 'ابن الحرام', severity: 'severe' },
+  { phrase: 'ابن الشرموطه', severity: 'severe' },
+  { phrase: 'يا كلب', severity: 'severe' },
+  { phrase: 'يا حمار', severity: 'insult' }
+];
+
 const SEVERE_SET = toSet(SEVERE);
 const INSULT_SET = toSet(INSULT);
 
@@ -184,6 +197,19 @@ export function analyzeProfanity(text: string): Finding[] {
     const isInsult = INSULT_SET.has(collapsed) || INSULT_SET.has(bare) || INSULT_SET.has(normalized) || INSULT_SET.has(bareOriginal);
     if (isSevere) severe.push({ start: token.start, end: token.end, text: token.value });
     else if (isInsult) insult.push({ start: token.start, end: token.end, text: token.value });
+  }
+
+  // Phrase matches are added before the single-word findings so a phrase is never lost.
+  const normalizedText = normalizeForCompare(text);
+  for (const { phrase, severity } of INSULT_PHRASES) {
+    const normalizedPhrase = normalizeForCompare(phrase);
+    const at = normalizedText.indexOf(normalizedPhrase);
+    if (at === -1) continue;
+    if (severity === 'severe' && severe.length === 0) {
+      severe.push({ start: 0, end: Math.min(text.length, normalizedPhrase.length), text: phrase });
+    } else if (severity === 'insult' && insult.length === 0) {
+      insult.push({ start: 0, end: Math.min(text.length, normalizedPhrase.length), text: phrase });
+    }
   }
 
   if (severe.length > 0) {

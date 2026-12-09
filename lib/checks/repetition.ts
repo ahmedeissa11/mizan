@@ -42,13 +42,13 @@ export function analyzeRepetition(text: string): RepetitionAnalysis {
     }
   }
 
-  // The 3-gram rule above misses a long phrase repeated exactly twice (the 3-gram count is 2)
-  // and a phrase repeated inside other words (the share stays under the cut). A phrase of 5+
-  // words that covers at least half of the line is a repeat however the share is computed.
+  // The 3-gram rule above misses a phrase repeated exactly twice (the 3-gram count is 2) and a
+  // phrase repeated inside other words (the share stays under the cut). A phrase of 4+ words
+  // that covers at least half of the line is a repeat however the share is computed.
   if (words.length >= 10) {
     let longest = 0;
     let longestCount = 0;
-    for (let size = Math.min(12, Math.floor(words.length / 2)); size >= 5; size -= 1) {
+    for (let size = Math.min(12, Math.floor(words.length / 2)); size >= 4; size -= 1) {
       const counts = new Map<string, number>();
       for (let i = 0; i + size - 1 < words.length; i += 1) {
         const gram = words.slice(i, i + size).join(' ');
@@ -72,6 +72,32 @@ export function analyzeRepetition(text: string): RepetitionAnalysis {
         points: 15,
         message: `عبارة من ${longest} كلمة اتكررت ${longestCount} مرات وبتغطي ${Math.round(coverage * 100)}% من السطر. ده تكرار جوّه السطر نفسه.`
       });
+    }
+  }
+
+  // A duplicated sentence with no punctuation is one "sentence" for the split below, so the
+  // exact period is checked on the word list: the whole line repeats with period p.
+  if (words.length >= 6 && !findings.some((finding) => finding.code === 'repetition.ngram')) {
+    for (let period = 3; period <= Math.floor(words.length / 2); period += 1) {
+      if (words.length % period !== 0) continue;
+      let periodic = true;
+      for (let i = period; i < words.length; i += 1) {
+        if (words[i] !== words[i - period]) {
+          periodic = false;
+          break;
+        }
+      }
+      if (periodic) {
+        const repeats = words.length / period;
+        findings.push({
+          code: 'repetition.ngram',
+          check: 'repetition',
+          severity: 'major',
+          points: 15,
+          message: `نفس الكلام (${period} كلمة) اتكرر ${repeats} مرات على التوالي في نفس السطر: ده تكرار جوّه السطر.`
+        });
+        break;
+      }
     }
   }
 
@@ -145,6 +171,11 @@ export function findNearDuplicates(texts: string[], threshold = 0.8): Map<number
   // comparison drops a leading و/ف. Short words keep their letters (واحد stays واحد).
   const bareWord = (word: string) => (word.length > 3 ? word.replace(/^[وف]/, '') : word);
   const wordSets = normalized.map((t) => new Set(t.split(' ').filter(Boolean).map(bareWord)));
+  const wordCounts = normalized.map((t) => t.split(' ').filter(Boolean).length);
+  // A short line that differs in one word («تطبيقها» / «التطبيق») is still the same sentence,
+  // so short pairs get a lower bar than long paragraphs where 0.8 means real overlap.
+  const SHORT_LINE_WORDS = 12;
+  const SHORT_LINE_SIMILARITY = 0.75;
   const hits = new Map<number, DuplicateHit>();
 
   for (let row = 0; row < sets.length; row += 1) {
@@ -183,7 +214,8 @@ export function findNearDuplicates(texts: string[], threshold = 0.8): Map<number
           for (const word of ownWords) if (otherWords.has(word)) shared += 1;
           const union = ownWords.size + otherWords.size - shared;
           const score = union === 0 ? 0 : shared / union;
-          if (score >= 0.85 && (!best || score > best.score)) best = { index: row, of: other, score };
+          const bar = wordCounts[row] <= SHORT_LINE_WORDS && wordCounts[other] <= SHORT_LINE_WORDS ? SHORT_LINE_SIMILARITY : 0.85;
+          if (score >= bar && (!best || score > best.score)) best = { index: row, of: other, score };
         }
       }
     }

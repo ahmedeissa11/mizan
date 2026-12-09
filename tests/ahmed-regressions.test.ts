@@ -102,3 +102,74 @@ describe('a plain text file keeps a comma inside the sentence', () => {
     expect(out.problem).toBeNull();
   });
 });
+
+describe('cases from the 50-row answer key', () => {
+  it('T020: a duplicated sentence with no punctuation is caught', () => {
+    const sentence = 'الشغل خلص والنتيجة طلعت حلوة ومفيش أي مشاكل';
+    const { findings } = analyzeRepetition(`${sentence} ${sentence}`);
+    expect(findings.map((f) => f.code)).toContain('repetition.ngram');
+  });
+
+  it('T041: «إيه» is the Egyptian word for what, not a person name', () => {
+    const hits = findEntities('إيه رأيك في الشغل الجديد اللي عملناه الأسبوع اللي فات');
+    expect(hits.some((hit) => hit.type === 'person_name')).toBe(false);
+  });
+
+  it('T001: a real given name is a zero-point hint, not a rejection', () => {
+    const result = analyzeBatch(
+      [{ text: 'مريم قالت إن المشروع خلص خلاص والنتيجة كويسة جدا والفريق شكر بعضه على الشغل' }],
+      'text',
+      'names.csv'
+    );
+    const finding = result.rows[0].findings.find((f) => f.code === 'pii.person_name');
+    expect(finding).toBeDefined();
+    expect(finding?.points).toBe(0);
+    expect(result.rows[0].verdict).toBe('pass');
+  });
+
+  it('T046 and T048: a shape flag stays a warning, so the row still passes', () => {
+    const short = analyzeBatch([{ text: 'أوك' }], 'text', 'shape.csv');
+    expect(short.rows[0].findings.map((f) => f.code)).toContain('shape.too_short');
+    expect(short.rows[0].verdict).toBe('pass');
+  });
+});
+
+describe('the 50-row file: rows that got through', () => {
+  it('T020: the same 4-word phrase at both ends of the line', () => {
+    const { findings } = analyzeRepetition('بدأ الاجتماع في الصباح، ثم ناقش الفريق الخطة، وبعد ذلك بدأ الاجتماع في الصباح.');
+    expect(findings.map((f) => f.code)).toContain('repetition.ngram');
+  });
+
+  it('T028 and T029: one different word in a short line is still a near duplicate', () => {
+    const hits = findNearDuplicates([
+      'تعمل الشركة على تحسين تجربة المستخدم في تطبيقها الجديد.',
+      'تعمل الشركة على تحسين تجربة المستخدم في التطبيق الجديد.'
+    ]);
+    expect(hits.get(1)?.of).toBe(0);
+  });
+
+  it('T038: a two-word insult is caught', () => {
+    const result = analyzeBatch(
+      [{ text: 'يا ابن الكذا، هذا سطر تجريبي لاختبار قاموس الألفاظ غير اللائقة.' }],
+      'text',
+      'prof.csv'
+    );
+    expect(result.rows[0].findings.map((f) => f.code)).toContain('profanity.insult');
+  });
+
+  it('T042: a Gulf line is not called MSA', () => {
+    const result = analyzeBatch(
+      [{ text: 'شلونك يا خوي؟ اليوم بنراجع البيانات ونرتب الملفات قبل التسليم.' }],
+      'text',
+      'gulf.csv'
+    );
+    expect(result.rows[0].metrics.dialect.lean).toBe('gulf');
+  });
+
+  it('T043 and T041 keep their dialect lean', () => {
+    const lev = analyzeBatch([{ text: 'كيفك يا زلمة؟ خلينا نراجع النتائج ونحكي عن الخطوة القادمة.' }], 'text', 'l.csv');
+    const egy = analyzeBatch([{ text: 'إزيك يا صاحبي؟ عامل إيه النهارده؟ خلينا نبدأ الشغل بدري.' }], 'text', 'e.csv');
+    expect(lev.rows[0].metrics.dialect.lean).toBe('levantine');
+    expect(egy.rows[0].metrics.dialect.lean).toBe('egyptian');
+  });
+});
