@@ -143,8 +143,18 @@ describe('shape.length_outlier fires only when the batch is comparable in length
 import { egyptianMorphologyHits } from '../lib/checks/dialect';
 
 describe('dialect by morphology, not only by words', () => {
-  it('sees the اتـ passive', () => {
+  it('sees the اتـ passive and the بـ present prefix', () => {
     expect(egyptianMorphologyHits('الملف اتفتح واتراجع امبارح.')).toBeGreaterThan(0);
+    expect(egyptianMorphologyHits('القرار اتأجل للاجتماع الجاي.')).toBeGreaterThan(0);
+    expect(egyptianMorphologyHits('بنستخدم Docker في التشغيل وبنحفظ الـ logs.')).toBeGreaterThan(0);
+  });
+
+  it('does not read a prepositional بـ + noun as an Egyptian verb', () => {
+    // These came back egyptian when the بـ rule was written loosely.
+    expect(detectDialect('يُنصح بمراجعة العقد مع محامٍ قبل التوقيع على أي بند إضافي.').lean).toBe('msa');
+    expect(detectDialect('تم تحديث دليل الاستخدام بإضافة أمثلة جديدة لكل فحص من فحوصات الجودة.').lean).toBe('msa');
+    expect(detectDialect('أعلنت الشركة بخصوص المشروع الجديد أنها ستعقد اجتماعا بمشاركة جميع الأطراف.').lean).toBe('msa');
+    expect(detectDialect('إن إتمام المشروع في الوقت المحدد يتطلب تنسيقًا دقيقًا بين جميع الأطراف.').lean).toBe('msa');
   });
 
   it('does not count a preposition, an ordinary noun, or an MSA word that looks the same', () => {

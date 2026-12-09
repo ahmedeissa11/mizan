@@ -14,7 +14,10 @@ const MARKERS: Record<string, string[]> = {
     'منين', 'عندك', 'معاك', 'مفيش', 'فيه', 'كنت', 'هو', 'هي', 'احنا', 'انتو', 'بيقول',
     // Ordinary Egyptian words that a word list can carry, all of them distinctive.
     'لحد', 'بعدها', 'قبلها', 'بتاع', 'بتاعة', 'بتوع', 'محتاج', 'محتاجة', 'عايزين', 'عاوزين',
-    'مبقاش', 'بقينا', 'خدنا', 'ادينا', 'كده', 'كدا', 'عليطول', 'دهب'
+    'مبقاش', 'بقينا', 'خدنا', 'ادينا', 'كده', 'كدا', 'عليطول', 'دهب',
+    // Everyday words that are Egyptian (or Egyptian and Levantine together) and never MSA.
+    'النهارده', 'النهاردة', 'الضهر', 'الجاي', 'الجاية', 'الجايه', 'بدري', 'تيجي', 'جنب',
+    'الشغل', 'حدش', 'برضو', 'عليا', 'مشوار'
   ],
   gulf: [
     'وش', 'شلون', 'وايد', 'ابي', 'أبي', 'الحين', 'زين', 'مو', 'ماكو', 'اكو', 'ترى',
@@ -43,16 +46,31 @@ const MARKERS: Record<string, string[]> = {
 const MSA_WEIGHT = 0.5;
 
 /**
- * Egyptian is carried by affixes as much as by words: اتـ on a passive («اتفتح»، «اتراجع») is
- * the one pattern that is safe without a verb lexicon. A word list cannot see it, which is part
- * of why 43 clear Egyptian rows came back msa in the baseline. The بـ present prefix and the هـ
- * future prefix are not used: both collide with ordinary words (بعيد، بسبب / هذا، هدف).
+ * Egyptian is carried by affixes as much as by words: اتـ on a passive («اتفتح»، «اتأجل») and
+ * بـ on a present verb («بنستخدم»، «بيقيس»). A word list cannot see either, which is part of why
+ * 43 clear Egyptian rows came back msa in the baseline. Both patterns collide with ordinary
+ * words, so short forms and the nouns that share the shape are excluded by name below. The هـ
+ * future prefix is not used: it collides with too many ordinary words (هذا، هدف، هلال).
  */
-const EGYPTIAN_PREFIX_EXCEPTIONS = new Set([
+const EGYPTIAN_PREFIX_EXCEPTIONS = new Set(
+  [
+  // Words that begin with بـ but are not a present verb.
   'بعد', 'بعض', 'بس', 'بين', 'برضه', 'بني', 'برنامج', 'بناء', 'بنك', 'بنت', 'بيت', 'بياض',
   'بحر', 'بحث', 'بدأ', 'بدل', 'بسط', 'بطل', 'بقي', 'بكره', 'بلد', 'بنفس', 'بهارات',
-  'اتحاد', 'اتصال', 'اتفاق', 'اجتماع', 'اتخاذ', 'اتهام', 'اتساع', 'اتجاه', 'اتحاديه'
-]);
+  'بشكل', 'بسبب', 'بعيد', 'بمبلغ', 'بمقر', 'بمشاركة', 'بمستوى', 'بخصوص', 'بنتائج', 'بطريقة',
+  'بجودة', 'بسرعة', 'بمدى', 'بفضل', 'بجانب', 'بمثابة', 'بموجب', 'بمعدل', 'بفترة', 'بتقرير',
+  'بخطاب', 'بمذكرة', 'بطلب', 'برسالة', 'بزيارة', 'بموعد', 'بوقت', 'بحجم', 'بعدد', 'بصفة',
+  'بدرجة', 'بمساحة', 'بموقع', 'بجلسة', 'بدورة', 'بشهادة', 'بمكافأة', 'براتب', 'بعقد',
+  'باتفاق', 'بارتفاع', 'بانخفاض', 'بتوسع', 'بتحسن', 'بتراجع', 'بزيادة', 'بتطور', 'بجهود',
+  'بتنسيق', 'بتعاون', 'بمساندة', 'بدعم', 'بتمويل', 'بضمان', 'بتأمين', 'بثلاثة', 'بأربعة',
+  // Nouns that begin with اتـ and look like a passive verb.
+  'اتحاد', 'اتصال', 'اتفاق', 'اجتماع', 'اتخاذ', 'اتهام', 'اتساع', 'اتجاه', 'اتحاديه',
+  'اتفاقية', 'اتحادية', 'اتصالات', 'اجتماعات', 'اتجاهات', 'اتحادات', 'اتفاقيات',
+  // Masdars of the إفعال form land on اتـ after the hamza is normalized: «إتمام» is «اتمام».
+  'اتمام', 'اتقان', 'اتساق', 'اتصاف', 'اتقاد', 'اتساع'
+  // Stored normalized, the same way the tokens arrive (ة becomes ه, ى becomes ي).
+  ].map((word) => normalizeForCompare(word))
+);
 
 export function egyptianMorphologyHits(text: string): number {
   const tokens = normalizeForCompare(text).split(' ').filter(Boolean);
@@ -60,14 +78,28 @@ export function egyptianMorphologyHits(text: string): number {
   for (const token of tokens) {
     if (EGYPTIAN_PREFIX_EXCEPTIONS.has(token)) continue;
     const letters = token.replace(/[^\u0621-\u064A]/g, '');
-    // A conjunction is glued to the verb («واتراجع»), so look at the token with and without it.
+    // A conjunction is glued to the verb («واتراجع») and the article is glued to the noun
+    // («الاجتماع»), so the exception list is checked against every form of the token.
     const bare = letters.replace(/^[وف]/, '');
-    if (bare !== letters && EGYPTIAN_PREFIX_EXCEPTIONS.has(bare)) continue;
-    // اتـ + a stem of four letters or more, minus the nouns that look the same. The بـ present
-    // prefix is deliberately not used: without a verb lexicon it also matches بعيد، بسبب، بشكل,
-    // and it pulled formal sentences into egyptian when it was tried.
-    const passive = [letters, bare].some((form) => /^ات[\u0621-\u064A]{4,}$/.test(form));
-    if (passive) hits += 1;
+    if ([bare, bare.replace(/^ال/, ''), letters.replace(/^ال/, '')].some((form) => EGYPTIAN_PREFIX_EXCEPTIONS.has(form))) {
+      continue;
+    }
+    // اتـ + a stem of three letters or more: «اتفتح»، «اتأجل»، «اتصدّر». The nouns that share the
+    // shape are excluded above, which is what makes the short stems safe.
+    const passive = [letters, bare].some((form) => /^ات[\u0621-\u064A]{3,}$/.test(form));
+    // بـ + a stem of four letters or more is the Egyptian present («بنستخدم»، «بيقيس»). Shorter
+    // forms are prepositions and nouns (بعيد، بسبب، بشكل), and the longer nouns are listed above.
+    // A present verb stem does not end in ـة، ـات، ـين، ـون or a tanwin alef, so a بـ word that does
+    // is a noun in a prepositional phrase («بمراجعة»، «بإضافة»، «بتنسيقًا») and is not counted.
+    // The letter after بـ has to be a present-tense prefix (ي، ت، ن، أ), which is what separates
+    // «بنستخدم»، «بيقيس»، «بتنفع» from the nouns that merely start with بـ («برامج»، «بمراجعة»).
+    const present = [letters, bare].some(
+      (form) =>
+        /^ب[يتنا][\u0621-\u064A]{3,}$/.test(form) &&
+        !/^ب(?:ي)?ال/.test(form) &&
+        !/(?:ه|ات|ين|ون|ا)$/.test(form.slice(1))
+    );
+    if (passive || present) hits += 1;
   }
   return hits;
 }
@@ -90,6 +122,8 @@ export function detectDialect(text: string): DialectSignal {
   // «وبعدين» and «ومش» carry the same marker as «بعدين» and «مش»: the conjunction is glued on
   // in ordinary writing, and dropping it is the difference between seeing the marker or not.
   const bare = new Set(tokens.map((word) => (word.length > 3 ? word.replace(/^[وف]/, '') : word)));
+  // The article is glued on the same way: «والمشوار» and «الشغل» carry «مشوار» and «شغل» markers.
+  const withoutArticle = new Set(tokens.map((word) => word.replace(/^[وف]?ال/, '')));
   const scores: Record<string, number> = { egyptian: 0, gulf: 0, levantine: 0, msa: 0 };
   let hits = 0;
 
@@ -101,7 +135,7 @@ export function detectDialect(text: string): DialectSignal {
       let count = 0;
       if (isPhrase) {
         count = countPhrase(normalized, marker);
-      } else if (words.has(marker) || bare.has(marker)) {
+      } else if (words.has(marker) || bare.has(marker) || withoutArticle.has(marker)) {
         count = 1;
       }
       if (count > 0) {
