@@ -109,6 +109,26 @@ export function extractTextsFromCsv(content: string): ExtractResult {
   };
 }
 
+/**
+ * A plain text file: every line is one row. It is not CSV, so a comma inside a sentence
+ * is just a comma; splitting it would cut the sentence (and hide the rest of the line
+ * from the checks).
+ */
+export function extractTextsFromLines(content: string): ExtractResult {
+  const lines = content.replace(/^\uFEFF/, '').split(/\r?\n/);
+  let end = lines.length;
+  while (end > 0 && lines[end - 1].trim() === '') end -= 1;
+  const kept = lines.slice(0, end).map((line) => line.trim());
+  const trailing = lines.length - end;
+  return {
+    texts: kept,
+    column: 'line',
+    skipped: trailing,
+    skippedReason: trailing ? `${trailing} سطر فاضي في آخر الملف` : null,
+    problem: null
+  };
+}
+
 export function extractTextsFromJsonl(content: string): ExtractResult {
   const texts: string[] = [];
   let column = 'text';
