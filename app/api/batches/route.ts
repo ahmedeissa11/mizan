@@ -47,6 +47,9 @@ export async function POST(request: Request) {
       const content = await file.text();
       const isJsonl = /\.jsonl$/i.test(file.name) || (content.trim().startsWith('{') && content.includes('\n{'));
       const extracted = isJsonl ? extractTextsFromJsonl(content) : extractTextsFromCsv(content);
+      if (extracted.problem) {
+        return NextResponse.json({ error: extracted.problem }, { status: 400 });
+      }
       if (extracted.texts.length === 0) {
         return NextResponse.json({ error: 'مقدرناش نلاقي عمود نص في الملف.' }, { status: 400 });
       }

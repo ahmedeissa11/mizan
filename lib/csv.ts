@@ -58,6 +58,12 @@ export interface ExtractResult {
   /** Rows that were dropped before scoring, and why. Shown to the user, never silent. */
   skipped: number;
   skippedReason: string | null;
+  /**
+   * Set when the file has no text column at all. The upload is refused with this message
+   * instead of scoring whichever column happened to be first: a wrong report is worse
+   * than a clear error.
+   */
+  problem: string | null;
 }
 
 export function extractTextsFromCsv(content: string): ExtractResult {
@@ -68,13 +74,26 @@ export function extractTextsFromCsv(content: string): ExtractResult {
       texts: [],
       column: 'text',
       skipped: parsed.trailing,
-      skippedReason: parsed.trailing ? `${parsed.trailing} سطر فاضي في آخر الملف` : null
+      skippedReason: parsed.trailing ? `${parsed.trailing} سطر فاضي في آخر الملف` : null,
+      problem: null
     };
   }
   const header = rows[0].map((h) => h.trim().toLowerCase());
   let colIndex = header.findIndex((h) => TEXT_COLUMNS.includes(h));
   let dataRows = rows.slice(1);
   if (colIndex === -1) {
+    const singleColumn = rows.every((r) => r.length <= 1);
+    if (!singleColumn) {
+      return {
+        texts: [],
+        column: '',
+        skipped: parsed.trailing,
+        skippedReason: null,
+        problem:
+          `مفيش عمود نص في الملف. الأعمدة اللي لقيناها في أول سطر: ${rows[0].map((h) => h.trim()).join(' · ')}. ` +
+          'سمّي عمود النص text أو transcript أو content أو sentence أو النص، أو ارفع ملف بعمود واحد فيه النص بس.'
+      };
+    }
     colIndex = 0;
     dataRows = rows;
   }
@@ -85,7 +104,8 @@ export function extractTextsFromCsv(content: string): ExtractResult {
     texts,
     column: rows[0][colIndex] || 'column 1',
     skipped: parsed.trailing,
-    skippedReason: parsed.trailing ? `${parsed.trailing} سطر فاضي في آخر الملف` : null
+    skippedReason: parsed.trailing ? `${parsed.trailing} سطر فاضي في آخر الملف` : null,
+    problem: null
   };
 }
 
@@ -93,6 +113,7 @@ export function extractTextsFromJsonl(content: string): ExtractResult {
   const texts: string[] = [];
   let column = 'text';
   let skipped = 0;
+  let withoutTextKey = 0;
   const lines = content.split(/\r?\n/);
   for (let index = 0; index < lines.length; index += 1) {
     const trimmed = lines[index].trim();
@@ -109,20 +130,43 @@ export function extractTextsFromJsonl(content: string): ExtractResult {
       }
       if (parsed && typeof parsed === 'object') {
         const key = Object.keys(parsed).find((k) => TEXT_COLUMNS.includes(k.toLowerCase()));
-        const value = key ? parsed[key] : Object.values(parsed).find((v) => typeof v === 'string');
+        const stringValues = Object.values(parsed).filter((v) => typeof v === 'string') as string[];
         if (key) column = key;
-        if (key && typeof parsed[key] === 'string') texts.push(String(parsed[key]).trim());
-        else if (!key && typeof value === 'string' && value.trim()) texts.push(value.trim());
+        if (key && typeof parsed[key] === 'string') {
+          texts.push(String(parsed[key]).trim());
+        } else if (!key && stringValues.length === 1 && stringValues[0].trim()) {
+          // A single string field is unambiguous; several of them are not, so the line is
+          // reported as skipped instead of guessing which one is the text.
+          texts.push(stringValues[0].trim());
+        } else {
+          withoutTextKey += 1;
+        }
       }
     } catch {
       skipped += 1;
     }
   }
+  if (texts.length === 0 && withoutTextKey > 0) {
+    return {
+      texts: [],
+      column,
+      skipped,
+      skippedReason: null,
+      problem:
+        'مفيش عمود نص في الملف. كل سطر JSON لازم يكون فيه مفتاح text أو transcript أو content أو sentence أو النص، ' +
+        'أو قيمة نص واحدة بس.'
+    };
+  }
+  const notes = [
+    skipped ? `${skipped} سطر مش JSON صالح أو فاضي` : null,
+    withoutTextKey ? `${withoutTextKey} سطر من غير مفتاح نص معروف فيه أكتر من قيمة نص` : null
+  ].filter(Boolean);
   return {
     texts,
     column,
-    skipped,
-    skippedReason: skipped ? `${skipped} سطر في الملف مش JSON صالح أو فاضي` : null
+    skipped: skipped + withoutTextKey,
+    skippedReason: notes.length ? notes.join(' · ') : null,
+    problem: null
   };
 }
 

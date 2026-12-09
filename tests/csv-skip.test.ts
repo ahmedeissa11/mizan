@@ -25,3 +25,31 @@ describe('extraction is never silent', () => {
     expect(broken.skippedReason).toContain('JSON');
   });
 });
+
+describe('a file with no text column is refused, not guessed', () => {
+  it('refuses a multi-column CSV whose header has no text column', () => {
+    const out = extractTextsFromCsv('a,b\n1,2\n3,4\n');
+    expect(out.texts).toEqual([]);
+    expect(out.problem).toContain('مفيش عمود نص');
+    expect(out.problem).toContain('a · b');
+  });
+
+  it('still accepts a single-column file with no header', () => {
+    const out = extractTextsFromCsv('سطر فيه كلام عربي كتير\nسطر تاني فيه كلام عربي\n');
+    expect(out.problem).toBeNull();
+    expect(out.texts).toHaveLength(2);
+  });
+
+  it('refuses JSONL whose lines carry several string fields and no text key', () => {
+    const out = extractTextsFromJsonl('{"id":"x","body":"سطر"}\n{"id":"y","body":"سطر تاني"}\n');
+    expect(out.texts).toEqual([]);
+    expect(out.problem).toContain('مفيش عمود نص');
+  });
+
+  it('counts a line with no text key as skipped when other lines are fine', () => {
+    const out = extractTextsFromJsonl('{"text":"سطر فيه كلام"}\n{"id":"x","body":"سطر"}\n');
+    expect(out.texts).toEqual(['سطر فيه كلام']);
+    expect(out.skipped).toBe(1);
+    expect(out.skippedReason).toContain('مفتاح نص');
+  });
+});
