@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { serverError } from '@/lib/log';
 import { denyUnlessAllowed } from '@/lib/access';
 import { getBatch } from '@/lib/repo';
 import { deleteBatch } from '@/lib/deletion';
@@ -14,7 +15,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     if (!batch) return NextResponse.json({ error: 'الدفعة مش موجودة.' }, { status: 404 });
     return NextResponse.json(batch);
   } catch (error) {
-    return NextResponse.json({ error: (error as Error).message }, { status: 500 });
+    return serverError('batches/[id]', error);
   }
 }
 

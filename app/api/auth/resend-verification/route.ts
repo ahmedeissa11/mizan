@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { serverError } from '@/lib/log';
 import { getCurrentUser } from '@/lib/auth';
 import { isEmailVerified, issueEmailToken, TOKEN_TTL_MINUTES } from '@/lib/emailTokens';
 import { APP_URL, mailerConfigured, sendMail, verificationMail } from '@/lib/email';
@@ -27,6 +28,6 @@ export async function POST() {
     }
     return NextResponse.json({ sent: true });
   } catch (error) {
-    return NextResponse.json({ error: (error as Error).message }, { status: 500 });
+    return serverError('auth/resend-verification', error);
   }
 }

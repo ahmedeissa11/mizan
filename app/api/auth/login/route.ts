@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { serverError } from '@/lib/log';
 import { clearAccountFailures, clientIp, decideThrottle, failuresFor, recordFailure, throttleKeys } from '@/lib/loginThrottle';
 import { findUserByEmail, normalizeEmail, startSession, verifyPassword } from '@/lib/auth';
 
@@ -26,6 +27,6 @@ export async function POST(request: Request) {
     await startSession(found.id);
     return NextResponse.json({ user: { id: found.id, email: found.email, name: found.name, createdAt: found.createdAt } });
   } catch (error) {
-    return NextResponse.json({ error: (error as Error).message }, { status: 500 });
+    return serverError('auth/login', error);
   }
 }

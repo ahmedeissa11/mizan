@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { serverError } from '@/lib/log';
 import { consumeEmailToken, markEmailVerified } from '@/lib/emailTokens';
 
 export const dynamic = 'force-dynamic';
@@ -21,6 +22,6 @@ export async function POST(request: Request) {
     await markEmailVerified(result.userId);
     return NextResponse.json({ verified: true });
   } catch (error) {
-    return NextResponse.json({ error: (error as Error).message }, { status: 500 });
+    return serverError('auth/verify', error);
   }
 }

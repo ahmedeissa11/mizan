@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { serverError } from '@/lib/log';
 import { createUser, findUserByEmail, normalizeEmail, startSession, validEmail } from '@/lib/auth';
 import { issueEmailToken, TOKEN_TTL_MINUTES } from '@/lib/emailTokens';
 import { APP_URL, mailerConfigured, sendMail, verificationMail } from '@/lib/email';
@@ -37,6 +38,6 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (error) {
-    return NextResponse.json({ error: (error as Error).message }, { status: 500 });
+    return serverError('auth/signup', error);
   }
 }

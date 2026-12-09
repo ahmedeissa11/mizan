@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { serverError } from '@/lib/log';
 import { denyUnlessAllowed } from '@/lib/access';
 import { getBatchMeta, runChunk } from '@/lib/repo';
 
@@ -15,6 +16,6 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     const result = await runChunk(id);
     return NextResponse.json(result);
   } catch (error) {
-    return NextResponse.json({ error: (error as Error).message }, { status: 500 });
+    return serverError('batches/[id]/process', error);
   }
 }

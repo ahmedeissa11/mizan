@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { serverError } from '@/lib/log';
 import { findUserByEmail, normalizeEmail, validEmail } from '@/lib/auth';
 import { issueEmailToken, TOKEN_TTL_MINUTES } from '@/lib/emailTokens';
 import { APP_URL, mailerConfigured, sendMail, resetMail } from '@/lib/email';
@@ -26,6 +27,6 @@ export async function POST(request: Request) {
     }
     return NextResponse.json({ ok: true });
   } catch (error) {
-    return NextResponse.json({ error: (error as Error).message }, { status: 500 });
+    return serverError('auth/forgot', error);
   }
 }

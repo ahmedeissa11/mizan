@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { serverError } from '@/lib/log';
 import { analyzeBatch } from '@/lib/checks';
 import { decodeAudio } from '@/lib/checks/audio';
 import { extractTextsFromCsv, extractTextsFromJsonl } from '@/lib/csv';
@@ -22,7 +23,7 @@ export async function GET(request: Request) {
     const visible = found.filter((b) => !b.ownerId || b.ownerId === user?.id);
     return NextResponse.json({ batches: visible });
   } catch (error) {
-    return NextResponse.json({ error: (error as Error).message }, { status: 500 });
+    return serverError('batches', error);
   }
 }
 
@@ -90,6 +91,6 @@ export async function POST(request: Request) {
     if (!user) await grantEditToken(id, made);
     return made;
   } catch (error) {
-    return NextResponse.json({ error: (error as Error).message }, { status: 500 });
+    return serverError('batches', error);
   }
 }

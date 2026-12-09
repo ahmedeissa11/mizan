@@ -1,12 +1,47 @@
 import path from 'node:path';
 
+// The browser transcription page downloads its Whisper model from Hugging Face and the ONNX runtime from jsDelivr.
+const buildCsp = (relaxed) => [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${relaxed ? " 'unsafe-eval'" : ''} https://cdn.jsdelivr.net`,
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "img-src 'self' data: blob:",
+  "media-src 'self' blob: data:",
+  relaxed
+    ? "connect-src 'self' blob: data: https:"
+    : "connect-src 'self' blob: data: https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'"
+].join('; ');
+
+const baseHeaders = [
+  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  // Batch ids sit in the URL, so they must never leak through the Referer header.
+  { key: 'Referrer-Policy', value: 'no-referrer' },
+  { key: 'Permissions-Policy', value: 'camera=(), geolocation=(), payment=(), usb=(), microphone=(self)' }
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
   serverExternalPackages: ['mpg123-decoder'],
   // The PDF report embeds Amiri at runtime, so the font files have to ship with the function.
   outputFileTracingIncludes: { '/api/batches/[id]/report': ['./assets/fonts/*.ttf'] },
   experimental: { serverActions: { bodySizeLimit: '8mb' } },
+  async headers() {
+    return [
+      // Every page except /transcribe gets the strict policy.
+      { source: '/((?!transcribe).*)', headers: [{ key: 'Content-Security-Policy', value: buildCsp(false) }, ...baseHeaders] },
+      // The in-browser Whisper page needs a wider policy for its model and runtime downloads.
+      { source: '/transcribe', headers: [{ key: 'Content-Security-Policy', value: buildCsp(true) }, ...baseHeaders] }
+    ];
+  },
   webpack: (config) => {
     config.resolve.alias['@'] = path.resolve(process.cwd());
     return config;

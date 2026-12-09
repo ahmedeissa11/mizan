@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { serverError } from '@/lib/log';
 import { hashPassword } from '@/lib/auth';
 import { consumeEmailToken, setPasswordForUser } from '@/lib/emailTokens';
 
@@ -26,6 +27,6 @@ export async function POST(request: Request) {
     await setPasswordForUser(result.userId, hash);
     return NextResponse.json({ reset: true });
   } catch (error) {
-    return NextResponse.json({ error: (error as Error).message }, { status: 500 });
+    return serverError('auth/reset', error);
   }
 }
