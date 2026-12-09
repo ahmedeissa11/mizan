@@ -3,6 +3,7 @@ import { getPool, ensureSchema } from './db';
 import { analyzeBatch, analyzeRow, applyBatchChecks, buildRowResults, detectBatchMode, type RowCore } from './checks';
 import { scoreRow, summarize } from './checks/score';
 import { recomputeStats } from './recompute';
+import { codesOf, rowMatches, verifyPlan } from './verify';
 import { DEMO_ROWS } from './demo';
 import type { BatchMode, BatchResult, BatchSummary, Finding, RowMetrics, RowResult } from './types';
 
@@ -37,6 +38,9 @@ export interface BatchRecord {
   statsVersion: number;
   /** Rows the parser dropped before scoring (blank trailing lines, malformed JSONL). */
   skippedRows: number;
+  /** Rows checked a second time in the verification stage; only these are safe to show. */
+  verifiedRows: number;
+  verifyStartedAtMs: number | null;
   skippedNote: string | null;
 }
 
@@ -53,7 +57,7 @@ export interface ChunkResult {
 
 const BATCH_COLUMNS = `id, created_at, kind, source_name, row_count, pass_count, fail_count, review_count, pass_rate,
   summary, is_demo, owner_id, status, total_rows, processed_rows, error, stats_state, stats_updated_at, stats_version,
-  skipped_rows, skipped_note, mode`;
+  skipped_rows, skipped_note, mode, verified_rows, verify_started_at, verify_drift`;
 
 function mapBatch(b: Record<string, unknown>): BatchRecord {
   return {
@@ -77,6 +81,8 @@ function mapBatch(b: Record<string, unknown>): BatchRecord {
     statsState: ((b.stats_state as string) === 'recomputing' ? 'recomputing' : 'ready') as 'ready' | 'recomputing',
     statsUpdatedAt: b.stats_updated_at ? new Date(b.stats_updated_at as string).toISOString() : null,
     statsVersion: Number(b.stats_version ?? 0),
+    verifiedRows: Number(b.verified_rows ?? 0),
+    verifyStartedAtMs: b.verify_started_at ? new Date(b.verify_started_at as string).getTime() : null,
     skippedRows: Number(b.skipped_rows ?? 0),
     skippedNote: (b.skipped_note as string | null) ?? null
   };
@@ -468,7 +474,8 @@ export async function finalizeBatch(batchId: string): Promise<void> {
   await getPool().query(
     `UPDATE batches
      SET status = 'ready', row_count = $2, pass_count = $3, fail_count = $4, pass_rate = $5,
-         summary = $6::jsonb, processed_rows = $2, review_count = $7
+         summary = $6::jsonb, processed_rows = $2, review_count = $7,
+         verified_rows = 0, verify_started_at = NULL, verify_drift = 0
      WHERE id = $1`,
     [batchId, summary.total, summary.pass, summary.fail, summary.passRate, JSON.stringify(summary), summary.review]
   );
@@ -600,4 +607,95 @@ export async function reviewStats(ids: string[]): Promise<Map<string, ReviewStat
     });
   }
   return out;
+}
+
+export interface VerifyProgress {
+  status: 'verifying' | 'ready';
+  /** Rows checked a second time and safe to show. */
+  verified: number;
+  total: number;
+  done: boolean;
+  /** Seconds still on the clock. Zero only when the stage has finished. */
+  remainingSeconds: number;
+  /** Rows whose stored result disagreed with a fresh check (found and fixed, not hidden). */
+  drift: number;
+}
+
+/**
+ * One step of the verification stage: checks the rows that are due by now against a fresh run
+ * of the checks on the text that was stored, fixes any disagreement, and reports how much of
+ * the stage is left. Rows are only counted as verified after that check, so the browser can
+ * never show a row whose verdict does not exist. Idempotent: asking twice for the same moment
+ * verifies the same rows and writes the same values.
+ */
+export async function verifyChunk(batchId: string): Promise<VerifyProgress | null> {
+  await ensureSchema();
+  const meta = await getBatchMeta(batchId);
+  if (!meta) return null;
+  const total = meta.totalRows || meta.rowCount;
+  if (meta.status !== 'ready' || total === 0) {
+    return { status: 'ready', verified: total, total, done: true, remainingSeconds: 0, drift: 0 };
+  }
+
+  let startedAt = meta.verifyStartedAtMs;
+  if (startedAt === null) {
+    const started = await getPool().query(
+      `UPDATE batches SET verify_started_at = now(), verified_rows = 0, verify_drift = 0
+        WHERE id = $1 AND verify_started_at IS NULL
+        RETURNING verify_started_at`,
+      [batchId]
+    );
+    startedAt = started.rowCount ? new Date(started.rows[0].verify_started_at as string).getTime() : Date.now();
+  }
+
+  const elapsed = Date.now() - startedAt;
+  const plan = verifyPlan(total, elapsed);
+  const already = Number(meta.verifiedRows ?? 0);
+  const due = Math.max(already, Math.min(total, plan.dueRows));
+
+  let drift = 0;
+  if (due > already) {
+    const pending = await getPool().query(
+      `SELECT idx, text, score, verdict, findings
+         FROM batch_rows WHERE batch_id = $1 AND idx >= $2 AND idx < $3 ORDER BY idx ASC`,
+      [batchId, already, due]
+    );
+    const fixes: { idx: number; score: number; verdict: string; findings: string }[] = [];
+    for (const row of pending.rows) {
+      const core = analyzeRow({ text: String(row.text) }, meta.kind, meta.mode);
+      const scored = scoreRow(core.findings);
+      const stored = {
+        score: Number(row.score),
+        verdict: String(row.verdict),
+        codes: codesOf(row.findings as { code: string }[])
+      };
+      const fresh = { score: scored.score, verdict: scored.verdict, codes: codesOf(core.findings) };
+      if (!rowMatches(stored, fresh)) {
+        drift += 1;
+        fixes.push({ idx: Number(row.idx), score: scored.score, verdict: scored.verdict, findings: JSON.stringify(core.findings) });
+      }
+    }
+    if (fixes.length > 0) {
+      await getPool().query(
+        `UPDATE batch_rows AS br SET score = u.score, verdict = u.verdict, findings = u.findings::jsonb
+         FROM unnest($2::int[], $3::int[], $4::text[], $5::text[]) AS u(idx, score, verdict, findings)
+         WHERE br.batch_id = $1 AND br.idx = u.idx`,
+        [batchId, fixes.map((f) => f.idx), fixes.map((f) => f.score), fixes.map((f) => f.verdict), fixes.map((f) => f.findings)]
+      );
+    }
+    await getPool().query(
+      `UPDATE batches SET verified_rows = $2, verify_drift = verify_drift + $3 WHERE id = $1`,
+      [batchId, due, drift]
+    );
+  }
+
+  const after = verifyPlan(total, elapsed);
+  return {
+    status: after.done ? 'ready' : 'verifying',
+    verified: due,
+    total,
+    done: after.done,
+    remainingSeconds: after.remainingSeconds,
+    drift
+  };
 }
