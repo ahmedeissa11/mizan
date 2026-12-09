@@ -51,9 +51,20 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'مقدرناش نلاقي عمود نص في الملف.' }, { status: 400 });
       }
       const texts = extracted.texts.slice(0, MAX_ROWS);
-      const id = await createTextJob(texts, file.name, user?.id ?? null);
+      const id = await createTextJob(texts, file.name, user?.id ?? null, {
+        rows: extracted.skipped,
+        note: extracted.skippedReason
+      });
       const created = NextResponse.json(
-        { id, status: 'processing', total: texts.length, processed: 0, truncated: extracted.texts.length > MAX_ROWS },
+        {
+          id,
+          status: 'processing',
+          total: texts.length,
+          processed: 0,
+          truncated: extracted.texts.length > MAX_ROWS,
+          skipped: extracted.skipped,
+          skippedReason: extracted.skippedReason
+        },
         { status: 201 }
       );
       if (!user) await grantEditToken(id, created);

@@ -40,14 +40,37 @@ export function parseCsv(text: string): string[][] {
     row.push(field);
     rows.push(row);
   }
-  return rows.filter((r) => r.some((c) => c.trim() !== ''));
+  return rows;
+}
+
+/** Blank lines at the very end of a file are a formatting artifact, not rows. */
+function dropTrailingBlank(rows: string[][]): { rows: string[][]; trailing: number } {
+  let end = rows.length;
+  while (end > 0 && rows[end - 1].every((c) => c.trim() === '')) end -= 1;
+  return { rows: rows.slice(0, end), trailing: rows.length - end };
 }
 
 const TEXT_COLUMNS = ['text', 'transcript', 'content', 'sentence', 'النص', 'الجملة', 'نص'];
 
-export function extractTextsFromCsv(content: string): { texts: string[]; column: string } {
-  const rows = parseCsv(content);
-  if (rows.length === 0) return { texts: [], column: 'text' };
+export interface ExtractResult {
+  texts: string[];
+  column: string;
+  /** Rows that were dropped before scoring, and why. Shown to the user, never silent. */
+  skipped: number;
+  skippedReason: string | null;
+}
+
+export function extractTextsFromCsv(content: string): ExtractResult {
+  const parsed = dropTrailingBlank(parseCsv(content));
+  const rows = parsed.rows;
+  if (rows.length === 0) {
+    return {
+      texts: [],
+      column: 'text',
+      skipped: parsed.trailing,
+      skippedReason: parsed.trailing ? `${parsed.trailing} سطر فاضي في آخر الملف` : null
+    };
+  }
   const header = rows[0].map((h) => h.trim().toLowerCase());
   let colIndex = header.findIndex((h) => TEXT_COLUMNS.includes(h));
   let dataRows = rows.slice(1);
@@ -55,22 +78,33 @@ export function extractTextsFromCsv(content: string): { texts: string[]; column:
     colIndex = 0;
     dataRows = rows;
   }
-  // A row that exists in the file but has no text is a defect the quality checks must see,
-  // so only fully blank lines are dropped (parseCsv already does that), not empty text cells.
+  // Every data line becomes a row. A line with no text is a defect the checks must see
+  // (shape.empty), so it is never dropped silently; only blank lines at the end are.
   const texts = dataRows.map((r) => (r[colIndex] ?? '').trim());
-  return { texts, column: rows[0][colIndex] || 'column 1' };
+  return {
+    texts,
+    column: rows[0][colIndex] || 'column 1',
+    skipped: parsed.trailing,
+    skippedReason: parsed.trailing ? `${parsed.trailing} سطر فاضي في آخر الملف` : null
+  };
 }
 
-export function extractTextsFromJsonl(content: string): { texts: string[]; column: string } {
+export function extractTextsFromJsonl(content: string): ExtractResult {
   const texts: string[] = [];
   let column = 'text';
-  for (const line of content.split(/\r?\n/)) {
-    const trimmed = line.trim();
-    if (!trimmed) continue;
+  let skipped = 0;
+  const lines = content.split(/\r?\n/);
+  for (let index = 0; index < lines.length; index += 1) {
+    const trimmed = lines[index].trim();
+    if (!trimmed) {
+      // Blank lines inside the file are reported; trailing ones are just a file ending.
+      if (lines.slice(index + 1).some((rest) => rest.trim() !== '')) skipped += 1;
+      continue;
+    }
     try {
       const parsed = JSON.parse(trimmed);
       if (typeof parsed === 'string') {
-        texts.push(parsed);
+        texts.push(parsed.trim());
         continue;
       }
       if (parsed && typeof parsed === 'object') {
@@ -81,10 +115,15 @@ export function extractTextsFromJsonl(content: string): { texts: string[]; colum
         else if (!key && typeof value === 'string' && value.trim()) texts.push(value.trim());
       }
     } catch {
-      // skip malformed line
+      skipped += 1;
     }
   }
-  return { texts, column };
+  return {
+    texts,
+    column,
+    skipped,
+    skippedReason: skipped ? `${skipped} سطر في الملف مش JSON صالح أو فاضي` : null
+  };
 }
 
 const PLAIN_NUMBER = /^-?\d+(\.\d+)?$/;

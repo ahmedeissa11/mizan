@@ -97,6 +97,13 @@ export default async function BatchPage({
         </div>
       </div>
 
+      {batch.skippedRows > 0 ? (
+        <div className="card border-amber-400/30 p-3 text-xs leading-6 text-amber-200">
+          اتخطّى {batch.skippedRows} سطر من الملف قبل الفحص{batch.skippedNote ? ` (${batch.skippedNote})` : ''}. باقي
+          السطور اتفحصت عادي.
+        </div>
+      ) : null}
+
       {batch.statsState === 'recomputing' ? (
         <div className="card border-amber-400/30 p-3">
           <StatsUpdating batchId={batch.id} />

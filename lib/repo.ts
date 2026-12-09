@@ -32,6 +32,9 @@ export interface BatchRecord {
   statsState: 'ready' | 'recomputing';
   statsUpdatedAt: string | null;
   statsVersion: number;
+  /** Rows the parser dropped before scoring (blank trailing lines, malformed JSONL). */
+  skippedRows: number;
+  skippedNote: string | null;
 }
 
 export interface BatchWithRows extends BatchRecord {
@@ -46,7 +49,8 @@ export interface ChunkResult {
 }
 
 const BATCH_COLUMNS = `id, created_at, kind, source_name, row_count, pass_count, fail_count, pass_rate,
-  summary, is_demo, owner_id, status, total_rows, processed_rows, error, stats_state, stats_updated_at, stats_version`;
+  summary, is_demo, owner_id, status, total_rows, processed_rows, error, stats_state, stats_updated_at, stats_version,
+  skipped_rows, skipped_note`;
 
 function mapBatch(b: Record<string, unknown>): BatchRecord {
   return {
@@ -67,7 +71,9 @@ function mapBatch(b: Record<string, unknown>): BatchRecord {
     error: (b.error as string | null) ?? null,
     statsState: ((b.stats_state as string) === 'recomputing' ? 'recomputing' : 'ready') as 'ready' | 'recomputing',
     statsUpdatedAt: b.stats_updated_at ? new Date(b.stats_updated_at as string).toISOString() : null,
-    statsVersion: Number(b.stats_version ?? 0)
+    statsVersion: Number(b.stats_version ?? 0),
+    skippedRows: Number(b.skipped_rows ?? 0),
+    skippedNote: (b.skipped_note as string | null) ?? null
   };
 }
 
@@ -169,7 +175,12 @@ async function insertRows(client: { query: (sql: string, values?: unknown[]) => 
 }
 
 /** Creates a text batch in `processing` state with every row stored and unscored. */
-export async function createTextJob(texts: string[], sourceName: string, ownerId: string | null): Promise<string> {
+export async function createTextJob(
+  texts: string[],
+  sourceName: string,
+  ownerId: string | null,
+  skipped: { rows: number; note: string | null } = { rows: 0, note: null }
+): Promise<string> {
   await ensureSchema();
   const batchId = randomUUID().replace(/-/g, '');
   const client = await getPool().connect();
@@ -177,9 +188,9 @@ export async function createTextJob(texts: string[], sourceName: string, ownerId
     await client.query('BEGIN');
     await client.query(
       `INSERT INTO batches (id, kind, source_name, row_count, pass_count, fail_count, pass_rate, summary, is_demo,
-        owner_id, status, total_rows, processed_rows)
-       VALUES ($1,'text',$2,$3,0,0,0,'{}'::jsonb,false,$4,'processing',$3,0)`,
-      [batchId, sourceName, texts.length, ownerId]
+        owner_id, status, total_rows, processed_rows, skipped_rows, skipped_note)
+       VALUES ($1,'text',$2,$3,0,0,0,'{}'::jsonb,false,$4,'processing',$3,0,$5,$6)`,
+      [batchId, sourceName, texts.length, ownerId, skipped.rows, skipped.note]
     );
     await insertRows(client, batchId, texts.map((text, idx) => ({
       idx,
