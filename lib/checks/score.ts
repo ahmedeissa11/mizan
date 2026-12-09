@@ -11,7 +11,9 @@ export const SEVERITY_POINTS: Record<Severity, number> = {
 export const PASS_THRESHOLD = 70;
 
 export function scoreRow(findings: Finding[]): { score: number; verdict: Verdict } {
-  const total = findings.reduce((sum, f) => sum + (f.points || SEVERITY_POINTS[f.severity]), 0);
+  // ?? not ||: a finding that costs nothing (a bare name is only a hint) must not fall
+  // back to its severity's default deduction.
+  const total = findings.reduce((sum, f) => sum + (f.points ?? SEVERITY_POINTS[f.severity]), 0);
   const score = Math.max(0, Math.min(100, 100 - total));
   const blocking = findings.some((f) => f.severity === 'critical' || f.severity === 'major');
   return { score, verdict: blocking || score < PASS_THRESHOLD ? 'fail' : 'pass' };

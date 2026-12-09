@@ -89,6 +89,8 @@ describe('a bare name is a hint, not a deduction', () => {
     expect(finding).toBeDefined();
     expect(finding?.points).toBe(0);
     expect(result.rows[0].verdict).toBe('pass');
+    // A hint that costs nothing must not deduct: the score stays 100.
+    expect(result.rows[0].score).toBe(100);
   });
 });
 
