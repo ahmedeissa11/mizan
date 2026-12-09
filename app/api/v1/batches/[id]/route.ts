@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { guard, withRateHeaders } from '@/lib/apiv1';
-import { getBatch, getBatchMeta, runChunk } from '@/lib/repo';
+import { getBatch, getBatchMeta } from '@/lib/repo';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -15,16 +15,14 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     return withRateHeaders(NextResponse.json({ error: 'not_found', message: 'مفيش دفعة بالـ id ده على حسابك.' }, { status: 404 }), g.rate);
   }
 
-  // While a batch is processing, each GET advances one chunk so a client can poll until it is ready.
-  if (meta.status === 'processing') {
-    await runChunk(id);
-  }
-
+  // Read only. A batch that is still processing is advanced with POST /api/v1/batches/:id/process
+  // (or by the resume job), never by a GET.
   const fresh = (await getBatchMeta(id))!;
   const payload: Record<string, unknown> = {
     id: fresh.id,
     name: fresh.sourceName,
     status: fresh.status,
+    error: fresh.status === 'failed' ? fresh.error : undefined,
     total: fresh.totalRows,
     processed: fresh.processedRows,
     passRate: fresh.status === 'ready' ? fresh.passRate : null,

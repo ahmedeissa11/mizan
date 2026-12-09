@@ -83,7 +83,8 @@ API keys are created in `/account` (shown once, only the SHA-256 hash is stored)
 | Endpoint | Purpose |
 | --- | --- |
 | `POST /api/v1/batches` | Create a batch from `{ name, rows: [...] }`. Returns 202 with the id. |
-| `GET /api/v1/batches/:id` | Status and progress. While processing, each call advances one chunk. |
+| `GET /api/v1/batches/:id` | Status, progress and the report when ready. Read only. |
+| `POST /api/v1/batches/:id/process` | Advance a processing batch by one chunk. Repeat until `status` is `ready` or `failed`. |
 | `GET /api/v1/batches/:id/export?format=csv\|json` | Full per-row export. |
 | `GET /api/v1/batches` | Last 50 batches on the account. |
 

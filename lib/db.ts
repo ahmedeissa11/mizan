@@ -66,6 +66,7 @@ ALTER TABLE batches ADD COLUMN IF NOT EXISTS total_rows INTEGER;
 ALTER TABLE batches ADD COLUMN IF NOT EXISTS processed_rows INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE batches ADD COLUMN IF NOT EXISTS api_key_id TEXT;
 ALTER TABLE batches ADD COLUMN IF NOT EXISTS error TEXT;
+ALTER TABLE batches ADD COLUMN IF NOT EXISTS last_progress_at TIMESTAMPTZ NOT NULL DEFAULT now();
 -- Data Explorer fixes: the original row is never overwritten, a corrected copy is stored beside it.
 ALTER TABLE batch_rows ADD COLUMN IF NOT EXISTS corrected_text TEXT;
 ALTER TABLE batch_rows ADD COLUMN IF NOT EXISTS corrected_at TIMESTAMPTZ;

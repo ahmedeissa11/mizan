@@ -331,7 +331,7 @@ export async function runChunk(batchId: string): Promise<ChunkResult> {
   // counted twice and processed_rows can never pass total_rows.
   const counted = await getPool().query(
     `UPDATE batches b
-     SET processed_rows = pending.done
+     SET processed_rows = pending.done, last_progress_at = now()
      FROM (
        SELECT count(*) FILTER (WHERE verdict <> 'pending')::int AS done,
               count(*) FILTER (WHERE verdict = 'pending')::int AS remaining

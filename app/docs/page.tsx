@@ -63,7 +63,11 @@ export default function DocsPage() {
               </tr>
               <tr className="border-b border-white/5">
                 <td className="p-3 font-mono" dir="ltr">GET /api/v1/batches/:id</td>
-                <td className="p-3">حالة الدفعة + التقرير لما تخلص. وانت بتـpoll، كل طلب بيقدّم المعالجة شوية.</td>
+                <td className="p-3">حالة الدفعة + التقرير لما تخلص (قراءة بس).</td>
+              </tr>
+              <tr className="border-t border-white/5">
+                <td className="p-3 font-mono" dir="ltr">POST /api/v1/batches/:id/process</td>
+                <td className="p-3">بيقدّم المعالجة خطوة. كرره لحد ما status=ready.</td>
               </tr>
               <tr className="border-b border-white/5">
                 <td className="p-3 font-mono" dir="ltr">GET /api/v1/batches/:id/export?format=csv|json</td>
@@ -112,9 +116,10 @@ export default function DocsPage() {
       <section className="space-y-3">
         <h2 className="text-lg font-bold">4. استنى النتيجة</h2>
         <p className="text-sm leading-7 text-sand-300">
-          الدفعات الكبيرة بتتعالج على دفعات عشان مفيش request يعلّق. كل <span dir="ltr" className="font-mono text-xs">GET</span>{' '}
-          على الدفعة وهي لسه شغالة بيقدّم المعالجة، فبس كرر الطلب لحد ما <span dir="ltr" className="font-mono text-xs">status</span>{' '}
-          يبقى <span dir="ltr" className="font-mono text-xs">ready</span>. دفعة 900 سطر بتخلص في 3 طلبات تقريبًا.
+          الدفعات الكبيرة بتتعالج على دفعات عشان مفيش request يعلّق. الـ <span dir="ltr" className="font-mono text-xs">GET</span>{' '}
+          للقراءة بس ومبيغيّرش حاجة. لتقديم المعالجة ابعت <span dir="ltr" className="font-mono text-xs">POST /api/v1/batches/:id/process</span>{' '}
+          وكرره لحد ما <span dir="ltr" className="font-mono text-xs">status</span>{' '}
+          يبقى <span dir="ltr" className="font-mono text-xs">ready</span> (أو <span dir="ltr" className="font-mono text-xs">failed</span>). دفعة 900 سطر بتخلص في 3 طلبات تقريبًا.
         </p>
         <Code>{`const BASE = 'https://mizan-arabic-data-quality.vercel.app';
 const headers = { Authorization: \`Bearer \${process.env.MIZAN_KEY}\` };
@@ -127,7 +132,7 @@ const created = await fetch(\`\${BASE}/api/v1/batches\`, {
 
 let report = created;
 while (report.status === 'processing') {
-  await new Promise((r) => setTimeout(r, 400));
+  await fetch(\`\${BASE}/api/v1/batches/\${created.id}/process\`, { method: 'POST', headers });
   report = await fetch(\`\${BASE}/api/v1/batches/\${created.id}\`, { headers }).then((r) => r.json());
 }
 
