@@ -1,0 +1,20 @@
+{
+  "_note": "Derived from Ahmed's own review of this file on 9 Dec 2026, not invented. Each entry states what he said should happen; the test reads this file beside ahmed-50.csv so the same rows are re-checked on every run.",
+  "file": "ahmed-50.csv",
+  "rows": {
+    "T001": { "expectVerdict": "pass", "expectNoDeduction": true, "note": "«مريم» is a real given name: a hint for the reviewer, never a rejection on its own." },
+    "T020": { "expectFindings": ["repetition.ngram"], "note": "the same phrase at both ends of the line" },
+    "T026": { "expectFindings": [], "note": "identical line, first copy: he said this one is correct as it is" },
+    "T027": { "expectFindings": ["repetition.near_duplicate"], "note": "second copy of an identical line" },
+    "T028": { "expectFindings": [], "note": "first of the pair, nothing to flag on its own" },
+    "T029": { "expectFindings": ["repetition.near_duplicate"], "note": "one different word from T028" },
+    "T038": { "expectFindings": ["profanity.insult"], "note": "two-word insult the single-token matcher missed" },
+    "T039": { "expectFindings": ["profanity.insult"], "note": "already caught, must stay caught" },
+    "T041": { "expectNoFindings": ["pii.person_name"], "expectDialect": "egyptian", "note": "«إيه» is the Egyptian 'what', not a name" },
+    "T042": { "expectDialect": "gulf", "note": "Gulf line, must not be read as MSA" },
+    "T043": { "expectDialect": "levantine" },
+    "T045": { "expectVerdict": "fail", "expectFindings": ["shape.empty"] },
+    "T046": { "expectFindings": ["shape.too_short"], "expectVerdict": "pass", "note": "detected, low severity: a warning by design, not a rejection" },
+    "T048": { "expectFindings": ["shape.length_outlier"], "expectVerdict": "pass", "note": "detected, low severity: a warning by design, not a rejection" }
+  }
+}
