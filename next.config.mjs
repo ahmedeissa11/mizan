@@ -1,7 +1,7 @@
 import path from 'node:path';
 
 // The browser transcription page downloads its Whisper model from Hugging Face and the ONNX runtime from jsDelivr.
-const dev = process.env.NODE_ENV !== 'production';
+const dev = process.env.NODE_ENV === 'development';
 
 const buildCsp = (relaxed) => [
   "default-src 'self'",

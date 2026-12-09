@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { checkBatchAccess } from '@/lib/access';
 import { getBatchMeta, getBatchRows } from '@/lib/repo';
 import { ScoreRing, VerdictBadge, SeverityChip } from '@/components/ScoreRing';
+import { dialectLabel, severityLabel } from '@/lib/labels';
 import { ProcessingView } from '@/components/ProcessingView';
 import { AudioLayers } from '@/components/AudioLayers';
 import { DeleteBatchButton } from '@/components/DeleteButton';
@@ -151,7 +152,7 @@ export default async function BatchPage({
                     <span className="num text-xs text-sand-400">{reason.count} سطر</span>
                   </div>
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                    <SeverityChip severity={reason.severity}>{reason.severity}</SeverityChip>
+                    <SeverityChip severity={reason.severity}>{severityLabel(reason.severity)}</SeverityChip>
                     <Link
                       href={pageHref(base, { verdict: 'all', check: reason.code })}
                       className="text-[11px] text-sand-500 hover:text-mint-400"
@@ -200,7 +201,7 @@ export default async function BatchPage({
           <div className="mt-4 flex flex-wrap gap-1.5">
             {summary.dialects.map((d) => (
               <span key={d.lean} className="chip border-white/15 bg-white/5 text-sand-300">
-                {d.lean}: {d.rows}
+                {dialectLabel(d.lean)}: {d.rows}
               </span>
             ))}
           </div>
@@ -267,7 +268,11 @@ export default async function BatchPage({
             {rows.map((row) => {
               const current = effectiveRow(row);
               return (
-              <article key={row.index} id={`row-${row.index + 1}`} className="card p-3.5 sm:p-4">
+              <article
+                key={row.index}
+                id={`row-${row.index + 1}`}
+                className={`card p-3.5 sm:p-4 ${row.excluded ? 'opacity-60' : ''}`}
+              >
                 <div className="flex items-start gap-3">
                   <ScoreRing score={current.score} size={48} />
                   <div className="min-w-0 flex-1">
@@ -280,7 +285,7 @@ export default async function BatchPage({
                         </span>
                       )}
                       <span className="chip border-white/10 bg-white/[0.03] text-sand-400">
-                        لهجة: {row.metrics.dialect.lean} · ثقة {Math.round(row.metrics.dialect.confidence * 100)}%
+                        لهجة: {dialectLabel(row.metrics.dialect.lean)} · ثقة {Math.round(row.metrics.dialect.confidence * 100)}%
                       </span>
                       {typeof row.metrics.audio?.charsPerSecond === 'number' && (
                         <span className="num chip border-white/10 bg-white/[0.03] text-sand-400">
@@ -292,8 +297,21 @@ export default async function BatchPage({
                           سكوت {Math.round(row.metrics.audio.silenceRatio * 100)}%
                         </span>
                       )}
+                      {row.correctedText ? <span className="chip border-mint-500/40 text-mint-400">مصحّح</span> : null}
+                      {row.excluded ? <span className="chip border-white/20 text-sand-300">مستبعد</span> : null}
                     </div>
-                    <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-7 text-sand-100">{row.text}</p>
+                    {row.correctedText ? (
+                      <div className="mt-2 space-y-1">
+                        {row.text ? (
+                          <p className="whitespace-pre-wrap break-words text-xs leading-6 text-sand-500 line-through">{row.text}</p>
+                        ) : null}
+                        <p className="whitespace-pre-wrap break-words text-sm leading-7 text-mint-300" dir="auto">
+                          {row.correctedText}
+                        </p>
+                      </div>
+                    ) : (
+                      <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-7 text-sand-100">{row.text}</p>
+                    )}
 
                     <AudioLayers row={row} />
 
@@ -302,7 +320,7 @@ export default async function BatchPage({
                         {current.findings.map((finding, i) => (
                           <li key={`${finding.code}-${i}`} className="rounded-lg border border-white/10 bg-white/[0.02] p-2">
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <SeverityChip severity={finding.severity}>{finding.severity}</SeverityChip>
+                              <SeverityChip severity={finding.severity}>{severityLabel(finding.severity)}</SeverityChip>
                               <span className="text-[11px] text-sand-500" dir="ltr">
                                 {finding.code}
                               </span>
