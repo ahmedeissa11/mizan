@@ -1,9 +1,12 @@
 import path from 'node:path';
 
 // The browser transcription page downloads its Whisper model from Hugging Face and the ONNX runtime from jsDelivr.
+const dev = process.env.NODE_ENV !== 'production';
+
 const buildCsp = (relaxed) => [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${relaxed ? " 'unsafe-eval'" : ''} https://cdn.jsdelivr.net`,
+  // Next's dev runtime and the in-browser model page need eval; the production pages do not.
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${relaxed || dev ? " 'unsafe-eval'" : ''} https://cdn.jsdelivr.net`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob:",
