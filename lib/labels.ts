@@ -26,3 +26,17 @@ const DIALECT_LABELS: Record<string, string> = {
 export function dialectLabel(lean: string): string {
   return DIALECT_LABELS[lean] ?? lean;
 }
+
+const CHECK_LABELS: Record<string, string> = {
+  script: 'سلامة الترميز',
+  language: 'اللغة واللهجة',
+  repetition: 'التكرار والحشو',
+  shape: 'الشكل والطول',
+  audio: 'النص مع الصوت',
+  pii: 'البيانات الشخصية',
+  profanity: 'الألفاظ'
+};
+
+export function checkLabel(check: string): string {
+  return CHECK_LABELS[check] ?? check;
+}

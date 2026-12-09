@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { checkBatchAccess } from '@/lib/access';
 import { getBatchMeta, getBatchRows } from '@/lib/repo';
 import { ScoreRing, VerdictBadge, SeverityChip } from '@/components/ScoreRing';
-import { dialectLabel, severityLabel } from '@/lib/labels';
+import { checkLabel, dialectLabel, severityLabel } from '@/lib/labels';
 import { ProcessingView } from '@/components/ProcessingView';
 import { AudioLayers } from '@/components/AudioLayers';
 import { DeleteBatchButton } from '@/components/DeleteButton';
@@ -185,10 +185,10 @@ export default async function BatchPage({
                 <li key={item.check} className="flex items-center gap-2 text-xs">
                   <Link
                     href={pageHref(base, { verdict: 'all', check: item.check })}
-                    className="w-20 shrink-0 text-sand-400 hover:text-mint-400"
-                    dir="ltr"
+                    className="w-24 shrink-0 text-sand-400 hover:text-mint-400"
+                    title={item.check}
                   >
-                    {item.check}
+                    {checkLabel(item.check)}
                   </Link>
                   <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
                     <span className="block h-full rounded-full bg-mint-500" style={{ width: `${share}%` }} />

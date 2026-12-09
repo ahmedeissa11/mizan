@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { PDFDocument, rgb, type PDFFont, type PDFPage, type RGB } from 'pdf-lib';
+import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage, type RGB } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import { reshapeArabic, visualRuns } from '../arabicText';
 import { reasonLabel } from '../checks/score';
@@ -21,6 +21,8 @@ const PAGE = { w: 595.28, h: 841.89 };
 const M = 44;
 const CONTENT_W = PAGE.w - M * 2;
 const MAX_PRINTED_FAILURES = 120;
+
+const ARABIC_LETTER = /[\u0600-\u06FF]/;
 
 const INK = rgb(0.043, 0.067, 0.094);
 const BODY = rgb(0.13, 0.17, 0.21);
@@ -145,6 +147,9 @@ export async function buildBatchReport(input: ReportInput): Promise<Uint8Array> 
   // which renders most of the Arabic as blank space.
   const regular = await doc.embedFont(bytes.regular, { subset: false });
   const bold = await doc.embedFont(bytes.bold, { subset: false });
+  // Latin identifiers (file names, ids) go in a Latin font: Amiri gives the period a wide
+  // advance, which makes ".csv" read as ". csv" and pushes the line past the margin.
+  const latinFont = await doc.embedFont(StandardFonts.Helvetica);
 
   const pages: PDFPage[] = [];
   const summary = input.summary;
@@ -154,6 +159,7 @@ export async function buildBatchReport(input: ReportInput): Promise<Uint8Array> 
 
   const measure = (s: string, size: number, isBold = false) => {
     const font = isBold ? bold : regular;
+    if (s && !ARABIC_LETTER.test(s)) return latinFont.widthOfTextAtSize(s, size);
     return visualRuns(s).reduce((total, run) => total + runWidth(font, run.text, size), 0);
   };
 
@@ -172,10 +178,20 @@ export async function buildBatchReport(input: ReportInput): Promise<Uint8Array> 
   ) => {
     const size = opts.size ?? 10;
     const font = opts.bold ? bold : regular;
+    const rightEdge = opts.right ?? PAGE.w - M;
+    if (s && !ARABIC_LETTER.test(s)) {
+      // A Latin-only string (file name, batch id, check code) is one left-to-right unit.
+      // Run through the bidi algorithm inside a right-to-left paragraph, its leading
+      // digits and its ".csv" extension move to the other side, so it is drawn as-is.
+      const width = latinFont.widthOfTextAtSize(s, size);
+      const left =
+        opts.align === 'left' ? (opts.x ?? M) : opts.align === 'center' ? rightEdge - width / 2 : rightEdge - width;
+      page.drawText(s, { x: left, y: opts.y, size, font: latinFont, color: opts.color ?? BODY });
+      return width;
+    }
     const runs = visualRuns(s);
     const widths = runs.map((run) => runWidth(font, run.text, size));
     const width = widths.reduce((total, part) => total + part, 0);
-    const rightEdge = opts.right ?? PAGE.w - M;
     let x =
       opts.align === 'left' ? (opts.x ?? M) : opts.align === 'center' ? rightEdge - width / 2 : rightEdge - width;
     runs.forEach((run, index) => {
@@ -231,7 +247,7 @@ export async function buildBatchReport(input: ReportInput): Promise<Uint8Array> 
   page.drawRectangle({ x: 0, y: PAGE.h - 118, width: PAGE.w, height: 118, color: INK });
   draw(page, 'ميزان', { y: PAGE.h - 62, size: 26, bold: true, color: WHITE });
   draw(page, 'منصة ذكاء جودة للداتا العربية', { y: PAGE.h - 86, size: 10, color: rgb(0.2, 0.83, 0.6) });
-  draw(page, 'Mizan · Arabic Dataset Quality Intelligence Platform', {
+  draw(page, 'تقرير آلي · قواعد ثابتة بدون موديلات مدفوعة', {
     y: PAGE.h - 62,
     size: 8,
     color: rgb(0.78, 0.83, 0.82),
