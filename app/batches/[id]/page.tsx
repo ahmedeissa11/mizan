@@ -5,6 +5,7 @@ import { getBatchMeta, getBatchRows } from '@/lib/repo';
 import { ScoreRing, VerdictBadge, SeverityChip } from '@/components/ScoreRing';
 import { ProcessingView } from '@/components/ProcessingView';
 import { AudioLayers } from '@/components/AudioLayers';
+import { DeleteBatchButton } from '@/components/DeleteButton';
 import { StatsUpdating } from '@/components/StatsUpdating';
 import { effectiveRow } from '@/lib/aggregate';
 import { pageHref, pageInfo, pageOfIndex, parseCheckFilter, parseVerdictFilter } from '@/lib/paging';
@@ -92,6 +93,7 @@ export default async function BatchPage({
           <a href={`/api/batches/${batch.id}/export?format=json`} className="btn-ghost text-xs">
             تصدير JSON
           </a>
+          {batch.isDemo ? null : <DeleteBatchButton batchId={batch.id} />}
         </div>
       </div>
 

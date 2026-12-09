@@ -5,6 +5,7 @@ import { listBatchesByOwner } from '@/lib/repo';
 import { SignOutButton } from '@/components/SignOutButton';
 import { ApiKeys } from '@/components/ApiKeys';
 import { ChangePassword } from '@/components/ChangePassword';
+import { DeleteAccountButton } from '@/components/DeleteButton';
 import { VerifyBanner } from '@/components/VerifyBanner';
 import { mailerConfigured } from '@/lib/email';
 
@@ -46,6 +47,7 @@ export default async function AccountPage() {
           {!mailerConfigured() && ' استرجاع الباسورد بالإيميل مش متاح على النسخة دي، فلو نسيت الباسورد مفيش استرجاع ذاتي: خليه في مدير باسوردات.'}
         </p>
         <ChangePassword />
+        <DeleteAccountButton hasPassword={true} />
       </div>
 
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
