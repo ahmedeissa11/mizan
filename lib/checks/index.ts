@@ -1,4 +1,4 @@
-import type { BatchResult, CheckId, Finding, RowMetrics, RowResult } from '../types';
+import type { BatchMode, BatchResult, CheckId, Finding, RowMetrics, RowResult } from '../types';
 import { analyzeScript } from './text';
 import { analyzeLanguage, detectDialect } from './dialect';
 import { analyzeRepetition, findNearDuplicates } from './repetition';
@@ -16,6 +16,28 @@ export interface BatchItem {
   pcm?: { pcm: Float32Array; sampleRate: number } | null;
 }
 
+/** The exact wording Ahmed approved for a one-word row that cannot be judged on its own. */
+export const SINGLE_TOKEN_REASON = 'السطر قصير جدًا ولا يوفر سياقًا كافيًا لتقييم جودة المحتوى';
+
+/** A row with no whitespace in it: one word, a number, or a single token. */
+export function isSingleToken(text: string): boolean {
+  const trimmed = text.trim();
+  return trimmed.length > 0 && !/\s/.test(trimmed);
+}
+
+/**
+ * Which mode a batch is in, decided from the rows themselves so the user does not have to
+ * choose before seeing anything. A dictionary or terminology list is overwhelmingly one
+ * token per row; ordinary text is not. The result is stored on the batch and shown in the
+ * UI, where it can be changed, so this is never a hidden rule.
+ */
+export function detectBatchMode(texts: string[]): BatchMode {
+  const filled = texts.filter((text) => text.trim().length > 0);
+  if (filled.length < 5) return 'sentences';
+  const single = filled.filter(isSingleToken).length;
+  return single / filled.length >= 0.6 ? 'words' : 'sentences';
+}
+
 /** One row after the per-row checks, before any batch level comparison. */
 export interface RowCore {
   text: string;
@@ -28,7 +50,7 @@ export interface RowCore {
 const BATCH_CODES = new Set(['repetition.near_duplicate', 'shape.length_outlier']);
 
 /** Per row checks only: no comparison with other rows, so a chunk can be scored on its own. */
-export function analyzeRow(item: BatchItem, kind: 'text' | 'audio'): RowCore {
+export function analyzeRow(item: BatchItem, kind: 'text' | 'audio', mode: BatchMode = 'sentences'): RowCore {
   const script = analyzeScript(item.text);
   const findings: Finding[] = [...script.findings];
 
@@ -56,6 +78,19 @@ export function analyzeRow(item: BatchItem, kind: 'text' | 'audio'): RowCore {
       severity: 'minor',
       points: 6,
       message: `السطر ${script.metrics.chars} حرف بس: قصير لدرجة إنه غالبًا مش جملة كاملة.`
+    });
+  }
+
+  // One token in a sentence dataset cannot be judged: there is nothing to check the dialect,
+  // the shape or the meaning against. It costs no points, it only moves the row to review.
+  // In a word list this is the normal shape of a row, so the flag is not raised at all.
+  if (kind === 'text' && mode === 'sentences' && item.text.trim().length > 0 && isSingleToken(item.text)) {
+    findings.push({
+      code: 'shape.single_token',
+      check: 'shape',
+      severity: 'info',
+      points: 0,
+      message: SINGLE_TOKEN_REASON
     });
   }
 
@@ -154,8 +189,13 @@ export function buildRowResults(cores: RowCore[]): RowResult[] {
 }
 
 /** Whole batch in one call. Used for the seeded demo, the audio path and the tests. */
-export function analyzeBatch(items: BatchItem[], kind: 'text' | 'audio', sourceName: string): BatchResult {
-  const cores = items.map((item) => analyzeRow(item, kind));
+export function analyzeBatch(
+  items: BatchItem[],
+  kind: 'text' | 'audio',
+  sourceName: string,
+  mode: BatchMode = 'sentences'
+): BatchResult {
+  const cores = items.map((item) => analyzeRow(item, kind, mode));
   applyBatchChecks(cores);
   const rows = buildRowResults(cores);
   return { kind, sourceName, rows, summary: summarize(rows, kind) };
@@ -201,8 +241,8 @@ export const CHECKS: CheckDoc[] = [
     id: 'shape',
     title: 'الشكل والطول',
     what: 'طول السطر بالنسبة لتوزيع الدفعة (انحراف قوي عن الوسيط بـ MAD)، وأسطر قصيرة جدًا.',
-    limits: 'الانحراف بيتحسب على الدفعة نفسها، فدفعة كلها أسطر قصيرة مش هتتفلاج. محتاج 5 أسطر على الأقل عشان الإحصاء يبقى له معنى.',
-    weights: 'طول شاذ: minor (-6). سطر أقل من 15 حرف: minor (-6).'
+    limits: 'الانحراف بيتحسب على الدفعة نفسها، فدفعة كلها أسطر قصيرة مش هتتفلاج. محتاج 5 أسطر على الأقل عشان الإحصاء يبقى له معنى. السطر اللي فيه كلمة واحدة في وضع الجمل مش حكم عليه: بيتحوّل لمراجعة بشرية من غير خصم، لأن كلمة واحدة مش كفاية للحكم على الجودة أو اللهجة أو المعنى. في وضع قائمة الكلمات (قاموس/مصطلحات) الكلمة الواحدة طبيعية ومش بتتحوّل لمراجعة.',
+    weights: 'طول شاذ: minor (-6). سطر أقل من 15 حرف: minor (-6). كلمة واحدة في وضع الجمل: مراجعة بشرية (0 نقطة).'
   },
   {
     id: 'audio',

@@ -277,7 +277,8 @@ export async function buildBatchReport(input: ReportInput): Promise<Uint8Array> 
   const cards: { label: string; value: string; color: RGB }[] = [
     { label: 'عدد السطور', value: latin(summary.total), color: INK },
     { label: 'عدّت', value: latin(summary.pass), color: MINT },
-    { label: 'محتاجة مراجعة', value: latin(summary.fail), color: RED },
+    { label: 'مراجعة بشرية', value: latin(summary.review ?? 0), color: AMBER },
+    { label: 'راسبة', value: latin(summary.fail), color: RED },
     { label: 'نسبة العدّاد', value: pct(summary.passRate), color: INK }
   ];
   cards.forEach((card, i) => {

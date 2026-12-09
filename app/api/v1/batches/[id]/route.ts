@@ -26,6 +26,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     total: fresh.totalRows,
     processed: fresh.processedRows,
     passRate: fresh.status === 'ready' ? fresh.passRate : null,
+    // Three states: a review row is neither a pass nor a failure.
+    counts: { pass: fresh.passCount, review: fresh.reviewCount, fail: fresh.failCount },
+    mode: fresh.mode,
     createdAt: fresh.createdAt
   };
 

@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { getPool, ensureSchema } from './db';
-import { analyzeBatch, analyzeRow, applyBatchChecks, buildRowResults, type RowCore } from './checks';
+import { analyzeBatch, analyzeRow, applyBatchChecks, buildRowResults, detectBatchMode, type RowCore } from './checks';
 import { scoreRow, summarize } from './checks/score';
 import { recomputeStats } from './recompute';
 import { DEMO_ROWS } from './demo';
-import type { BatchResult, BatchSummary, Finding, RowMetrics, RowResult } from './types';
+import type { BatchMode, BatchResult, BatchSummary, Finding, RowMetrics, RowResult } from './types';
 
 export const DEMO_BATCH_ID = 'demo';
 /** Rows processed per request. Keeps every request well inside the serverless time limit. */
@@ -20,7 +20,10 @@ export interface BatchRecord {
   rowCount: number;
   passCount: number;
   failCount: number;
+  /** Rows waiting on a human: neither counted as a pass nor as a failure. */
+  reviewCount: number;
   passRate: number;
+  mode: BatchMode;
   summary: BatchSummary | null;
   isDemo: boolean;
   ownerId: string | null;
@@ -48,9 +51,9 @@ export interface ChunkResult {
   passRate: number | null;
 }
 
-const BATCH_COLUMNS = `id, created_at, kind, source_name, row_count, pass_count, fail_count, pass_rate,
+const BATCH_COLUMNS = `id, created_at, kind, source_name, row_count, pass_count, fail_count, review_count, pass_rate,
   summary, is_demo, owner_id, status, total_rows, processed_rows, error, stats_state, stats_updated_at, stats_version,
-  skipped_rows, skipped_note`;
+  skipped_rows, skipped_note, mode`;
 
 function mapBatch(b: Record<string, unknown>): BatchRecord {
   return {
@@ -61,7 +64,9 @@ function mapBatch(b: Record<string, unknown>): BatchRecord {
     rowCount: Number(b.row_count),
     passCount: Number(b.pass_count),
     failCount: Number(b.fail_count),
+    reviewCount: Number(b.review_count ?? 0),
     passRate: Number(b.pass_rate),
+    mode: ((b.mode as string) === 'words' ? 'words' : 'sentences') as BatchMode,
     summary: (b.summary as BatchSummary) ?? null,
     isDemo: Boolean(b.is_demo),
     ownerId: (b.owner_id as string | null) ?? null,
@@ -90,23 +95,29 @@ export async function refreshBatchStats(id: string): Promise<boolean> {
   const result = await getPool().query(
     `UPDATE batches
         SET summary = $2::jsonb, pass_count = $3, fail_count = $4, pass_rate = $5, row_count = $6,
-            stats_state = 'ready', stats_updated_at = now()
+            review_count = $8, stats_state = 'ready', stats_updated_at = now()
       WHERE id = $1 AND stats_version = $7`,
-    [id, JSON.stringify(stats.summary), stats.summary.pass, stats.summary.fail, stats.summary.passRate, stats.rows, full.statsVersion]
+    [id, JSON.stringify(stats.summary), stats.summary.pass, stats.summary.fail, stats.summary.passRate, stats.rows, full.statsVersion, stats.summary.review]
   );
   return Boolean(result.rowCount);
 }
 
-export async function saveBatch(result: BatchResult, isDemo = false, id?: string, ownerId: string | null = null): Promise<string> {
+export async function saveBatch(
+  result: BatchResult,
+  isDemo = false,
+  id?: string,
+  ownerId: string | null = null,
+  mode: BatchMode = 'sentences'
+): Promise<string> {
   await ensureSchema();
   const batchId = id ?? randomUUID().replace(/-/g, '');
   const client = await getPool().connect();
   try {
     await client.query('BEGIN');
     await client.query(
-      `INSERT INTO batches (id, kind, source_name, row_count, pass_count, fail_count, pass_rate, summary, is_demo,
-        owner_id, status, total_rows, processed_rows)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'ready',$4,$4)
+      `INSERT INTO batches (id, kind, source_name, row_count, pass_count, fail_count, review_count, pass_rate, summary,
+        is_demo, owner_id, status, total_rows, processed_rows, mode)
+       VALUES ($1,$2,$3,$4,$5,$6,$11,$7,$8,$9,$10,'ready',$4,$4,$12)
        ON CONFLICT (id) DO NOTHING`,
       [
         batchId,
@@ -118,7 +129,9 @@ export async function saveBatch(result: BatchResult, isDemo = false, id?: string
         result.summary.passRate,
         JSON.stringify(result.summary),
         isDemo,
-        ownerId
+        ownerId,
+        result.summary.review,
+        mode
       ]
     );
     await insertRows(client, batchId, result.rows.map((row) => ({
@@ -183,14 +196,17 @@ export async function createTextJob(
 ): Promise<string> {
   await ensureSchema();
   const batchId = randomUUID().replace(/-/g, '');
+  // Decided from the rows themselves and stored on the batch, so the user sees which mode the
+  // batch is in and can change it, instead of the rule being invisible.
+  const mode = detectBatchMode(texts);
   const client = await getPool().connect();
   try {
     await client.query('BEGIN');
     await client.query(
       `INSERT INTO batches (id, kind, source_name, row_count, pass_count, fail_count, pass_rate, summary, is_demo,
-        owner_id, status, total_rows, processed_rows, skipped_rows, skipped_note)
-       VALUES ($1,'text',$2,$3,0,0,0,'{}'::jsonb,false,$4,'processing',$3,0,$5,$6)`,
-      [batchId, sourceName, texts.length, ownerId, skipped.rows, skipped.note]
+        owner_id, status, total_rows, processed_rows, skipped_rows, skipped_note, mode)
+       VALUES ($1,'text',$2,$3,0,0,0,'{}'::jsonb,false,$4,'processing',$3,0,$5,$6,$7)`,
+      [batchId, sourceName, texts.length, ownerId, skipped.rows, skipped.note, mode]
     );
     await insertRows(client, batchId, texts.map((text, idx) => ({
       idx,
@@ -221,7 +237,7 @@ export async function getBatchMeta(id: string): Promise<BatchRecord | null> {
 export interface RowQuery {
   offset: number;
   limit: number;
-  verdict?: 'fail' | 'pass';
+  verdict?: 'fail' | 'pass' | 'review';
   check?: string | null;
 }
 
@@ -316,7 +332,7 @@ export async function runChunk(batchId: string): Promise<ChunkResult> {
   }
 
   const results = pending.rows.map((row) => {
-    const core = analyzeRow({ text: row.text, fileName: row.audio_file ?? undefined }, meta.kind);
+    const core = analyzeRow({ text: row.text, fileName: row.audio_file ?? undefined }, meta.kind, meta.mode);
     const scored = scoreRow(core.findings);
     return { idx: row.idx as number, score: scored.score, verdict: scored.verdict, findings: core.findings, metrics: core.metrics };
   });
@@ -452,10 +468,55 @@ export async function finalizeBatch(batchId: string): Promise<void> {
   await getPool().query(
     `UPDATE batches
      SET status = 'ready', row_count = $2, pass_count = $3, fail_count = $4, pass_rate = $5,
-         summary = $6::jsonb, processed_rows = $2
+         summary = $6::jsonb, processed_rows = $2, review_count = $7
      WHERE id = $1`,
-    [batchId, summary.total, summary.pass, summary.fail, summary.passRate, JSON.stringify(summary)]
+    [batchId, summary.total, summary.pass, summary.fail, summary.passRate, JSON.stringify(summary), summary.review]
   );
+}
+
+/**
+ * Switches a batch between sentence mode and word-list mode. Every row is re-checked,
+ * because whether a one-word row needs a human depends on the mode. The rows are re-read
+ * from the database rather than from a cached copy, and the batch is finalized afterwards,
+ * so the batch-level checks and the three counts stay consistent with the new verdicts.
+ */
+export async function setBatchMode(
+  batchId: string,
+  mode: BatchMode
+): Promise<{ ok: boolean; reason?: 'missing' | 'audio' | 'demo' }> {
+  await ensureSchema();
+  if (batchId === DEMO_BATCH_ID) return { ok: false, reason: 'demo' };
+  const meta = await getBatchMeta(batchId);
+  if (!meta) return { ok: false, reason: 'missing' };
+  // An audio row's findings include measurements taken from the file, so a mode switch
+  // (which only changes how a one-token text row is judged) is not offered for it.
+  if (meta.kind !== 'text') return { ok: false, reason: 'audio' };
+
+  await getPool().query('UPDATE batches SET mode = $2 WHERE id = $1', [batchId, mode]);
+  const res = await getPool().query('SELECT idx, text FROM batch_rows WHERE batch_id = $1 ORDER BY idx ASC', [batchId]);
+  const result = analyzeBatch(
+    res.rows.map((row) => ({ text: String(row.text) })),
+    'text',
+    meta.sourceName,
+    mode
+  );
+  await getPool().query(
+    `UPDATE batch_rows AS br
+     SET score = u.score, verdict = u.verdict, findings = u.findings::jsonb, metrics = u.metrics::jsonb
+     FROM unnest($2::int[], $3::int[], $4::text[], $5::text[], $6::text[])
+       AS u(idx, score, verdict, findings, metrics)
+     WHERE br.batch_id = $1 AND br.idx = u.idx`,
+    [
+      batchId,
+      result.rows.map((row) => row.index),
+      result.rows.map((row) => row.score),
+      result.rows.map((row) => row.verdict),
+      result.rows.map((row) => JSON.stringify(row.findings)),
+      result.rows.map((row) => JSON.stringify(row.metrics))
+    ]
+  );
+  await finalizeBatch(batchId);
+  return { ok: true };
 }
 
 export async function listBatches(ids: string[]): Promise<BatchRecord[]> {
@@ -500,6 +561,7 @@ export async function ensureDemoBatch(): Promise<string> {
 export interface ReviewStats {
   rows: number;
   pass: number;
+  review: number;
   avgScore: number;
   excluded: number;
   changed: number;
@@ -518,6 +580,7 @@ export async function reviewStats(ids: string[]): Promise<Map<string, ReviewStat
     `SELECT batch_id,
             count(*) FILTER (WHERE NOT excluded)::int AS rows,
             count(*) FILTER (WHERE NOT excluded AND coalesce(rescore_verdict, verdict) = 'pass')::int AS pass,
+            count(*) FILTER (WHERE NOT excluded AND coalesce(rescore_verdict, verdict) = 'review')::int AS review,
             count(*) FILTER (WHERE excluded)::int AS excluded,
             count(*) FILTER (WHERE coalesce(rescore_verdict, verdict) <> verdict)::int AS changed,
             coalesce(avg(coalesce(rescore_score, score)) FILTER (WHERE NOT excluded), 0) AS avg_score
@@ -530,6 +593,7 @@ export async function reviewStats(ids: string[]): Promise<Map<string, ReviewStat
     out.set(String(row.batch_id), {
       rows: Number(row.rows ?? 0),
       pass: Number(row.pass ?? 0),
+      review: Number(row.review ?? 0),
       avgScore: Number(row.avg_score ?? 0),
       excluded: Number(row.excluded ?? 0),
       changed: Number(row.changed ?? 0)

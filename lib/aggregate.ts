@@ -4,6 +4,8 @@ export interface BatchAggregate {
   /** Rows counted, i.e. every row that is not excluded. */
   rows: number;
   pass: number;
+  /** Neither a pass nor a failure: a human has to look at it. */
+  review: number;
   fail: number;
   acceptance: number;
   avgScore: number;
@@ -32,11 +34,13 @@ export function aggregate(rows: RowResult[]): BatchAggregate {
   const active = rows.filter((row) => !row.excluded);
   const excluded = rows.length - active.length;
   let pass = 0;
+  let review = 0;
   let scoreSum = 0;
   let changed = 0;
   for (const row of active) {
     const current = effectiveRow(row);
     if (current.verdict === 'pass') pass += 1;
+    if (current.verdict === 'review') review += 1;
     scoreSum += current.score;
     if (current.verdict !== row.verdict) changed += 1;
   }
@@ -44,7 +48,8 @@ export function aggregate(rows: RowResult[]): BatchAggregate {
   return {
     rows: count,
     pass,
-    fail: count - pass,
+    review,
+    fail: count - pass - review,
     acceptance: count ? (pass / count) * 100 : 0,
     avgScore: count ? scoreSum / count : 0,
     excluded,

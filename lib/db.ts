@@ -70,6 +70,9 @@ ALTER TABLE batches ADD COLUMN IF NOT EXISTS last_progress_at TIMESTAMPTZ NOT NU
 -- Rows that never reached the checks (blank lines at the end of a file, malformed JSONL lines).
 ALTER TABLE batches ADD COLUMN IF NOT EXISTS skipped_rows INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE batches ADD COLUMN IF NOT EXISTS skipped_note TEXT;
+-- Sentence mode vs word-list mode, and the count of rows that are neither pass nor fail.
+ALTER TABLE batches ADD COLUMN IF NOT EXISTS mode TEXT NOT NULL DEFAULT 'sentences';
+ALTER TABLE batches ADD COLUMN IF NOT EXISTS review_count INTEGER NOT NULL DEFAULT 0;
 -- Data Explorer fixes: the original row is never overwritten, a corrected copy is stored beside it.
 ALTER TABLE batch_rows ADD COLUMN IF NOT EXISTS corrected_text TEXT;
 ALTER TABLE batch_rows ADD COLUMN IF NOT EXISTS corrected_at TIMESTAMPTZ;

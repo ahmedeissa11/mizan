@@ -31,6 +31,8 @@ type Patch = {
 export interface ExplorerSummary {
   rows: number;
   pass: number;
+  /** Rows a human has to look at: neither counted as a pass nor as a failure. */
+  review: number;
   fail: number;
   excluded: number;
   passRate: number;
@@ -82,11 +84,12 @@ export function RowExplorer({
       // The batch statistics are rebuilt after every edit; the response carries the new numbers.
       fetch(`/api/batches/${batchId}/recompute`, { method: 'POST' })
         .then((res) => (res.ok ? res.json() : null))
-        .then((data: { ok?: boolean; summary?: { total: number; pass: number; fail: number; passRate: number }; excluded?: number } | null) => {
+        .then((data: { ok?: boolean; summary?: { total: number; pass: number; review: number; fail: number; passRate: number }; excluded?: number } | null) => {
           if (data?.ok && data.summary) {
             setSummary({
               rows: data.summary.total,
               pass: data.summary.pass,
+              review: data.summary.review ?? 0,
               fail: data.summary.fail,
               excluded: data.excluded ?? 0,
               passRate: data.summary.passRate
@@ -116,7 +119,11 @@ export function RowExplorer({
           <p className="num mt-1 text-xl font-bold text-mint-400">{summary.pass}</p>
         </div>
         <div className="card p-3">
-          <p className="text-[11px] text-sand-500">محتاجة مراجعة</p>
+          <p className="text-[11px] text-sand-500">مراجعة بشرية</p>
+          <p className="num mt-1 text-xl font-bold text-amber-200">{summary.review ?? 0}</p>
+        </div>
+        <div className="card p-3">
+          <p className="text-[11px] text-sand-500">راسبة</p>
           <p className="num mt-1 text-xl font-bold text-red-300">{summary.fail}</p>
         </div>
         <div className="card p-3">
@@ -145,10 +152,14 @@ export function RowExplorer({
                 <span className="metric text-xs text-sand-400">#{row.index + 1}</span>
                 <span
                   className={`chip ${
-                    current.verdict === 'fail' ? 'border-red-500/40 text-red-300' : 'border-mint-500/40 text-mint-400'
+                    current.verdict === 'fail'
+                      ? 'border-red-500/40 text-red-300'
+                      : current.verdict === 'review'
+                        ? 'border-amber-400/40 text-amber-200'
+                        : 'border-mint-500/40 text-mint-400'
                   }`}
                 >
-                  {current.verdict === 'fail' ? 'محتاج مراجعة' : 'عدّى'}
+                  {current.verdict === 'fail' ? 'راسب' : current.verdict === 'review' ? 'مراجعة بشرية' : 'عدّى'}
                 </span>
                 <span className="metric text-xs text-sand-400">
                   {changedVerdict ? (

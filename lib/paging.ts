@@ -34,10 +34,10 @@ export function pageOfIndex(index: number, perPage: number = ROWS_PER_PAGE): num
   return Math.floor(Math.max(0, index) / size) + 1;
 }
 
-export type VerdictFilter = 'all' | 'fail' | 'pass';
+export type VerdictFilter = 'all' | 'fail' | 'pass' | 'review';
 
 export function parseVerdictFilter(value: string | undefined | null): VerdictFilter {
-  return value === 'fail' || value === 'pass' ? value : 'all';
+  return value === 'fail' || value === 'pass' || value === 'review' ? value : 'all';
 }
 
 /** Accepts only well-formed finding codes (`pii`, `pii.person_name`); anything else is ignored. */

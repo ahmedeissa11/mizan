@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { checkBatchAccess } from '@/lib/access';
 import { getBatchMeta, getBatchRows } from '@/lib/repo';
 import { ScoreRing, VerdictBadge, SeverityChip } from '@/components/ScoreRing';
+import { BatchModeSwitch } from '@/components/BatchModeSwitch';
 import { checkLabel, dialectLabel, severityLabel } from '@/lib/labels';
 import { ProcessingView } from '@/components/ProcessingView';
 import { AudioLayers } from '@/components/AudioLayers';
@@ -105,6 +106,10 @@ export default async function BatchPage({
         </div>
       ) : null}
 
+      {batch.kind === 'text' && !batch.isDemo ? (
+        <BatchModeSwitch batchId={batch.id} mode={batch.mode} />
+      ) : null}
+
       {batch.statsState === 'recomputing' ? (
         <div className="card border-amber-400/30 p-3">
           <StatsUpdating batchId={batch.id} />
@@ -116,7 +121,7 @@ export default async function BatchPage({
           <p className="text-xs text-sand-500">نسبة النجاح</p>
           <p className="num mt-1 text-2xl font-bold text-mint-400">{summary.passRate.toFixed(1)}%</p>
           <p className="num mt-0.5 text-[11px] text-sand-500">
-            {summary.pass} ناجح · {summary.fail} راسب
+            {summary.pass} ناجح · {summary.review ?? 0} مراجعة · {summary.fail} راسب
           </p>
         </div>
         <div className="card p-4">

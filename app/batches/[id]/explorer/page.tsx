@@ -54,6 +54,7 @@ export default async function ExplorerPage({
   const batchSummary = {
     rows: after.rows,
     pass: after.pass,
+    review: after.review,
     fail: after.fail,
     excluded: after.excluded,
     passRate: Math.round(after.acceptance * 10) / 10
@@ -93,7 +94,8 @@ export default async function ExplorerPage({
 
   const tabs: { key: VerdictFilter; label: string }[] = [
     { key: 'all', label: 'كل السطور' },
-    { key: 'fail', label: 'محتاجة مراجعة' },
+    { key: 'fail', label: 'راسبة' },
+    { key: 'review', label: 'مراجعة بشرية' },
     { key: 'pass', label: 'عدّت' }
   ];
 

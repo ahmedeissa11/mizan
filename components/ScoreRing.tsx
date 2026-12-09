@@ -32,12 +32,14 @@ export function ScoreRing({ score, size = 56 }: { score: number; size?: number }
   );
 }
 
-export function VerdictBadge({ verdict }: { verdict: 'pass' | 'fail' }) {
-  return verdict === 'pass' ? (
-    <span className="chip border-mint-500/40 bg-mint-500/10 text-mint-400">ناجح</span>
-  ) : (
-    <span className="chip border-red-500/40 bg-red-500/10 text-red-300">راسب</span>
-  );
+export function VerdictBadge({ verdict }: { verdict: 'pass' | 'fail' | 'review' }) {
+  if (verdict === 'pass') {
+    return <span className="chip border-mint-500/40 bg-mint-500/10 text-mint-400">ناجح</span>;
+  }
+  if (verdict === 'review') {
+    return <span className="chip border-amber-400/40 bg-amber-400/10 text-amber-200">مراجعة بشرية</span>;
+  }
+  return <span className="chip border-red-500/40 bg-red-500/10 text-red-300">راسب</span>;
 }
 
 const SEVERITY_STYLE: Record<string, string> = {

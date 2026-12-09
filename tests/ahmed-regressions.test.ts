@@ -127,10 +127,14 @@ describe('cases from the 50-row answer key', () => {
     expect(result.rows[0].verdict).toBe('pass');
   });
 
-  it('T046 and T048: a shape flag stays a warning, so the row still passes', () => {
+  it('T046: a one-word row is a review item, not a pass and not a failure', () => {
+    // Ahmed decided this on 9 Dec 2026: one word is not wrong, but it is not enough to
+    // judge quality, dialect or meaning, so a human has to look at it. The score is
+    // untouched (only the shape warning), and there is no extra penalty.
     const short = analyzeBatch([{ text: 'أوك' }], 'text', 'shape.csv');
     expect(short.rows[0].findings.map((f) => f.code)).toContain('shape.too_short');
-    expect(short.rows[0].verdict).toBe('pass');
+    expect(short.rows[0].score).toBe(94);
+    expect(short.rows[0].verdict).toBe('review');
   });
 });
 

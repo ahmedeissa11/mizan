@@ -2,7 +2,14 @@ export type Severity = 'critical' | 'major' | 'minor' | 'info';
 
 export type CheckId = 'script' | 'language' | 'repetition' | 'shape' | 'audio' | 'pii' | 'profanity';
 
-export type Verdict = 'pass' | 'fail';
+export type Verdict = 'pass' | 'fail' | 'review';
+
+/**
+ * What the batch is: running sentences, or a list of single words (dictionary, terminology
+ * sheet). A one-word row in sentence mode is a review item, because one word gives no context
+ * to judge quality, dialect or meaning. In a word list that is the normal shape, so it is not.
+ */
+export type BatchMode = 'sentences' | 'words';
 
 export interface Span {
   start: number;
@@ -70,7 +77,7 @@ export interface RowResult {
   correctedText?: string | null;
   /** Result of re-running the row checks on the corrected text. The original result is kept. */
   rescoreScore?: number | null;
-  rescoreVerdict?: 'pass' | 'fail' | null;
+  rescoreVerdict?: Verdict | null;
   rescoreFindings?: Finding[] | null;
   /** Reviewer marked the row as junk: it stays visible but drops out of the numbers and the export. */
   excluded?: boolean;
@@ -94,6 +101,8 @@ export interface BatchSummary {
   total: number;
   pass: number;
   fail: number;
+  /** Rows that are neither a pass nor a failure: not enough context to judge them. */
+  review: number;
   passRate: number;
   avgScore: number;
   medianScore: number;

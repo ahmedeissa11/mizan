@@ -30,10 +30,10 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   const result = await getPool().query(
     `UPDATE batches
         SET summary = $2::jsonb, pass_count = $3, fail_count = $4, pass_rate = $5, row_count = $6,
-            stats_state = 'ready', stats_updated_at = now()
+            review_count = $8, stats_state = 'ready', stats_updated_at = now()
       WHERE id = $1 AND stats_version = $7
       RETURNING stats_version`,
-    [id, JSON.stringify(stats.summary), stats.summary.pass, stats.summary.fail, stats.summary.passRate, stats.rows, version]
+    [id, JSON.stringify(stats.summary), stats.summary.pass, stats.summary.fail, stats.summary.passRate, stats.rows, version, stats.summary.review]
   );
 
   if (!result.rowCount) {

@@ -20,11 +20,23 @@ export function selectExportRows(rows: RowResult[], options: ExportOptions): Row
  * One export record per row. `text` is always the original row text; a reviewer's
  * correction travels in `corrected`, so the two can never be confused.
  */
+/**
+ * The one reason that decided the verdict, in words. A review row carries the reason it went to
+ * a human; a failed row carries the blocking finding; a passing row carries nothing.
+ */
+export function verdictReason(row: RowResult): string {
+  const review = row.findings.find((f) => f.code === 'shape.single_token');
+  if (row.verdict === 'review' && review) return review.message;
+  const blocking = row.findings.find((f) => f.severity === 'critical' || f.severity === 'major');
+  return row.verdict === 'fail' && blocking ? blocking.message : '';
+}
+
 export function toExportRecord(row: RowResult): Record<string, unknown> {
   return {
     row: row.index + 1,
     score: row.score,
     verdict: row.verdict,
+    verdict_reason: verdictReason(row),
     audio_file: row.audioFileName ?? '',
     corrected: row.correctedText ?? '',
     recheck_scope: row.correctedText ? (row.metrics.audio ? 'text_only' : 'text') : '',
@@ -44,7 +56,7 @@ export function toExportRecord(row: RowResult): Record<string, unknown> {
 }
 
 export const EXPORT_COLUMNS = [
-  'row', 'score', 'verdict', 'audio_file', 'corrected', 'recheck_scope', 'excluded',
+  'row', 'score', 'verdict', 'verdict_reason', 'audio_file', 'corrected', 'recheck_scope', 'excluded',
   'rescored_verdict', 'rescored_score', 'reasons', 'reason_details',
   'chars', 'words', 'dialect_lean', 'dialect_confidence', 'chars_per_second', 'silence_ratio', 'text'
 ];

@@ -23,6 +23,8 @@ export async function GET(request: Request) {
         processed: b.processedRows,
         rows: b.rowCount,
         passRate: b.status === 'ready' ? b.passRate : null,
+        counts: { pass: b.passCount, review: b.reviewCount, fail: b.failCount },
+        mode: b.mode,
         createdAt: b.createdAt
       }))
     }),

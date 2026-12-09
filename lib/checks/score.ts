@@ -16,7 +16,12 @@ export function scoreRow(findings: Finding[]): { score: number; verdict: Verdict
   const total = findings.reduce((sum, f) => sum + (f.points ?? SEVERITY_POINTS[f.severity]), 0);
   const score = Math.max(0, Math.min(100, 100 - total));
   const blocking = findings.some((f) => f.severity === 'critical' || f.severity === 'major');
-  return { score, verdict: blocking || score < PASS_THRESHOLD ? 'fail' : 'pass' };
+  if (blocking || score < PASS_THRESHOLD) return { score, verdict: 'fail' };
+  // A row that passed every check but is a single word is not a pass and not a failure:
+  // one word gives no context to judge quality, dialect or meaning, so it goes to a human.
+  // The flag itself costs nothing, so the score is unchanged.
+  const needsContext = findings.some((f) => f.code === 'shape.single_token');
+  return { score, verdict: needsContext ? 'review' : 'pass' };
 }
 
 export const REASON_LABELS: Record<string, string> = {
@@ -35,6 +40,7 @@ export const REASON_LABELS: Record<string, string> = {
   'shape.length_outlier': 'طول شاذ عن الدفعة',
   'shape.too_short': 'سطر قصير جدًا',
   'shape.empty': 'سطر فاضي',
+  'shape.single_token': 'كلمة واحدة (سياق مش كافي)',
   'audio.unreadable': 'صوت غير مقروء',
   'audio.empty_transcript': 'ترانسكريبت فاضي',
   'audio.transcript_short': 'النص أقصر من الصوت',
@@ -60,7 +66,9 @@ export function reasonLabel(code: string): string {
 export function summarize(rows: RowResult[], kind: 'text' | 'audio'): BatchSummary {
   const total = rows.length;
   const pass = rows.filter((r) => r.verdict === 'pass').length;
-  const fail = total - pass;
+  const review = rows.filter((r) => r.verdict === 'review').length;
+  // A review row is never counted as a pass and never as a failure.
+  const fail = total - pass - review;
   const scores = rows.map((r) => r.score);
 
   const reasonMap = new Map<string, ReasonCount>();
@@ -119,6 +127,7 @@ export function summarize(rows: RowResult[], kind: 'text' | 'audio'): BatchSumma
     total,
     pass,
     fail,
+    review,
     passRate: total ? Math.round((pass / total) * 1000) / 10 : 0,
     avgScore: total ? Math.round((scores.reduce((a, b) => a + b, 0) / total) * 10) / 10 : 0,
     medianScore: Math.round(median(scores)),
