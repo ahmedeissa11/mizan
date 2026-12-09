@@ -18,6 +18,7 @@ interface RecentItem {
 const STORAGE_KEY = 'mizan.batches';
 
 export default function HomePage() {
+  const [textFileName, setTextFileName] = useState<string | null>(null);
   const router = useRouter();
   const [mode, setMode] = useState<'text' | 'audio'>('text');
   const [busy, setBusy] = useState<string | null>(null);
@@ -79,6 +80,24 @@ export default function HomePage() {
     }
   }
 
+  /** Loads a ready-made CSV with deliberate defects, so the site can be tried without a file on the device. */
+  async function openSample() {
+    setBusy('sample');
+    setError(null);
+    try {
+      const res = await fetch('/sample-errors.csv', { cache: 'no-store' });
+      if (!res.ok) throw new Error('ملف العينة مش موجود.');
+      const text = await res.text();
+      const form = new FormData();
+      form.set('kind', 'text');
+      form.set('file', new File([text], 'sample-errors.csv', { type: 'text/csv' }));
+      await post(form, 'sample', 'عينة جاهزة فيها أخطاء');
+    } catch (err) {
+      setError((err as Error).message);
+      setBusy(null);
+    }
+  }
+
   async function openDemo() {
     setBusy('demo');
     setError(null);
@@ -97,7 +116,11 @@ export default function HomePage() {
     event.preventDefault();
     const file = textInput.current?.files?.[0];
     if (!file) {
-      setError('اختار ملف CSV أو JSONL الأول.');
+      setError('اختار ملف CSV أو JSONL أو TXT الأول.');
+      return;
+    }
+    if (/\.(zip|rar|7z|gz)$/i.test(file.name) || file.type.includes('zip')) {
+      setError('الملف اللي اخترته مضغوط (ZIP). فك الضغط الأول وارفع ملف الـCSV اللي جوّاه.');
       return;
     }
     const form = new FormData();
@@ -170,7 +193,10 @@ export default function HomePage() {
             واضح لكل خصم.
           </p>
           <div className="flex flex-wrap gap-3">
-            <button onClick={openDemo} disabled={busy !== null} className="btn-primary disabled:opacity-60">
+            <button onClick={openSample} disabled={busy !== null} className="btn-primary disabled:opacity-60">
+              {busy === 'sample' ? 'بنفحص العينة…' : 'جرّب دفعة تجريبية (14 سطر فيها أخطاء)'}
+            </button>
+            <button onClick={openDemo} disabled={busy !== null} className="btn-ghost disabled:opacity-60">
               {busy === 'demo' ? 'بنجهّز الديمو…' : 'افتح دفعة الديمو (55 سطر)'}
             </button>
             <a href="#upload" className="btn-ghost">
@@ -256,13 +282,27 @@ export default function HomePage() {
 
         {mode === 'text' ? (
           <form onSubmit={submitText} className="space-y-4">
-            <label className="block cursor-pointer rounded-xl border border-dashed border-white/20 bg-white/[0.02] p-6 text-center hover:border-mint-500/50">
-              <input ref={textInput} type="file" accept=".csv,.jsonl,.json,text/csv" className="hidden" />
-              <span className="block text-sm font-semibold">اختار ملف CSV أو JSONL</span>
-              <span className="mt-1 block text-xs text-sand-500">
-                لازم يكون فيه عمود نص (text / transcript / content / النص). الحد الأقصى 20,000 سطر.
+            <div className="rounded-xl border border-dashed border-white/20 bg-white/[0.02] p-6 text-center">
+              {/* No accept filter: iOS Files greys out a .csv it types as plain text when accept is narrow. */}
+              <input
+                ref={textInput}
+                id="batch-file"
+                type="file"
+                accept=".csv,.jsonl,.txt,.tsv,text/csv,text/plain,application/json"
+                className="sr-only"
+                onChange={(event) => setTextFileName(event.target.files?.[0]?.name ?? null)}
+              />
+              <label htmlFor="batch-file" className="btn-ghost mx-auto inline-flex cursor-pointer">
+                اختار ملف CSV أو JSONL
+              </label>
+              <span className="mt-2 block text-xs text-sand-400" dir="auto">
+                {textFileName || 'ملف .csv أو .jsonl أو .txt — أي ملف نصي'}
               </span>
-            </label>
+              <span className="mt-1 block text-xs text-sand-500">
+                لازم يكون فيه عمود نص (text / transcript / content / النص). الحد الأقصى 20,000 سطر. الملف المضغوط (ZIP)
+                بيتفك الأول.
+              </span>
+            </div>
             <button type="submit" disabled={busy !== null} className="btn-primary w-full disabled:opacity-60">
               {busy === 'text' ? 'بنفحص الدفعة…' : 'افحص الدفعة'}
             </button>

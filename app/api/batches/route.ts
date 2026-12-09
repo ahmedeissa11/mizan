@@ -38,6 +38,12 @@ export async function POST(request: Request) {
       if (!(file instanceof File)) {
         return NextResponse.json({ error: 'مفيش ملف مرفوع.' }, { status: 400 });
       }
+      if (/\.(zip|rar|7z|gz)$/i.test(file.name)) {
+        return NextResponse.json(
+          { error: 'الملف اللي رفعته مضغوط (ZIP). فك الضغط الأول وارفع ملف الـCSV اللي جوّاه.' },
+          { status: 400 }
+        );
+      }
       const content = await file.text();
       const isJsonl = /\.jsonl$/i.test(file.name) || (content.trim().startsWith('{') && content.includes('\n{'));
       const extracted = isJsonl ? extractTextsFromJsonl(content) : extractTextsFromCsv(content);
