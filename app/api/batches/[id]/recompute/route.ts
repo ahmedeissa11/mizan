@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getCurrentUser } from '@/lib/auth';
+import { denyUnlessAllowed } from '@/lib/access';
 import { getBatch, getBatchMeta } from '@/lib/repo';
 import { getPool } from '@/lib/db';
 import { recomputeStats } from '@/lib/recompute';
@@ -18,12 +18,8 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   const batch = await getBatchMeta(id).catch(() => null);
   if (!batch) return NextResponse.json({ error: 'الدفعة مش موجودة.' }, { status: 404 });
 
-  if (batch.ownerId) {
-    const user = await getCurrentUser().catch(() => null);
-    if (!user || user.id !== batch.ownerId) {
-      return NextResponse.json({ error: 'الدفعة دي مش على حسابك.' }, { status: 403 });
-    }
-  }
+  const denied = await denyUnlessAllowed(id, 'write');
+  if (denied) return denied;
 
   const full = await getBatch(id).catch(() => null);
   if (!full) return NextResponse.json({ error: 'الدفعة مش موجودة.' }, { status: 404 });

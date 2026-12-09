@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { denyUnlessAllowed } from '@/lib/access';
 import { getBatch } from '@/lib/repo';
 import { toCsv } from '@/lib/csv';
 import { EXPORT_COLUMNS, selectExportRows, toExportRecord } from '@/lib/exportRows';
@@ -11,6 +12,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const format = search.get('format') === 'csv' ? 'csv' : 'json';
   const scope = search.get('scope') === 'fail' ? 'fail' : 'all';
   const includeExcluded = search.get('include_excluded') === '1';
+  const denied = await denyUnlessAllowed(id, 'read');
+  if (denied) return denied;
   const batch = await getBatch(id);
   if (!batch) return NextResponse.json({ error: 'الدفعة مش موجودة.' }, { status: 404 });
 

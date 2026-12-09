@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { checkBatchAccess } from '@/lib/access';
 import { getBatchMeta, getBatchRows } from '@/lib/repo';
 import { ScoreRing, VerdictBadge, SeverityChip } from '@/components/ScoreRing';
 import { ProcessingView } from '@/components/ProcessingView';
@@ -26,6 +27,7 @@ export default async function BatchPage({
   const sp = await searchParams;
   const batch = await getBatchMeta(id).catch(() => null);
   if (!batch) notFound();
+  if ((await checkBatchAccess(batch.id, 'read')) !== 'ok') notFound();
 
   if (batch.status !== 'ready' || !batch.summary) {
     return (

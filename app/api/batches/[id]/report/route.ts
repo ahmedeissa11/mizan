@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { denyUnlessAllowed } from '@/lib/access';
 import { getBatch, refreshBatchStats } from '@/lib/repo';
 import { effectiveRow } from '@/lib/aggregate';
 import { buildBatchReport } from '@/lib/pdf/report';
@@ -8,6 +9,8 @@ export const runtime = 'nodejs';
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const denied = await denyUnlessAllowed(id, 'read');
+  if (denied) return denied;
   // The report must describe the batch as it stands, so stale statistics are rebuilt first.
   await refreshBatchStats(id).catch(() => false);
   const batch = await getBatch(id).catch(() => null);

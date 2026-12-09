@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { checkBatchAccess } from '@/lib/access';
 import { getBatch, getBatchMeta, getBatchRows } from '@/lib/repo';
 import { aggregate } from '@/lib/aggregate';
 import { pageHref, pageInfo, parseCheckFilter, parseVerdictFilter, type VerdictFilter } from '@/lib/paging';
@@ -24,6 +25,7 @@ export default async function ExplorerPage({
   const sp = await searchParams;
   const batch = await getBatchMeta(id).catch(() => null);
   if (!batch) notFound();
+  if ((await checkBatchAccess(batch.id, 'read')) !== 'ok') notFound();
 
   const verdict = parseVerdictFilter(first(sp.verdict));
   const check = parseCheckFilter(first(sp.check));

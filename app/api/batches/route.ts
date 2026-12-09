@@ -4,6 +4,7 @@ import { decodeAudio } from '@/lib/checks/audio';
 import { extractTextsFromCsv, extractTextsFromJsonl } from '@/lib/csv';
 import { createTextJob, listBatches, saveBatch } from '@/lib/repo';
 import { getCurrentUser } from '@/lib/auth';
+import { grantEditToken } from '@/lib/access';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -15,7 +16,11 @@ export async function GET(request: Request) {
   const ids = new URL(request.url).searchParams.get('ids');
   const list = (ids || '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 20);
   try {
-    return NextResponse.json({ batches: await listBatches(list) });
+    const user = await getCurrentUser().catch(() => null);
+    const found = await listBatches(list);
+    // Someone else's batch is never listed, even when its id is known.
+    const visible = found.filter((b) => !b.ownerId || b.ownerId === user?.id);
+    return NextResponse.json({ batches: visible });
   } catch (error) {
     return NextResponse.json({ error: (error as Error).message }, { status: 500 });
   }
@@ -40,10 +45,12 @@ export async function POST(request: Request) {
       }
       const texts = extracted.texts.slice(0, MAX_ROWS);
       const id = await createTextJob(texts, file.name, user?.id ?? null);
-      return NextResponse.json(
+      const created = NextResponse.json(
         { id, status: 'processing', total: texts.length, processed: 0, truncated: extracted.texts.length > MAX_ROWS },
         { status: 201 }
       );
+      if (!user) await grantEditToken(id, created);
+      return created;
     }
 
     const audioFiles = form.getAll('audio').filter((f): f is File => f instanceof File);
@@ -79,7 +86,9 @@ export async function POST(request: Request) {
 
     const result = analyzeBatch(items, 'audio', `${audioFiles.length} ملف صوتي`);
     const id = await saveBatch(result, false, undefined, user?.id ?? null);
-    return NextResponse.json({ id, status: 'ready', rowCount: result.summary.total, passRate: result.summary.passRate }, { status: 201 });
+    const made = NextResponse.json({ id, status: 'ready', rowCount: result.summary.total, passRate: result.summary.passRate }, { status: 201 });
+    if (!user) await grantEditToken(id, made);
+    return made;
   } catch (error) {
     return NextResponse.json({ error: (error as Error).message }, { status: 500 });
   }
