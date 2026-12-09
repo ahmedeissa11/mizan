@@ -185,3 +185,45 @@ shape precision 0.5 -> 1.0 (F1 0.667 -> 1.0).
 2. The final Arabic report, including: this length_outlier decision and that it was made with
    the product owner so Ahmed can reverse it, and the C07/C16 note that the label differed
    without anything being renamed to match the answer key.
+
+## Round 4: dialect by morphology (last engine round)
+
+The dialect lean no longer comes from a word list alone. `lib/checks/dialect.ts` now reads two
+affixes and the article/conjunction that get glued onto words:
+
+- اتـ on a passive («اتفتح»، «اتأجل»، «اتصدّر»), with the nouns that share the shape excluded by
+  name (اتحاد، اتفاق، اجتماع، إتمام، ...), including when the article is attached («الاجتماع»).
+- بـ + a present prefix (ي، ت، ن، أ) and a stem that does not end in ـة/ـات/ـين/ـون/tanwin alef,
+  which is what separates «بنستخدم»، «بيقيس» from «بمراجعة»، «بإضافة»، «برامج».
+- The marker match also strips a glued و and ال, so «والمشوار» counts as «مشوار».
+- Egyptian words that are shared with Levantine were added (النهارده، الضهر، الجاي، بدري، تيجي،
+  جنب، الشغل، حدش، مشوار).
+
+The هـ future prefix is deliberately not used: it collides with too many ordinary words (هذا، هدف).
+
+| measure | baseline | r1 | r2 | r3 | r4 |
+|---|---|---|---|---|---|
+| verdict agreement | 94.7% | 97.4% | 98.4% | 98.4% | 98.4% |
+| score agreement | 84.2% | 87.4% | 91.6% | 96.8% | 96.8% |
+| exact codes agreement | 82.6% | 85.8% | 90.0% | 95.3% | 95.3% |
+| dialect accuracy (159 clear rows) | 49.1% | 61.6% | 62.3% | 62.3% | 83.0% |
+| false positives | 30 | 26 | 19 | 9 | 9 |
+| false negatives | 5 | 3 | 2 | 2 | 2 |
+
+Runs: `runs/after-round6.json`, `results/after-round6-result.json` (batch deleted after the run).
+No check moved backwards: every per-check TP/FP/TN/FN in round 4 is identical to round 3.
+
+### What is still wrong in dialect, and why it stays
+
+- 12 clear Egyptian rows still come back msa. They contain no Egyptian evidence at all (for
+  example «الفريق كتب unit tests للدوال الجديدة قبل ما يعمل deploy على السيرفر»); this needs a
+  semantic model, not more rules.
+- 3 Egyptian rows come back levantine because «كتير» is shared with Levantine, and 2 come back
+  unknown. Ties are decided by the existing tie-break.
+- 2 msa rows come back egyptian: one contains «بيشرح», one contains «فيه قصايد كتير». Both are
+  genuinely closer to colloquial Arabic, so the ground truth is not being adjusted to them.
+- 5 rows are marked ambiguous and excluded from the dialect accuracy.
+
+Tests: `tests/qa-baseline-fixes.test.ts` covers both directions (passive and present prefix are
+seen; بـ + noun in formal sentences stays msa). Full suite 263 tests in 31 files, tsc and build
+clean at `01a8bc5`.
