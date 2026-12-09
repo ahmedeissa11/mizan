@@ -55,14 +55,24 @@ function overlaps(a: Hit, b: Hit): boolean {
   return a.start < b.end && b.start < a.end;
 }
 
-export function findPii(text: string): Hit[] {
+/** Arabic-Indic (٠-٩) and Persian (۰-۹) digits as ASCII, same length, so spans still point into the original text. */
+export function asciiDigits(text: string): string {
+  return text.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (d) => {
+    const code = d.charCodeAt(0);
+    return String.fromCharCode(48 + (code >= 0x06f0 ? code - 0x06f0 : code - 0x0660));
+  });
+}
+
+export function findPii(original: string): Hit[] {
+  const text = asciiDigits(original);
   const all: Hit[] = [
     ...collect(text, /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/, 'email'),
     ...collect(text, /\b(?:EG|SA|AE|QA|KW|JO|MA|BH|OM)\d{2}[A-Z0-9]{10,28}\b/, 'iban'),
     ...collect(text, /(?<![\d])(?:\d[ -]?){13,19}(?![\d])/, 'card', (m) => luhn(m.replace(/[ -]/g, ''))),
     ...collect(text, /(?<!\d)[23]\d{13}(?!\d)/, 'national_id'),
     ...collect(text, /(?<![\d+])(?:\+|00)?(?:20)?0?1[0125]\d{8}(?!\d)/, 'phone', (m) => m.replace(/\D/g, '').length >= 10),
-    ...collect(text, /(?<![\d])\+\d{1,3}[ -]?\d{6,12}(?!\d)/, 'phone')
+    ...collect(text, /(?<![\d])\+\d{1,3}(?:[ -]?\d){7,12}(?!\d)/, 'phone'),
+    ...collect(text, /(?<![\d+])01[0125](?:[ -]?\d){8}(?!\d)/, 'phone')
   ];
 
   all.sort((a, b) => PRIORITY[a.type] - PRIORITY[b.type] || a.start - b.start);
@@ -70,12 +80,13 @@ export function findPii(text: string): Hit[] {
   for (const hit of all) {
     if (!kept.some((k) => overlaps(k, hit))) kept.push(hit);
   }
-  return kept.sort((a, b) => a.start - b.start);
+  // Report the text as the author wrote it, not the ASCII copy used for matching.
+  return kept.map((h) => ({ ...h, text: original.slice(h.start, h.end) })).sort((a, b) => a.start - b.start);
 }
 
 function mask(hit: Hit): string {
   if (hit.type === 'card' || hit.type === 'national_id') {
-    const digits = hit.text.replace(/\D/g, '');
+    const digits = asciiDigits(hit.text).replace(/\D/g, '');
     return `•••• ${digits.slice(-4)}`;
   }
   return hit.text;

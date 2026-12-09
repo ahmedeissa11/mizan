@@ -41,7 +41,15 @@ export function analyzeRow(item: BatchItem, kind: 'text' | 'audio'): RowCore {
   findings.push(...entities.findings);
   findings.push(...analyzeProfanity(item.text));
 
-  if (script.metrics.chars < 15) {
+  if (kind === 'text' && item.text.trim().length === 0) {
+    findings.push({
+      code: 'shape.empty',
+      check: 'shape',
+      severity: 'critical',
+      points: 40,
+      message: 'السطر فاضي: مفيش أي نص نفحصه، شيله من الدفعة.'
+    });
+  } else if (script.metrics.chars < 15) {
     findings.push({
       code: 'shape.too_short',
       check: 'shape',

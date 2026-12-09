@@ -32,6 +32,7 @@ export const REASON_LABELS: Record<string, string> = {
   'repetition.near_duplicate': 'سطر شبه مكرر من سطر تاني',
   'shape.length_outlier': 'طول شاذ عن الدفعة',
   'shape.too_short': 'سطر قصير جدًا',
+  'shape.empty': 'سطر فاضي',
   'audio.unreadable': 'صوت غير مقروء',
   'audio.empty_transcript': 'ترانسكريبت فاضي',
   'audio.transcript_short': 'النص أقصر من الصوت',
