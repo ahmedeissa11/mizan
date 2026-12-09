@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { durationWording, estimateSeconds, remainingSeconds, shouldShowTimer } from '@/lib/estimate';
 
 interface Props {
   id: string;
@@ -16,6 +17,8 @@ export function ProcessingView({ id, processed, total, status, error }: Props) {
   const [state, setState] = useState({ processed, total, status });
   const [failure, setFailure] = useState<string | null>(status === 'failed' ? error || 'الدفعة وقفت.' : null);
   const cancelled = useRef(false);
+  const startedAt = useRef(Date.now());
+  const [left, setLeft] = useState(() => estimateSeconds(total));
 
   useEffect(() => {
     cancelled.current = false;
@@ -30,6 +33,8 @@ export function ProcessingView({ id, processed, total, status, error }: Props) {
           if (!res.ok) throw new Error(data.error || 'حصل خطأ في المعالجة.');
           if (cancelled.current) return;
           setState({ processed: data.processed, total: data.total, status: data.status });
+          // Recomputed from the real rate after every chunk, so the number tracks the run.
+          setLeft(remainingSeconds(data.total, data.processed, Date.now() - startedAt.current));
           if (data.status !== 'processing') {
             router.refresh();
             return;
@@ -58,6 +63,11 @@ export function ProcessingView({ id, processed, total, status, error }: Props) {
             ? failure
             : 'الفحص بيكمل لوحده على السيرفر، تقدر تقفل الصفحة وتيجي بعدين وتلاقي الدفعة خلصت.'}
         </p>
+        {!failure && (
+          <p className="num mt-2 text-xs text-mint-300">
+            {shouldShowTimer(state.total) ? `فاضل ${durationWording(left)} من ${state.total.toLocaleString('en-US')} سطر` : `${state.total.toLocaleString('en-US')} سطر — ثواني معدودة`}
+          </p>
+        )}
         <div className="mt-5 h-2 overflow-hidden rounded-full bg-white/10">
           <div className="h-full rounded-full bg-mint-500 transition-all" style={{ width: `${pct}%` }} />
         </div>

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { DEMO_AUDIO } from '@/lib/demo';
 import { isAudioName, isTranscriptName, pairAudioWithTranscripts, type PairResult } from '@/lib/pairing';
 import { ResumePending } from '@/components/ResumePending';
+import { durationWording, estimateSeconds, shouldShowTimer } from '@/lib/estimate';
 
 interface RecentItem {
   id: string;
@@ -22,6 +23,7 @@ const STORAGE_KEY = 'mizan.batches';
 
 export default function HomePage() {
   const [textFileName, setTextFileName] = useState<string | null>(null);
+  const [textRowCount, setTextRowCount] = useState<number | null>(null);
   const router = useRouter();
   const [mode, setMode] = useState<'text' | 'audio'>('text');
   const [busy, setBusy] = useState<string | null>(null);
@@ -306,7 +308,16 @@ export default function HomePage() {
                 type="file"
                 accept=".csv,.jsonl,.txt,.tsv,text/csv,text/plain,application/json"
                 className="sr-only"
-                onChange={(event) => setTextFileName(event.target.files?.[0]?.name ?? null)}
+                onChange={async (event) => {
+                  const file = event.target.files?.[0] ?? null;
+                  setTextFileName(file?.name ?? null);
+                  setTextRowCount(null);
+                  if (!file) return;
+                  // Counted from the file itself so the estimate matches this upload, not a guess.
+                  const text = await file.text().catch(() => '');
+                  const lines = text.split(/\r?\n/).filter((line) => line.trim() !== '').length;
+                  setTextRowCount(lines > 0 ? lines : null);
+                }}
               />
               <label htmlFor="batch-file" className="btn-ghost mx-auto inline-flex cursor-pointer">
                 اختار ملف CSV أو JSONL
@@ -318,6 +329,12 @@ export default function HomePage() {
                 لازم يكون فيه عمود نص (text / transcript / content / النص). الحد الأقصى 20,000 سطر. الملف المضغوط (ZIP)
                 بيتفك الأول.
               </span>
+              {textRowCount !== null && (
+                <span className="num mt-2 block text-xs text-mint-300">
+                  الملف فيه حوالي {textRowCount.toLocaleString('en-US')} سطر — الفحص {durationWording(estimateSeconds(textRowCount))}
+                  {shouldShowTimer(textRowCount) ? '' : ' (بيخلص قبل ما تعدّ للعشرة)'}
+                </span>
+              )}
             </div>
             <button type="submit" disabled={busy !== null} className="btn-primary w-full disabled:opacity-60">
               {busy === 'text' ? 'بنفحص الدفعة…' : 'افحص الدفعة'}
