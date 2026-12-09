@@ -139,3 +139,29 @@ describe('shape.length_outlier fires only when the batch is comparable in length
     expect(outlier.verdict).not.toBe('fail');
   });
 });
+
+import { egyptianMorphologyHits } from '../lib/checks/dialect';
+
+describe('dialect by morphology, not only by words', () => {
+  it('sees the اتـ passive', () => {
+    expect(egyptianMorphologyHits('الملف اتفتح واتراجع امبارح.')).toBeGreaterThan(0);
+  });
+
+  it('does not count a preposition, an ordinary noun, or an MSA word that looks the same', () => {
+    expect(egyptianMorphologyHits('رجعنا بالبيت بعد بعض المشاكل في البنك.')).toBe(0);
+    expect(egyptianMorphologyHits('وقع اتحاد بين الشركتين واتفاق على اتصال دائم واجتماع شهري.')).toBe(0);
+    // بـ is left alone on purpose: these are not Egyptian verbs.
+    expect(egyptianMorphologyHits('الفرع بعيد بسبب الزحمة بشكل ملحوظ.')).toBe(0);
+  });
+
+  it('turns a clear Egyptian sentence into egyptian instead of msa', () => {
+    // This exact shape came back msa in the baseline.
+    expect(detectDialect('الفريق اتفق على تأجيل قرار الشراء لحد ما تخلص مراجعة الميزانية الجديدة.').lean).toBe('egyptian');
+    expect(detectDialect('الملف اتراجع والبيانات اتظبطت والتقرير اتبعت للعميل في نفس اليوم.').lean).toBe('egyptian');
+  });
+
+  it('leaves a formal sentence formal', () => {
+    expect(detectDialect('تم رفض الطلب بسبب نقص المستندات المطلوبة في الملف المرفوع.').lean).toBe('msa');
+    expect(detectDialect('إن إتمام المشروع في الوقت المحدد يتطلب تنسيقًا دقيقًا بين جميع الأطراف.').lean).toBe('msa');
+  });
+});

@@ -11,7 +11,10 @@ const MARKERS: Record<string, string[]> = {
     'اللي', 'لسه', 'بكره', 'دلوقتي', 'دلوقت', 'عشان', 'بقى', 'كده', 'فين', 'ليه', 'امتى',
     'مين', 'زي', 'بس', 'معلش', 'طيب', 'يلا', 'جامد', 'حتة', 'حته', 'خلاص', 'شوية', 'شويه',
     'اوي', 'قوي', 'كمان', 'برضه', 'عامل', 'هعمل', 'حضرتك', 'يابني', 'جماعة', 'جماعه',
-    'منين', 'عندك', 'معاك', 'مفيش', 'فيه', 'كنت', 'هو', 'هي', 'احنا', 'انتو', 'بيقول'
+    'منين', 'عندك', 'معاك', 'مفيش', 'فيه', 'كنت', 'هو', 'هي', 'احنا', 'انتو', 'بيقول',
+    // Ordinary Egyptian words that a word list can carry, all of them distinctive.
+    'لحد', 'بعدها', 'قبلها', 'بتاع', 'بتاعة', 'بتوع', 'محتاج', 'محتاجة', 'عايزين', 'عاوزين',
+    'مبقاش', 'بقينا', 'خدنا', 'ادينا', 'كده', 'كدا', 'عليطول', 'دهب'
   ],
   gulf: [
     'وش', 'شلون', 'وايد', 'ابي', 'أبي', 'الحين', 'زين', 'مو', 'ماكو', 'اكو', 'ترى',
@@ -38,6 +41,36 @@ const MARKERS: Record<string, string[]> = {
 };
 
 const MSA_WEIGHT = 0.5;
+
+/**
+ * Egyptian is carried by affixes as much as by words: اتـ on a passive («اتفتح»، «اتراجع») is
+ * the one pattern that is safe without a verb lexicon. A word list cannot see it, which is part
+ * of why 43 clear Egyptian rows came back msa in the baseline. The بـ present prefix and the هـ
+ * future prefix are not used: both collide with ordinary words (بعيد، بسبب / هذا، هدف).
+ */
+const EGYPTIAN_PREFIX_EXCEPTIONS = new Set([
+  'بعد', 'بعض', 'بس', 'بين', 'برضه', 'بني', 'برنامج', 'بناء', 'بنك', 'بنت', 'بيت', 'بياض',
+  'بحر', 'بحث', 'بدأ', 'بدل', 'بسط', 'بطل', 'بقي', 'بكره', 'بلد', 'بنفس', 'بهارات',
+  'اتحاد', 'اتصال', 'اتفاق', 'اجتماع', 'اتخاذ', 'اتهام', 'اتساع', 'اتجاه', 'اتحاديه'
+]);
+
+export function egyptianMorphologyHits(text: string): number {
+  const tokens = normalizeForCompare(text).split(' ').filter(Boolean);
+  let hits = 0;
+  for (const token of tokens) {
+    if (EGYPTIAN_PREFIX_EXCEPTIONS.has(token)) continue;
+    const letters = token.replace(/[^\u0621-\u064A]/g, '');
+    // A conjunction is glued to the verb («واتراجع»), so look at the token with and without it.
+    const bare = letters.replace(/^[وف]/, '');
+    if (bare !== letters && EGYPTIAN_PREFIX_EXCEPTIONS.has(bare)) continue;
+    // اتـ + a stem of four letters or more, minus the nouns that look the same. The بـ present
+    // prefix is deliberately not used: without a verb lexicon it also matches بعيد، بسبب، بشكل,
+    // and it pulled formal sentences into egyptian when it was tried.
+    const passive = [letters, bare].some((form) => /^ات[\u0621-\u064A]{4,}$/.test(form));
+    if (passive) hits += 1;
+  }
+  return hits;
+}
 
 function countPhrase(haystack: string, needle: string): number {
   if (!needle) return 0;
@@ -77,6 +110,14 @@ export function detectDialect(text: string): DialectSignal {
         hits += count;
       }
     }
+  }
+
+  // Morphology is evidence of Egyptian specifically, capped so one long sentence cannot
+  // outvote several clear markers of another dialect.
+  const morphology = egyptianMorphologyHits(text);
+  if (morphology > 0) {
+    scores.egyptian += Math.min(2, morphology);
+    hits += Math.min(2, morphology);
   }
 
   const entries = Object.entries(scores).sort((a, b) => b[1] - a[1]);
