@@ -80,24 +80,6 @@ export default function HomePage() {
     }
   }
 
-  /** Loads a ready-made CSV with deliberate defects, so the site can be tried without a file on the device. */
-  async function openSample() {
-    setBusy('sample');
-    setError(null);
-    try {
-      const res = await fetch('/sample-errors.csv', { cache: 'no-store' });
-      if (!res.ok) throw new Error('ملف العينة مش موجود.');
-      const text = await res.text();
-      const form = new FormData();
-      form.set('kind', 'text');
-      form.set('file', new File([text], 'sample-errors.csv', { type: 'text/csv' }));
-      await post(form, 'sample', 'عينة جاهزة فيها أخطاء');
-    } catch (err) {
-      setError((err as Error).message);
-      setBusy(null);
-    }
-  }
-
   async function openDemo() {
     setBusy('demo');
     setError(null);
@@ -193,10 +175,7 @@ export default function HomePage() {
             واضح لكل خصم.
           </p>
           <div className="flex flex-wrap gap-3">
-            <button onClick={openSample} disabled={busy !== null} className="btn-primary disabled:opacity-60">
-              {busy === 'sample' ? 'بنفحص العينة…' : 'جرّب دفعة تجريبية (14 سطر فيها أخطاء)'}
-            </button>
-            <button onClick={openDemo} disabled={busy !== null} className="btn-ghost disabled:opacity-60">
+            <button onClick={openDemo} disabled={busy !== null} className="btn-primary disabled:opacity-60">
               {busy === 'demo' ? 'بنجهّز الديمو…' : 'افتح دفعة الديمو (55 سطر)'}
             </button>
             <a href="#upload" className="btn-ghost">
