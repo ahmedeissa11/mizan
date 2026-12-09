@@ -1,0 +1,649 @@
+{
+ "run": "baseline",
+ "batch_id": "e1f51698810a4d8ba212ec07e2a0134f",
+ "ran_at": "2026-12-09T18:12:09+0200",
+ "rows": 205,
+ "scored_rows": 190,
+ "ambiguous_rows": 15,
+ "site_counts": {
+  "pass": 147,
+  "review": 4,
+  "fail": 54
+ },
+ "pass_rate": 71.7,
+ "per_check": {
+  "script": {
+   "tp": 11,
+   "fp": 2,
+   "tn": 175,
+   "fn": 2,
+   "precision": 0.846,
+   "recall": 0.846,
+   "f1": 0.846,
+   "accuracy": 0.979
+  },
+  "language": {
+   "tp": 2,
+   "fp": 0,
+   "tn": 188,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "accuracy": 1.0
+  },
+  "repetition": {
+   "tp": 18,
+   "fp": 3,
+   "tn": 169,
+   "fn": 0,
+   "precision": 0.857,
+   "recall": 1.0,
+   "f1": 0.923,
+   "accuracy": 0.984
+  },
+  "shape": {
+   "tp": 5,
+   "fp": 5,
+   "tn": 180,
+   "fn": 0,
+   "precision": 0.5,
+   "recall": 1.0,
+   "f1": 0.667,
+   "accuracy": 0.974
+  },
+  "pii": {
+   "tp": 22,
+   "fp": 5,
+   "tn": 163,
+   "fn": 0,
+   "precision": 0.815,
+   "recall": 1.0,
+   "f1": 0.898,
+   "accuracy": 0.974
+  },
+  "profanity": {
+   "tp": 15,
+   "fp": 5,
+   "tn": 169,
+   "fn": 1,
+   "precision": 0.75,
+   "recall": 0.938,
+   "f1": 0.834,
+   "accuracy": 0.968
+  }
+ },
+ "row_level": {
+  "verdict_agreement": 0.947,
+  "verdict_agree_n": 180,
+  "score_agreement": 0.842,
+  "score_agree_n": 160,
+  "exact_codes_agreement": 0.826,
+  "exact_codes_agree_n": 157
+ },
+ "per_category": {
+  "A": {
+   "agree": 50,
+   "rows": 50,
+   "rate": 1.0
+  },
+  "B": {
+   "agree": 17,
+   "rows": 21,
+   "rate": 0.81
+  },
+  "C": {
+   "agree": 14,
+   "rows": 17,
+   "rate": 0.824
+  },
+  "D": {
+   "agree": 17,
+   "rows": 17,
+   "rate": 1.0
+  },
+  "E": {
+   "agree": 10,
+   "rows": 10,
+   "rate": 1.0
+  },
+  "F": {
+   "agree": 29,
+   "rows": 31,
+   "rate": 0.935
+  },
+  "G": {
+   "agree": 24,
+   "rows": 24,
+   "rate": 1.0
+  },
+  "H": {
+   "agree": 19,
+   "rows": 20,
+   "rate": 0.95
+  }
+ },
+ "dialect": {
+  "clear_rows": 159,
+  "correct": 78,
+  "accuracy": 0.491,
+  "ambiguous_rows": 5,
+  "confusion": {
+   "egyptian->egyptian": 40,
+   "egyptian->levantine": 3,
+   "egyptian->msa": 62,
+   "egyptian->unknown": 7,
+   "gulf->egyptian": 3,
+   "gulf->gulf": 1,
+   "gulf->mixed": 1,
+   "gulf->msa": 2,
+   "levantine->levantine": 5,
+   "levantine->msa": 2,
+   "msa->egyptian": 1,
+   "msa->msa": 32
+  }
+ },
+ "false_positives": [
+  {
+   "id": "B05",
+   "cat": "B",
+   "extra": [
+    "pii.person_name"
+   ],
+   "expected": [
+    "script.tatweel"
+   ],
+   "score": 94,
+   "verdict": "pass"
+  },
+  {
+   "id": "B11",
+   "cat": "B",
+   "extra": [
+    "repetition.near_duplicate"
+   ],
+   "expected": [],
+   "score": 85,
+   "verdict": "fail"
+  },
+  {
+   "id": "B18",
+   "cat": "B",
+   "extra": [
+    "shape.length_outlier"
+   ],
+   "expected": [],
+   "score": 94,
+   "verdict": "pass"
+  },
+  {
+   "id": "D15",
+   "cat": "D",
+   "extra": [
+    "shape.length_outlier"
+   ],
+   "expected": [],
+   "score": 94,
+   "verdict": "pass"
+  },
+  {
+   "id": "C04",
+   "cat": "C",
+   "extra": [
+    "repetition.ngram"
+   ],
+   "expected": [
+    "repetition.repeated_sentence"
+   ],
+   "score": 79,
+   "verdict": "fail"
+  },
+  {
+   "id": "C05",
+   "cat": "C",
+   "extra": [
+    "repetition.ngram"
+   ],
+   "expected": [
+    "repetition.padding"
+   ],
+   "score": 70,
+   "verdict": "fail"
+  },
+  {
+   "id": "C06",
+   "cat": "C",
+   "extra": [
+    "repetition.ngram"
+   ],
+   "expected": [
+    "repetition.repeated_sentence"
+   ],
+   "score": 79,
+   "verdict": "fail"
+  },
+  {
+   "id": "C07",
+   "cat": "C",
+   "extra": [
+    "repetition.ngram"
+   ],
+   "expected": [
+    "repetition.repeated_sentence"
+   ],
+   "score": 85,
+   "verdict": "fail"
+  },
+  {
+   "id": "C08",
+   "cat": "C",
+   "extra": [
+    "shape.length_outlier"
+   ],
+   "expected": [],
+   "score": 94,
+   "verdict": "pass"
+  },
+  {
+   "id": "C16",
+   "cat": "C",
+   "extra": [
+    "repetition.ngram"
+   ],
+   "expected": [
+    "repetition.padding"
+   ],
+   "score": 85,
+   "verdict": "fail"
+  },
+  {
+   "id": "C19",
+   "cat": "C",
+   "extra": [
+    "shape.length_outlier"
+   ],
+   "expected": [],
+   "score": 94,
+   "verdict": "pass"
+  },
+  {
+   "id": "E02",
+   "cat": "E",
+   "extra": [
+    "shape.length_outlier"
+   ],
+   "expected": [
+    "shape.too_short"
+   ],
+   "score": 88,
+   "verdict": "pass"
+  },
+  {
+   "id": "E04",
+   "cat": "E",
+   "extra": [
+    "shape.length_outlier"
+   ],
+   "expected": [
+    "shape.too_short",
+    "shape.single_token"
+   ],
+   "score": 88,
+   "verdict": "review"
+  },
+  {
+   "id": "E05",
+   "cat": "E",
+   "extra": [
+    "shape.length_outlier"
+   ],
+   "expected": [
+    "shape.single_token"
+   ],
+   "score": 94,
+   "verdict": "review"
+  },
+  {
+   "id": "E06",
+   "cat": "E",
+   "extra": [
+    "shape.length_outlier"
+   ],
+   "expected": [
+    "shape.too_short",
+    "shape.single_token"
+   ],
+   "score": 88,
+   "verdict": "review"
+  },
+  {
+   "id": "E13",
+   "cat": "E",
+   "extra": [
+    "shape.length_outlier"
+   ],
+   "expected": [
+    "shape.too_short"
+   ],
+   "score": 88,
+   "verdict": "pass"
+  },
+  {
+   "id": "F12",
+   "cat": "F",
+   "extra": [
+    "repetition.near_duplicate"
+   ],
+   "expected": [
+    "pii.person_name"
+   ],
+   "score": 85,
+   "verdict": "fail"
+  },
+  {
+   "id": "F13",
+   "cat": "F",
+   "extra": [
+    "script.tatweel"
+   ],
+   "expected": [
+    "pii.person_name"
+   ],
+   "score": 94,
+   "verdict": "pass"
+  },
+  {
+   "id": "F14",
+   "cat": "F",
+   "extra": [
+    "pii.person_name"
+   ],
+   "expected": [],
+   "score": 100,
+   "verdict": "pass"
+  },
+  {
+   "id": "F15",
+   "cat": "F",
+   "extra": [
+    "pii.person_name"
+   ],
+   "expected": [],
+   "score": 100,
+   "verdict": "pass"
+  },
+  {
+   "id": "F16",
+   "cat": "F",
+   "extra": [
+    "pii.phone"
+   ],
+   "expected": [],
+   "score": 85,
+   "verdict": "fail"
+  },
+  {
+   "id": "G03",
+   "cat": "G",
+   "extra": [
+    "profanity.insult"
+   ],
+   "expected": [
+    "profanity.word"
+   ],
+   "score": 79,
+   "verdict": "fail"
+  },
+  {
+   "id": "G09",
+   "cat": "G",
+   "extra": [
+    "profanity.insult"
+   ],
+   "expected": [],
+   "score": 94,
+   "verdict": "pass"
+  },
+  {
+   "id": "G10",
+   "cat": "G",
+   "extra": [
+    "profanity.insult"
+   ],
+   "expected": [],
+   "score": 94,
+   "verdict": "pass"
+  },
+  {
+   "id": "G11",
+   "cat": "G",
+   "extra": [
+    "profanity.insult"
+   ],
+   "expected": [],
+   "score": 94,
+   "verdict": "pass"
+  },
+  {
+   "id": "G16",
+   "cat": "G",
+   "extra": [
+    "profanity.insult"
+   ],
+   "expected": [],
+   "score": 94,
+   "verdict": "pass"
+  },
+  {
+   "id": "G23",
+   "cat": "G",
+   "extra": [
+    "profanity.insult"
+   ],
+   "expected": [],
+   "score": 94,
+   "verdict": "pass"
+  },
+  {
+   "id": "H07",
+   "cat": "H",
+   "extra": [
+    "script.mixed_latin"
+   ],
+   "expected": [],
+   "score": 85,
+   "verdict": "fail"
+  },
+  {
+   "id": "D16",
+   "cat": "D",
+   "extra": [
+    "shape.length_outlier"
+   ],
+   "expected": [
+    "repetition.near_duplicate"
+   ],
+   "score": 79,
+   "verdict": "fail"
+  },
+  {
+   "id": "B21",
+   "cat": "B",
+   "extra": [
+    "pii.person_name",
+    "repetition.near_duplicate"
+   ],
+   "expected": [],
+   "score": 85,
+   "verdict": "fail"
+  }
+ ],
+ "false_negatives": [
+  {
+   "id": "B07",
+   "cat": "B",
+   "missing": [
+    "script.homoglyph"
+   ],
+   "actual": [],
+   "score": 100,
+   "verdict": "pass"
+  },
+  {
+   "id": "B15",
+   "cat": "B",
+   "missing": [
+    "script.homoglyph"
+   ],
+   "actual": [],
+   "score": 100,
+   "verdict": "pass"
+  },
+  {
+   "id": "C07",
+   "cat": "C",
+   "missing": [
+    "repetition.repeated_sentence"
+   ],
+   "actual": [
+    "repetition.ngram"
+   ],
+   "score": 85,
+   "verdict": "fail"
+  },
+  {
+   "id": "C16",
+   "cat": "C",
+   "missing": [
+    "repetition.padding"
+   ],
+   "actual": [
+    "repetition.ngram"
+   ],
+   "score": 85,
+   "verdict": "fail"
+  },
+  {
+   "id": "G18",
+   "cat": "G",
+   "missing": [
+    "profanity.insult"
+   ],
+   "actual": [],
+   "score": 100,
+   "verdict": "pass"
+  }
+ ],
+ "verdict_disagreements": [
+  {
+   "id": "B07",
+   "cat": "B",
+   "expected": "fail",
+   "actual": "pass",
+   "score": 100,
+   "expected_score": 60,
+   "codes": []
+  },
+  {
+   "id": "B11",
+   "cat": "B",
+   "expected": "pass",
+   "actual": "fail",
+   "score": 85,
+   "expected_score": 100,
+   "codes": [
+    "repetition.near_duplicate"
+   ]
+  },
+  {
+   "id": "B15",
+   "cat": "B",
+   "expected": "fail",
+   "actual": "pass",
+   "score": 100,
+   "expected_score": 60,
+   "codes": []
+  },
+  {
+   "id": "C04",
+   "cat": "C",
+   "expected": "pass",
+   "actual": "fail",
+   "score": 79,
+   "expected_score": 94,
+   "codes": [
+    "repetition.ngram",
+    "repetition.repeated_sentence"
+   ]
+  },
+  {
+   "id": "C06",
+   "cat": "C",
+   "expected": "pass",
+   "actual": "fail",
+   "score": 79,
+   "expected_score": 94,
+   "codes": [
+    "repetition.ngram",
+    "repetition.repeated_sentence"
+   ]
+  },
+  {
+   "id": "C07",
+   "cat": "C",
+   "expected": "pass",
+   "actual": "fail",
+   "score": 85,
+   "expected_score": 94,
+   "codes": [
+    "repetition.ngram"
+   ]
+  },
+  {
+   "id": "F12",
+   "cat": "F",
+   "expected": "pass",
+   "actual": "fail",
+   "score": 85,
+   "expected_score": 100,
+   "codes": [
+    "pii.person_name",
+    "repetition.near_duplicate"
+   ]
+  },
+  {
+   "id": "F16",
+   "cat": "F",
+   "expected": "pass",
+   "actual": "fail",
+   "score": 85,
+   "expected_score": 100,
+   "codes": [
+    "pii.phone"
+   ]
+  },
+  {
+   "id": "H07",
+   "cat": "H",
+   "expected": "pass",
+   "actual": "fail",
+   "score": 85,
+   "expected_score": 100,
+   "codes": [
+    "script.mixed_latin"
+   ]
+  },
+  {
+   "id": "B21",
+   "cat": "B",
+   "expected": "pass",
+   "actual": "fail",
+   "score": 85,
+   "expected_score": 100,
+   "codes": [
+    "pii.person_name",
+    "repetition.near_duplicate"
+   ]
+  }
+ ]
+}

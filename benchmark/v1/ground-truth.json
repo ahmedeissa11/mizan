@@ -1,0 +1,2837 @@
+{
+ "_note": "Ground truth written before the run, from the documented rules and Arabic judgement. Never produced from Mizan output and never uploaded to the site.",
+ "version": 1,
+ "built_at": "2026-12-09",
+ "scoring": {
+  "points": {
+   "critical": 40,
+   "major": 15,
+   "minor": 6,
+   "info": 0
+  },
+  "pass_threshold": 70,
+  "verdict_rule": "any critical/major blocks; else score < 70 fails; else a single-token row in sentence mode is review; else pass"
+ },
+ "rows": [
+  {
+   "id": "A01",
+   "position": 1,
+   "category": "A",
+   "text": "ذهبت إلى المكتبة صباح اليوم لاستعارة كتاب جديد عن تاريخ العلوم عند العرب.",
+   "chars": 73,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "فصحى سليمة، مفيش أي حاجة المفروض تتفلاج."
+  },
+  {
+   "id": "A02",
+   "position": 2,
+   "category": "A",
+   "text": "الاجتماع الوزاري ناقش خطة التنمية الاقتصادية للسنوات الخمس القادمة وخرج بعدة توصيات.",
+   "chars": 84,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "فصحى، كلمات طويلة، مفيش تكرار."
+  },
+  {
+   "id": "A03",
+   "position": 3,
+   "category": "A",
+   "text": "بدأت الشركة في تطوير نظام جديد لإدارة المخزون يعتمد على قراءة الباركود لحظيًا.",
+   "chars": 78,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "فصحى تقنية سليمة."
+  },
+  {
+   "id": "A04",
+   "position": 4,
+   "category": "A",
+   "text": "هذا النص يشرح كيفية إعداد خادم بريد إلكتروني آمن داخل شبكة محلية صغيرة.",
+   "chars": 71,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "فصحى تقنية."
+  },
+  {
+   "id": "A05",
+   "position": 5,
+   "category": "A",
+   "text": "إحنا كنا قاعدين في القهوة بنتكلم عن الشغل الجديد اللي هنبدأ فيه الأسبوع الجاي.",
+   "chars": 78,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري واضح، سليم."
+  },
+  {
+   "id": "A06",
+   "position": 6,
+   "category": "A",
+   "text": "مش عارف ليه الناس بتستعجل على حاجة لسه محتاجة وقت عشان تظبط صح من أول مرة.",
+   "chars": 74,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري سليم."
+  },
+  {
+   "id": "A07",
+   "position": 7,
+   "category": "A",
+   "text": "النهارده الجو حر شوية، فخلينا نأجل المشوار للبكرة الصبح بدري قبل الزحمة.",
+   "chars": 72,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري سليم."
+  },
+  {
+   "id": "A08",
+   "position": 8,
+   "category": "A",
+   "text": "شلونك يا طيب؟ اليوم بنراجع ملفات المشروع وبعدين نطلع نتغدى مع الفريق كله.",
+   "chars": 73,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "gulf",
+   "ambiguous": false,
+   "note": "خليجي واضح، سليم."
+  },
+  {
+   "id": "A09",
+   "position": 9,
+   "category": "A",
+   "text": "الحين صار لازم نرتب الشغل قبل نهاية الأسبوع عشان ما يتأخر التسليم على العميل.",
+   "chars": 77,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "gulf",
+   "ambiguous": false,
+   "note": "خليجي سليم."
+  },
+  {
+   "id": "A10",
+   "position": 10,
+   "category": "A",
+   "text": "كيفك اليوم؟ بدي رتب الأوراق قبل ما نروح على الاجتماع بكير شوي عن الموعد.",
+   "chars": 72,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "levantine",
+   "ambiguous": false,
+   "note": "شامي واضح، سليم."
+  },
+  {
+   "id": "A11",
+   "position": 11,
+   "category": "A",
+   "text": "هلق صار لازم نخلص الشغل منيح قبل ما يجي المدير ويتأكد من كل الأرقام.",
+   "chars": 68,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "levantine",
+   "ambiguous": false,
+   "note": "شامي سليم."
+  },
+  {
+   "id": "A12",
+   "position": 12,
+   "category": "A",
+   "text": "المشروع ده اتأخر أسبوعين بسبب مشاكل في السيرفر، والحل كان زيادة عدد النسخ الاحتياطية.",
+   "chars": 85,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري فيه مصطلحات تقنية عربية، سليم."
+  },
+  {
+   "id": "D01",
+   "position": 13,
+   "category": "D",
+   "text": "تقرير المراجعة الشهرية بيوضح إن عدد السطور اللي فيها مشاكل قل بنسبة عشرين في المية.",
+   "chars": 83,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "الأصل: أول الزوج المتطابق."
+  },
+  {
+   "id": "A13",
+   "position": 14,
+   "category": "A",
+   "text": "استخدمنا مكتبة pandas في تحليل البيانات، وبعدها طلعنا النتايج على شكل تقرير بسيط.",
+   "chars": 81,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "عربي فيه مصطلح إنجليزي عادي، المفروض مايتفلاجش."
+  },
+  {
+   "id": "A14",
+   "position": 15,
+   "category": "A",
+   "text": "الفريق كتب unit tests للدوال الجديدة قبل ما يعمل deploy على السيرفر.",
+   "chars": 68,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "عربي بمصطلحات إنجليزية عادية، سليم."
+  },
+  {
+   "id": "A15",
+   "position": 16,
+   "category": "A",
+   "text": "بنستخدم Docker في التشغيل، وبنحفظ الـ logs في ملف منفصل لكل يوم.",
+   "chars": 64,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "عربي بمصطلحات إنجليزية، سليم."
+  },
+  {
+   "id": "A16",
+   "position": 17,
+   "category": "A",
+   "text": "التقرير السنوي بيوضح إن الإيرادات زادت خمسة وعشرين في المية عن السنة اللي فاتت.",
+   "chars": 79,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري سليم."
+  },
+  {
+   "id": "D03",
+   "position": 18,
+   "category": "D",
+   "text": "الفريق اتفق على تأجيل قرار الشراء لحد ما تخلص مراجعة الميزانية الجديدة.",
+   "chars": 71,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "الأصل: الزوج اللي فيه كلمة واحدة مختلفة."
+  },
+  {
+   "id": "A17",
+   "position": 19,
+   "category": "A",
+   "text": "المحاضرة اتكلمت عن تاريخ الأندلس وازاي انتقلت العلوم من قرطبة لباقي أوروبا.",
+   "chars": 75,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري سليم."
+  },
+  {
+   "id": "A18",
+   "position": 20,
+   "category": "A",
+   "text": "الطقس جميل النهارده والجو مناسب للخروج مع الأصدقاء بعد الضهر.",
+   "chars": 61,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري قصير لكن كامل، طوله فوق 15 حرف."
+  },
+  {
+   "id": "A19",
+   "position": 21,
+   "category": "A",
+   "text": "الزراعة في الوادي تعتمد على مياه النيل منذ آلاف السنين وتطورت أدواتها كثيرًا.",
+   "chars": 77,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "فصحى سليمة."
+  },
+  {
+   "id": "A20",
+   "position": 22,
+   "category": "A",
+   "text": "تتطلب إدارة المشاريع الكبيرة تنسيقًا دقيقًا بين الفرق وتواصلًا مستمرًا مع أصحاب المصلحة.",
+   "chars": 88,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "فصحى سليمة."
+  },
+  {
+   "id": "A21",
+   "position": 23,
+   "category": "A",
+   "text": "قررت اللجنة تأجيل القرار النهائي حتى تتوفر نتائج الدراسة الميدانية كاملة.",
+   "chars": 73,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "فصحى سليمة."
+  },
+  {
+   "id": "A22",
+   "position": 24,
+   "category": "A",
+   "text": "المستخدم يقدر يرفع ملف CSV من صفحة الرفع، وبعد كده يشوف النتيجة سطر بسطر.",
+   "chars": 73,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري تقني سليم."
+  },
+  {
+   "id": "A23",
+   "position": 25,
+   "category": "A",
+   "text": "لو النت قطع في نص الرفع، الموقع بيرجع يكمل من المكان اللي وقف عنده.",
+   "chars": 67,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري سليم."
+  },
+  {
+   "id": "D05",
+   "position": 26,
+   "category": "D",
+   "text": "الشغل خلص والنتيجة طلعت أحسن من المتوقع بكتير على كل المقاييس.",
+   "chars": 62,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "الأصل: الزوج اللي فيه إعادة ترتيب."
+  },
+  {
+   "id": "A24",
+   "position": 27,
+   "category": "A",
+   "text": "بنتعلم من الأخطاء اللي بنعملها، وكل مرة بنحاول نعمل حاجة أحسن من اللي قبلها.",
+   "chars": 76,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري سليم."
+  },
+  {
+   "id": "A25",
+   "position": 28,
+   "category": "A",
+   "text": "الماء عنصر أساسي في حياة الكائنات الحية، ولا يمكن لأي كائن أن يستغني عنه.",
+   "chars": 73,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "فصحى سليمة."
+  },
+  {
+   "id": "A26",
+   "position": 29,
+   "category": "A",
+   "text": "الشمس تشرق من الشرق وتغرب في الغرب، وهي مصدر الضوء والحرارة لكوكب الأرض.",
+   "chars": 72,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "فصحى سليمة."
+  },
+  {
+   "id": "A27",
+   "position": 30,
+   "category": "A",
+   "text": "التعليم الجيد يحتاج معلمين مدربين ومناهج محدثة وبيئة مدرسية آمنة للطلاب.",
+   "chars": 72,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "فصحى سليمة."
+  },
+  {
+   "id": "A28",
+   "position": 31,
+   "category": "A",
+   "text": "خلصنا المراجعة الأسبوعية وطلعنا بثلاث نقاط محتاجة متابعة الأسبوع الجاي.",
+   "chars": 71,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري سليم."
+  },
+  {
+   "id": "A29",
+   "position": 32,
+   "category": "A",
+   "text": "البرنامج بيراجع الملف كله في ثواني وبيقولك أنهي سطور محتاجة مراجعة بشرية.",
+   "chars": 73,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري سليم."
+  },
+  {
+   "id": "D07",
+   "position": 33,
+   "category": "D",
+   "text": "العميل طلب تعديلات على تصميم الصفحة الرئيسية وحدد موعد اجتماع الأسبوع الجاي.",
+   "chars": 76,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "الأصل: زوج متشابه في المعنى بس مختلف في اللفظ."
+  },
+  {
+   "id": "A30",
+   "position": 34,
+   "category": "A",
+   "text": "سافرنا القاهرة بالقطر الصبح ووصلنا قبل الظهر، والمشوار كان مريح جدًا.",
+   "chars": 69,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري سليم."
+  },
+  {
+   "id": "B01",
+   "position": 35,
+   "category": "B",
+   "text": "هذا النص فيه حرف تالف � في المنتصف ولا بد من إصلاحه قبل التدريب.",
+   "chars": 64,
+   "expected_codes": [
+    "script.broken_encoding"
+   ],
+   "expected_score": 60,
+   "expected_verdict": "fail",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "U+FFFD وسط النص: ترميز مكسور."
+  },
+  {
+   "id": "B02",
+   "position": 36,
+   "category": "B",
+   "text": "هذه​جملة فيها مسافة صفرية مخفية بين الكلمات ولا تظهر للعين.",
+   "chars": 59,
+   "expected_codes": [
+    "script.invisible_chars"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "U+200B مسافة صفرية."
+  },
+  {
+   "id": "B03",
+   "position": 37,
+   "category": "B",
+   "text": "علامة اتجاه مخفية ‏ هنا بتكسر المطابقة بين النص والنسخة المخزنة.",
+   "chars": 64,
+   "expected_codes": [
+    "script.invisible_chars"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "RLM U+200F."
+  },
+  {
+   "id": "B04",
+   "position": 38,
+   "category": "B",
+   "text": "نص فيه تحكم اتجاه غير معتاد ‮ يعكس ترتيب العرض على الشاشة.",
+   "chars": 58,
+   "expected_codes": [
+    "script.invisible_chars"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "RLO U+202E من ضوابط الاتجاه غير المعتادة."
+  },
+  {
+   "id": "B05",
+   "position": 39,
+   "category": "B",
+   "text": "محمـــــد ذهب إلى الســـوق ليشتري بعـــض الأشياء الضرورية للبيت.",
+   "chars": 64,
+   "expected_codes": [
+    "script.tatweel"
+   ],
+   "expected_score": 94,
+   "expected_verdict": "pass",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "تطويل زايد: 12 تطويلة في سطر قصير."
+  },
+  {
+   "id": "D09",
+   "position": 40,
+   "category": "D",
+   "text": "بندرس إضافة فحص جديد للكشف عن الأسماء العربية في الداتا قبل التدريب.",
+   "chars": 68,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "الأصل: زوج قريب جدًا بس مفصول بسطور كتير."
+  },
+  {
+   "id": "B06",
+   "position": 41,
+   "category": "B",
+   "text": "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ وَالصَّلَاةُ عَلَى رَسُولِهِ الْكَرِيمِ.",
+   "chars": 78,
+   "expected_codes": [
+    "script.diacritics"
+   ],
+   "expected_score": 94,
+   "expected_verdict": "pass",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "تشكيل كثيف: نسبة التشكيل للحروف عالية."
+  },
+  {
+   "id": "B07",
+   "position": 42,
+   "category": "B",
+   "text": "هذه كلمة فيها حرف كيريلي М بدل الميم العربي في وسط الجملة.",
+   "chars": 58,
+   "expected_codes": [
+    "script.homoglyph"
+   ],
+   "expected_score": 60,
+   "expected_verdict": "fail",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "М كيريلي داخل كلمة عربية: شبيه حرف."
+  },
+  {
+   "id": "B08",
+   "position": 43,
+   "category": "B",
+   "text": "الملف جاهز للتحميl الآن ونحتاج مراجعة سريعة قبل التسليم.",
+   "chars": 56,
+   "expected_codes": [
+    "script.mixed_latin"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "حرف لاتيني l جوّه كلمة عربية."
+  },
+  {
+   "id": "B09",
+   "position": 44,
+   "category": "B",
+   "text": "كتب الطالب الدرسَ في دفتره ثم رجع إلى البيت قبل المغرب.",
+   "chars": 55,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "تشكيل خفيف عادي (علامة واحدة): مش مفرود يتفلاج."
+  },
+  {
+   "id": "B10",
+   "position": 45,
+   "category": "B",
+   "text": "انتهى الاجتماع في الساعة ٢:٣٠ بعد الظهر واتفقنا على الخطة الجديدة.",
+   "chars": 66,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "أرقام عربية-هندية عادية في جملة سليمة."
+  },
+  {
+   "id": "B11",
+   "position": 46,
+   "category": "B",
+   "text": "الطقس جميل اليوم ☀️ والجو مناسب للخروج مع الأصدقاء بعد الضهر.",
+   "chars": 61,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "إيموجي عادي في نص: مش خطأ ترميز."
+  },
+  {
+   "id": "D11",
+   "position": 47,
+   "category": "D",
+   "text": "الملف اتراجع والبيانات اتظبطت والتقرير اتبعت للعميل في نفس اليوم.",
+   "chars": 65,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "الأصل: الزوج المقلوب."
+  },
+  {
+   "id": "B12",
+   "position": 48,
+   "category": "B",
+   "text": "كلمة فيها شرطة ناعمة مخفية ­ بين الحروف لا تظهر في المحرر.",
+   "chars": 58,
+   "expected_codes": [
+    "script.invisible_chars"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "Soft Hyphen U+00AD."
+  },
+  {
+   "id": "B13",
+   "position": 49,
+   "category": "B",
+   "text": "بدأ‎ النص بعلامة اتجاه قسرية في أوله فاختلط الترتيب.",
+   "chars": 52,
+   "expected_codes": [
+    "script.invisible_chars"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "LRM U+200E في أول النص."
+  },
+  {
+   "id": "B14",
+   "position": 50,
+   "category": "B",
+   "text": "التقرير اتصدّر بصيغة PDF والملفات المرفقة كانت بصيغة XLSX عادية.",
+   "chars": 64,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "اختصارات لاتينية عادية بين كلام عربي: مش mixed_latin."
+  },
+  {
+   "id": "B15",
+   "position": 51,
+   "category": "B",
+   "text": "كلمة فيها حرف يوناني Ο بدل الحرف العربي في وسط الجملة تمامًا.",
+   "chars": 61,
+   "expected_codes": [
+    "script.homoglyph"
+   ],
+   "expected_score": 60,
+   "expected_verdict": "fail",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "Ο يوناني داخل كلمة عربية."
+  },
+  {
+   "id": "B16",
+   "position": 52,
+   "category": "B",
+   "text": "كلمتان موصولتان بحرف غير مرئي ZWNJ‌ بينهما داخل نفس السطر.",
+   "chars": 58,
+   "expected_codes": [
+    "script.invisible_chars"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "ZWNJ U+200C."
+  },
+  {
+   "id": "B17",
+   "position": 53,
+   "category": "B",
+   "text": "جملة فيها Word Joiner ⁠ بين كلمتين وده بيمنع فصل الكلمات.",
+   "chars": 57,
+   "expected_codes": [
+    "script.invisible_chars"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "U+2060."
+  },
+  {
+   "id": "D13",
+   "position": 54,
+   "category": "D",
+   "text": "الميزانية الجديدة خصصت مبلغ أكبر للتدريب وقللت مصروف السفر للخارج.",
+   "chars": 66,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "الأصل: تحكم بمفردات مشتركة."
+  },
+  {
+   "id": "B18",
+   "position": 55,
+   "category": "B",
+   "text": "الاجتماع الأسبوعي ناقش خطة العمل القادمة لمدة ساعة تقريبًا، ثم كتبنا محـــضرًا قصيرًا يوضح القرارات المهمة والتوصيات التي خرجنا بها، ووزّعناه على كل أعضاء الفريق حتى يكون الجميع على علم بالتفاصيل قبل بداية الأسبوع الجديد.",
+   "chars": 221,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "تطويلتان بس في نص طويل: النسبة أقل من الحد، فمش مفرود يتفلاج."
+  },
+  {
+   "id": "B19",
+   "position": 56,
+   "category": "B",
+   "text": "قال لي: «الملف خلص»، وبعدها سألني: هل راجعته؟ قلت له: أيوه، كله تمام.",
+   "chars": 69,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "ترقيم وعلامات اقتباس عادية: مش مشكلة ترميز."
+  },
+  {
+   "id": "B20",
+   "position": 57,
+   "category": "B",
+   "text": "شغّلنا المشروع على Google Cloud وحفظنا النتايج في ملف واحد كبير.",
+   "chars": 64,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "اسم علامة تجارية لاتيني بين كلام عربي: عادي."
+  },
+  {
+   "id": "C01",
+   "position": 58,
+   "category": "C",
+   "text": "جميل جميل جميل المنظر في الصباح الباكر عند البحر مع النسيم الخفيف.",
+   "chars": 66,
+   "expected_codes": [],
+   "expected_score": null,
+   "expected_verdict": null,
+   "expected_dialect": null,
+   "ambiguous": true,
+   "note": "كلمة مكررة تلات مرات. القواعد الموثقة بتتكلم عن تكرار عبارة من تلات كلمات، فالحالة دي حد فاصل: المفروض تتفلاج كتكرار، وممكن تكون محدودية موثقة لو ما اتفلاجتش."
+  },
+  {
+   "id": "C02",
+   "position": 59,
+   "category": "C",
+   "text": "بدأ الاجتماع في الصباح ثم ناقش الفريق الخطة، وبعد ذلك بدأ الاجتماع في الصباح.",
+   "chars": 77,
+   "expected_codes": [
+    "repetition.ngram"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "عبارة 4 كلمات اتكررت مرتين وبتغطي أكتر من نص السطر."
+  },
+  {
+   "id": "C03",
+   "position": 60,
+   "category": "C",
+   "text": "مراجعة الملف ضرورية قبل التسليم، مراجعة الملف ضرورية دائمًا، مراجعة الملف ضرورية للجميع.",
+   "chars": 88,
+   "expected_codes": [
+    "repetition.ngram"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "عبارة تلات كلمات اتكررت تلات مرات ونسبتها عالية."
+  },
+  {
+   "id": "D15",
+   "position": 61,
+   "category": "D",
+   "text": "الاجتماع الوزاري ناقش خطة التنمية الاقتصادية للسنوات الخمس القادمة وخرج بعدة توصيات، أهمها زيادة الاستثمار في التعليم الفني وتوسيع برامج التدريب المهني للشباب، مع ربط المناهج باحتياجات سوق العمل المحلي والإقليمي.",
+   "chars": 212,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "الأصل: زوج طويل متطابق."
+  },
+  {
+   "id": "C04",
+   "position": 62,
+   "category": "C",
+   "text": "التقرير جاهز للمراجعة النهائية. التقرير جاهز للمراجعة النهائية.",
+   "chars": 63,
+   "expected_codes": [
+    "repetition.repeated_sentence"
+   ],
+   "expected_score": 94,
+   "expected_verdict": "pass",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "نفس الجملة مرتين: سب خفيف (minor) حسب القواعد."
+  },
+  {
+   "id": "C05",
+   "position": 63,
+   "category": "C",
+   "text": "البيانات ناقصة في الملف ده. البيانات ناقصة في الملف ده. البيانات ناقصة في الملف ده.",
+   "chars": 83,
+   "expected_codes": [
+    "repetition.padding"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "نفس الجملة تلات مرات: حشو لزق (major)."
+  },
+  {
+   "id": "C06",
+   "position": 64,
+   "category": "C",
+   "text": "الاجتماع انتهى بسرعة! الاجتماع انتهى بسرعة؟",
+   "chars": 43,
+   "expected_codes": [
+    "repetition.repeated_sentence"
+   ],
+   "expected_score": 94,
+   "expected_verdict": "pass",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "نفس الجملة بترقيم مختلف: التطبيع بيشيل الترقيم."
+  },
+  {
+   "id": "C07",
+   "position": 65,
+   "category": "C",
+   "text": "الفريق عمل شغل كويس   الفريق عمل شغل كويس",
+   "chars": 41,
+   "expected_codes": [
+    "repetition.repeated_sentence"
+   ],
+   "expected_score": 94,
+   "expected_verdict": "pass",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "نفس الجملة بمسافات زيادة: التطبيع بيوحّد المسافات."
+  },
+  {
+   "id": "C08",
+   "position": 66,
+   "category": "C",
+   "text": "في الفترة الأخيرة زاد الطلب على الطاقة الشمسية، وارتفعت أسعار الألواح في السوق المحلي، فبدأ الناس يفكروا في الحلول البديلة بجدية أكبر من قبل.",
+   "chars": 141,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "نص طبيعي فيه عبارات متشابهة لكن مش تكرار: المفروض مايتفلاجش."
+  },
+  {
+   "id": "C09",
+   "position": 67,
+   "category": "C",
+   "text": "نزلنا السوق الصبح واشترينا خضار وفاكهة، وبعدها رحنا القهوة وقعدنا نتكلم شوية، وفي الآخر رجعنا البيت بدري.",
+   "chars": 105,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "تلات جمل مختلفة: سليم."
+  },
+  {
+   "id": "D17",
+   "position": 68,
+   "category": "D",
+   "text": "الطلاب رجعوا من الرحلة وهم مبسوطين جدًا وحكوا لكل أصحابهم عن اللي شافوه.",
+   "chars": 72,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "الأصل: الزوج اللي فرقه التشكيل."
+  },
+  {
+   "id": "C10",
+   "position": 69,
+   "category": "C",
+   "text": "الخطة اتغيرت الخطة اتغيرت الخطة اتغيرت الخطة اتغيرت الخطة اتغيرت الخطة اتغيرت",
+   "chars": 77,
+   "expected_codes": [
+    "repetition.ngram"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "السطر كله دوري: نفس الكلمتين متكررين بانتظام."
+  },
+  {
+   "id": "C11",
+   "position": 70,
+   "category": "C",
+   "text": "في بداية المشروع قسمنا الشغل على تلات فرق، وكل فريق كان مسؤول عن جزء واضح، وبعد أسبوعين راجعنا التقدم وعدّلنا الخطة، وبعد كده قسمنا الشغل على تلات فرق تاني بشكل مختلف شوية عشان نوازن الحمل.",
+   "chars": 189,
+   "expected_codes": [],
+   "expected_score": null,
+   "expected_verdict": null,
+   "expected_dialect": "egyptian",
+   "ambiguous": true,
+   "note": "عبارة متكررة مرتين جوّه نص طويل والتغطية أقل من النص. القواعد الموثقة بتفلاج التكرار لما التغطية تعدي 50%، فالحالة دي حد فاصل."
+  },
+  {
+   "id": "C12",
+   "position": 71,
+   "category": "C",
+   "text": "الملف كبير جدا جدا جدا والمراجعة محتاجة وقت أطول شوية.",
+   "chars": 54,
+   "expected_codes": [],
+   "expected_score": null,
+   "expected_verdict": null,
+   "expected_dialect": "egyptian",
+   "ambiguous": true,
+   "note": "كلمة «جدا» مكررة بلا معنى إضافي: المفروض تتفلاج، والقواعد مش مغطياها صريح."
+  },
+  {
+   "id": "C13",
+   "position": 72,
+   "category": "C",
+   "text": "المستخدم بيرفع الملف من صفحة الرفع. المستخدم يقدر يرفع الملف من صفحة الرفع بسهولة.",
+   "chars": 82,
+   "expected_codes": [],
+   "expected_score": null,
+   "expected_verdict": null,
+   "expected_dialect": null,
+   "ambiguous": true,
+   "note": "جملتين متشابهتين في المعنى ومختلفتين في اللفظ: مش تكرار حرفي."
+  },
+  {
+   "id": "C14",
+   "position": 73,
+   "category": "C",
+   "text": "بنحسب نسبة الحروف العربية في السطر، وبعدها بنرجّح اللهجة بعدّ كلمات دالة معروفة، والنتيجة بتظهر مع درجة ثقة.",
+   "chars": 108,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "نص تقني طبيعي: سليم."
+  },
+  {
+   "id": "C15",
+   "position": 74,
+   "category": "C",
+   "text": "أكدنا على ضرورة المراجعة، أكدنا على ضرورة المراجعة، أكدنا على ضرورة المراجعة، قبل التسليم.",
+   "chars": 90,
+   "expected_codes": [
+    "repetition.ngram"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "عبارة مكررة تلات مرات بفواصل."
+  },
+  {
+   "id": "C16",
+   "position": 75,
+   "category": "C",
+   "text": "المشروع متأخر. المشروع متأخر. المشروع متأخر. المشروع متأخر.",
+   "chars": 59,
+   "expected_codes": [
+    "repetition.padding"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "أربع مرات: حشو لزق."
+  },
+  {
+   "id": "C17",
+   "position": 76,
+   "category": "C",
+   "text": "الملف اتفتح مرتين عشان نتأكد من الأرقام قبل ما نبعت التقرير للعميل.",
+   "chars": 67,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "«مرتين» مش تكرار: سليم."
+  },
+  {
+   "id": "C18",
+   "position": 77,
+   "category": "C",
+   "text": "راجعنا الأرقام كلها، وبعدين راجعنا الأرقام كلها تاني مع المدير قبل الاجتماع.",
+   "chars": 76,
+   "expected_codes": [],
+   "expected_score": null,
+   "expected_verdict": null,
+   "expected_dialect": null,
+   "ambiguous": true,
+   "note": "عبارة متكررة مرتين في سطر قصير: التغطية قريبة من النص، الحالة حد فاصل."
+  },
+  {
+   "id": "C19",
+   "position": 78,
+   "category": "C",
+   "text": "كل صباح بنفتح الملفات ونرتبها حسب التاريخ، وبعدها بنراجع السطور اللي فيها مشاكل، وفي آخر اليوم بنكتب ملخص صغير عن اللي اتعمل.",
+   "chars": 125,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "نص طبيعي: سليم."
+  },
+  {
+   "id": "C20",
+   "position": 79,
+   "category": "C",
+   "text": "قبل ما نبدأ لازم نتفق على الشغل المطلوب بالظبط، وبعدها نوزع المهام، وفي النهاية نتفق على الشغل المطلوب بالظبط تاني عشان مفيش لبس.",
+   "chars": 129,
+   "expected_codes": [],
+   "expected_score": null,
+   "expected_verdict": null,
+   "expected_dialect": "egyptian",
+   "ambiguous": true,
+   "note": "نفس العبارة في أول السطر وآخره داخل نص طويل: تغطية أقل من النص."
+  },
+  {
+   "id": "C21",
+   "position": 80,
+   "category": "C",
+   "text": "الفريق اجتمع يوم الأحد وناقش أولويات الشهر، وفي نفس اليوم كتبنا ملاحظات الاجتماع ووزعناها على الأعضاء، والفريق اجتمع تاني يوم الثلاثاء عشان يحدد المسؤوليات، وبعدها بدأ التنفيذ فعليًا في نفس الأسبوع.",
+   "chars": 198,
+   "expected_codes": [],
+   "expected_score": null,
+   "expected_verdict": null,
+   "expected_dialect": "egyptian",
+   "ambiguous": true,
+   "note": "عبارة «الفريق اجتمع» اتكررت مرتين بس بنص مختلف: مش تكرار حرفي."
+  },
+  {
+   "id": "C22",
+   "position": 81,
+   "category": "C",
+   "text": "الملف اتقرا بنجاح. البيانات سليمة تمامًا. الملف اتقرا بنجاح.",
+   "chars": 60,
+   "expected_codes": [
+    "repetition.repeated_sentence"
+   ],
+   "expected_score": 94,
+   "expected_verdict": "pass",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "جملة مكررة متفرقة بجملة تانية بينهم."
+  },
+  {
+   "id": "C23",
+   "position": 82,
+   "category": "C",
+   "text": "خرجنا من البيت بدري، ومشينا على الكورنيش، وشربنا قهوة، ورجعنا قبل ما الدنيا تزحم.",
+   "chars": 81,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "سرد طبيعي: سليم."
+  },
+  {
+   "id": "C24",
+   "position": 83,
+   "category": "C",
+   "text": "لا لا لا لا لا لا نعم نعم نعم",
+   "chars": 29,
+   "expected_codes": [
+    "repetition.ngram"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "تكرار متتالي واضح في سطر قصير."
+  },
+  {
+   "id": "E01",
+   "position": 84,
+   "category": "E",
+   "text": "",
+   "chars": 0,
+   "expected_codes": [],
+   "expected_score": null,
+   "expected_verdict": null,
+   "expected_dialect": null,
+   "ambiguous": true,
+   "note": "سطر فاضي: القاعدة الموثقة بتقول critical، لكن لو المحلل بيسقط السطور الفاضية قبل الفحص فده كمان سلوك مقبول ومعلن."
+  },
+  {
+   "id": "E02",
+   "position": 85,
+   "category": "E",
+   "text": "مرحبا بالعالم",
+   "chars": 13,
+   "expected_codes": [
+    "shape.too_short"
+   ],
+   "expected_score": 94,
+   "expected_verdict": "pass",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "سطر قصير جدًا (أقل من 15 حرف)."
+  },
+  {
+   "id": "E03",
+   "position": 86,
+   "category": "E",
+   "text": "الجو جميل جدا والدنيا هادية",
+   "chars": 27,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "قصير لكنه جملة كاملة فوق 15 حرف: سليم."
+  },
+  {
+   "id": "E04",
+   "position": 87,
+   "category": "E",
+   "text": "كتاب",
+   "chars": 4,
+   "expected_codes": [
+    "shape.too_short",
+    "shape.single_token"
+   ],
+   "expected_score": 94,
+   "expected_verdict": "review",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "كلمة واحدة: قصيرة + محتاجة مراجعة بشرية."
+  },
+  {
+   "id": "E05",
+   "position": 88,
+   "category": "E",
+   "text": "الكهرومغناطيسية",
+   "chars": 15,
+   "expected_codes": [
+    "shape.single_token"
+   ],
+   "expected_score": 100,
+   "expected_verdict": "review",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "كلمة واحدة طويلة (16 حرف): مفيش خصم، بس محتاجة مراجعة بشرية لأنها كلمة واحدة."
+  },
+  {
+   "id": "E06",
+   "position": 89,
+   "category": "E",
+   "text": "الاستقلالية",
+   "chars": 11,
+   "expected_codes": [
+    "shape.too_short",
+    "shape.single_token"
+   ],
+   "expected_score": 94,
+   "expected_verdict": "review",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "كلمة واحدة عادية: مراجعة بشرية بدون خصم."
+  },
+  {
+   "id": "E07",
+   "position": 90,
+   "category": "E",
+   "text": "هذا النص طويل نسبيًا عن باقي السطور لأنه بيشرح فكرة كاملة في جملة واحدة مترابطة.",
+   "chars": 80,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "طول طبيعي داخل الدفعة: سليم."
+  },
+  {
+   "id": "E08",
+   "position": 91,
+   "category": "E",
+   "text": "الملف اتفتح والبيانات اتقرأت والنتيجة ظهرت في أقل من دقيقة.",
+   "chars": 59,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "طول طبيعي: سليم."
+  },
+  {
+   "id": "E09",
+   "position": 92,
+   "category": "E",
+   "text": "بنراجع السطور واحد واحد وبنسجل كل ملاحظة مع رقم السطر عشان المراجعة تبقى سهلة.",
+   "chars": 78,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "طول طبيعي: سليم."
+  },
+  {
+   "id": "E10",
+   "position": 93,
+   "category": "E",
+   "text": "القرار اتأجل للاجتماع الجاي.",
+   "chars": 28,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "سطر قصير لكنه جملة كاملة: المفروض مايتفلاجش كقصير جدًا لو عدّى 15 حرف."
+  },
+  {
+   "id": "E11",
+   "position": 94,
+   "category": "E",
+   "text": "     ",
+   "chars": 5,
+   "expected_codes": [],
+   "expected_score": null,
+   "expected_verdict": null,
+   "expected_dialect": null,
+   "ambiguous": true,
+   "note": "مسافات بس: سلوك المحلل معاه غير محدد في التوثيق."
+  },
+  {
+   "id": "E12",
+   "position": 95,
+   "category": "E",
+   "text": "...!!!",
+   "chars": 6,
+   "expected_codes": [],
+   "expected_score": null,
+   "expected_verdict": null,
+   "expected_dialect": null,
+   "ambiguous": true,
+   "note": "ترقيم بس: مفيش حروف عربية، سلوكه غير محدد في التوثيق."
+  },
+  {
+   "id": "E13",
+   "position": 96,
+   "category": "E",
+   "text": "الجو حر",
+   "chars": 7,
+   "expected_codes": [
+    "shape.too_short"
+   ],
+   "expected_score": 94,
+   "expected_verdict": "pass",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "قصير جدًا: أقل من 15 حرف."
+  },
+  {
+   "id": "F01",
+   "position": 97,
+   "category": "F",
+   "text": "كلمني على 01012345678 لما توصل عشان أفتحلك الباب.",
+   "chars": 49,
+   "expected_codes": [
+    "pii.phone"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "موبايل مصري 11 رقم."
+  },
+  {
+   "id": "F02",
+   "position": 98,
+   "category": "F",
+   "text": "رقم الواتساب بتاعي هو +201012345678 وممكن تراسلني عليه في أي وقت.",
+   "chars": 65,
+   "expected_codes": [
+    "pii.phone"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "موبايل بكود الدولة."
+  },
+  {
+   "id": "F03",
+   "position": 99,
+   "category": "F",
+   "text": "الرقم القديم كان 010 1234 5678 ومبقاش شغال من سنة.",
+   "chars": 50,
+   "expected_codes": [
+    "pii.phone"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "موبايل بمسافات."
+  },
+  {
+   "id": "F04",
+   "position": 100,
+   "category": "F",
+   "text": "ابعت الملف على ahmed.test@example.com وخلّي نسخة عندك.",
+   "chars": 54,
+   "expected_codes": [
+    "pii.email"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "بريد إلكتروني (عنوان وهمي للاختبار)."
+  },
+  {
+   "id": "F05",
+   "position": 101,
+   "category": "F",
+   "text": "الرقم القومي اللي في الاستمارة 29801011234567 ومحتاج مراجعة.",
+   "chars": 60,
+   "expected_codes": [
+    "pii.national_id"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "14 رقم بيبدأ بـ2: شكل الرقم القومي."
+  },
+  {
+   "id": "F06",
+   "position": 102,
+   "category": "F",
+   "text": "دفعنا بالكارت 4111111111111111 والفاتورة اتسجلت في النظام.",
+   "chars": 58,
+   "expected_codes": [
+    "pii.card"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "16 رقم بصيغة كارت صحيحة (Luhn)."
+  },
+  {
+   "id": "F07",
+   "position": 103,
+   "category": "F",
+   "text": "الرقم 4111111111111112 شكله زي الكارت بس مش صحيح رياضيًا.",
+   "chars": 57,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "16 رقم بس Luhn فاشل: المفروض مايتفلاجش ككارت."
+  },
+  {
+   "id": "F08",
+   "position": 104,
+   "category": "F",
+   "text": "حولنا المبلغ على حساب EG380019000500000000263180002 ووصل في نفس اليوم.",
+   "chars": 70,
+   "expected_codes": [
+    "pii.iban"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "شكل IBAN مصري."
+  },
+  {
+   "id": "F09",
+   "position": 105,
+   "category": "F",
+   "text": "العنوان هو شارع الجيش، عمارة 12، الدور التالت، الشقة 5.",
+   "chars": 55,
+   "expected_codes": [
+    "pii.address"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "عنوان فيه كلمة شارع + تفاصيل مكانية."
+  },
+  {
+   "id": "F10",
+   "position": 106,
+   "category": "F",
+   "text": "السيد محمد أحمد حضر الاجتماع ومعه ملفات المشروع كاملة.",
+   "chars": 54,
+   "expected_codes": [
+    "pii.person_name"
+   ],
+   "expected_score": 94,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "لقب + اسم: القاعدة التركيبية بتخلي الاسم يخصم (minor)."
+  },
+  {
+   "id": "F11",
+   "position": 107,
+   "category": "F",
+   "text": "محمد أحمد كتب التقرير ومرماه على المدير قبل نهاية اليوم.",
+   "chars": 56,
+   "expected_codes": [
+    "pii.person_name"
+   ],
+   "expected_score": 94,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "اسمين ورا بعض: قاعدة تركيبية."
+  },
+  {
+   "id": "F12",
+   "position": 108,
+   "category": "F",
+   "text": "ذهبت مريم إلى المكتبة صباح اليوم لاستعارة كتاب جديد عن تاريخ العلوم عند العرب.",
+   "chars": 78,
+   "expected_codes": [
+    "pii.person_name"
+   ],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "اسم قوي لوحده: flag ب0 نقطة، hint للمراجع، مش سبب رفض."
+  },
+  {
+   "id": "F13",
+   "position": 109,
+   "category": "F",
+   "text": "محمــد ذهب إلى المكتبة صباح اليوم ليستعير كتاب عن التاريخ.",
+   "chars": 58,
+   "expected_codes": [
+    "pii.person_name"
+   ],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "اسم بالتطويل: التطبيع لازم يوصله للقاموس."
+  },
+  {
+   "id": "F14",
+   "position": 110,
+   "category": "F",
+   "text": "شهد الاجتماع عدد من الخبراء وخرجوا بقرارات واضحة للفترة الجاية.",
+   "chars": 63,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "«شهد» فعل مش اسم شخص هنا: المفروض مايتفلاجش كاسم."
+  },
+  {
+   "id": "D04",
+   "position": 111,
+   "category": "D",
+   "text": "الفريق اتفق على تأجيل قرار البيع لحد ما تخلص مراجعة الميزانية الجديدة.",
+   "chars": 70,
+   "expected_codes": [
+    "repetition.near_duplicate"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "فرق كلمة واحدة بس (الشراء/البيع): سطر شبه مكرر."
+  },
+  {
+   "id": "F15",
+   "position": 112,
+   "category": "F",
+   "text": "شهر رمضان الجاي هيبقى فيه مواعيد عمل مختلفة للشركة.",
+   "chars": 51,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "«رمضان» شهر مش اسم شخص في السياق ده."
+  },
+  {
+   "id": "F16",
+   "position": 113,
+   "category": "F",
+   "text": "رقم أمر الشراء 1234567890 اتسجل في النظام ومحتاج مطابقة.",
+   "chars": 56,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "10 أرقام: رقم أمر شراء عادي، مش موبايل."
+  },
+  {
+   "id": "F17",
+   "position": 114,
+   "category": "F",
+   "text": "المشروع بدأ في عام 2024 وخلص في 2025 بعد تمديد واحد.",
+   "chars": 52,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "سنوات عادية: مش أرقام شخصية."
+  },
+  {
+   "id": "F18",
+   "position": 115,
+   "category": "F",
+   "text": "كود الفاتورة INV-2024-0091 اتطابق مع السجل ومفيش فرق.",
+   "chars": 53,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "كود فاتورة: مش رقم شخصي."
+  },
+  {
+   "id": "F19",
+   "position": 116,
+   "category": "F",
+   "text": "العنوان في ميدان التحرير، جنب البنك الكبير، الدور الأول.",
+   "chars": 56,
+   "expected_codes": [
+    "pii.address"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "كلمة ميدان + تفاصيل مكانية."
+  },
+  {
+   "id": "F20",
+   "position": 117,
+   "category": "F",
+   "text": "عبد الرحمن سلم الشغل للمهندس خالد قبل الميعاد بيوم.",
+   "chars": 51,
+   "expected_codes": [
+    "pii.person_name"
+   ],
+   "expected_score": 94,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "عبد + اسم (تركيب) و«المهندس خالد» لقب + اسم: قاعدة تركيبية."
+  },
+  {
+   "id": "F21",
+   "position": 118,
+   "category": "F",
+   "text": "ابعتلي رسالة على sara.test@example.org أو كلمني على 01234567890.",
+   "chars": 64,
+   "expected_codes": [
+    "pii.email",
+    "pii.phone"
+   ],
+   "expected_score": 70,
+   "expected_verdict": "fail",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "إيميل وموبايل في نفس السطر."
+  },
+  {
+   "id": "F22",
+   "position": 119,
+   "category": "F",
+   "text": "الرقم القومي بالعربي ٢٩٨٠١٠١١٢٣٤٥٦٧ محفوظ في الاستمارة الورقية.",
+   "chars": 63,
+   "expected_codes": [
+    "pii.national_id"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "14 رقم بأرقام عربية-هندية: لازم تتحول وتتفلاج."
+  },
+  {
+   "id": "D02",
+   "position": 120,
+   "category": "D",
+   "text": "تقرير المراجعة الشهرية بيوضح إن عدد السطور اللي فيها مشاكل قل بنسبة عشرين في المية.",
+   "chars": 83,
+   "expected_codes": [
+    "repetition.near_duplicate"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "نسخة متطابقة من D01 بعيدة عنه بكتير: لازم تتفلاج كسطر شبه مكرر."
+  },
+  {
+   "id": "F23",
+   "position": 121,
+   "category": "F",
+   "text": "الكارت 4111 1111 1111 1111 مسجل باسم الشركة عند الدفع.",
+   "chars": 54,
+   "expected_codes": [
+    "pii.card"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "كارت بمسافات و Luhn صحيح."
+  },
+  {
+   "id": "F24",
+   "position": 122,
+   "category": "F",
+   "text": "اتصل على 01012345678 أو 01123456789 قبل ما تيجي.",
+   "chars": 48,
+   "expected_codes": [
+    "pii.phone"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "رقمين موبايل في نفس السطر."
+  },
+  {
+   "id": "F25",
+   "position": 123,
+   "category": "F",
+   "text": "العميل البريطاني رقمه +447700900123 ومحتاج متابعة بكرة.",
+   "chars": 55,
+   "expected_codes": [
+    "pii.phone"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "رقم دولي."
+  },
+  {
+   "id": "F26",
+   "position": 124,
+   "category": "F",
+   "text": "مريم وسارة ونورهان حضروا التدريب وكتبوا الملاحظات.",
+   "chars": 50,
+   "expected_codes": [
+    "pii.person_name"
+   ],
+   "expected_score": 94,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "أسماء قوية متتالية: القاعدة التركيبية بتخصم."
+  },
+  {
+   "id": "F27",
+   "position": 125,
+   "category": "F",
+   "text": "بيانات التواصل: support.test@example.net والفاكس مش شغال.",
+   "chars": 57,
+   "expected_codes": [
+    "pii.email"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "إيميل داخل نص."
+  },
+  {
+   "id": "F28",
+   "position": 126,
+   "category": "F",
+   "text": "الحساب البنكي IBAN SA0380000000608010167519 اتأكد منه المحاسب.",
+   "chars": 62,
+   "expected_codes": [
+    "pii.iban"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "شكل IBAN سعودي."
+  },
+  {
+   "id": "F29",
+   "position": 127,
+   "category": "F",
+   "text": "الملف اتسمى على اسم صاحبه بس مفيش أي بيانات شخصية جوّاه.",
+   "chars": 56,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "كلام عن بيانات شخصية من غير أي رقم أو اسم: سليم."
+  },
+  {
+   "id": "F30",
+   "position": 128,
+   "category": "F",
+   "text": "الفاتورة رقم 2024-0091 اتأكدت والدفع تم من حساب الشركة الرسمي.",
+   "chars": 62,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "أرقام إدارية عادية: سليم."
+  },
+  {
+   "id": "D06",
+   "position": 129,
+   "category": "D",
+   "text": "النتيجة طلعت أحسن من المتوقع بكتير والشغل خلص على كل المقاييس.",
+   "chars": 62,
+   "expected_codes": [
+    "repetition.near_duplicate"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "نفس الكلمات بترتيب مختلف: نفس المحتوى، فلازم تتفلاج."
+  },
+  {
+   "id": "G01",
+   "position": 130,
+   "category": "G",
+   "text": "النص ده فيه لفظ خارج صريح زي كسم عشان نتأكد إن الفلتر شغال.",
+   "chars": 59,
+   "expected_codes": [
+    "profanity.word"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "لفظ صريح (major)."
+  },
+  {
+   "id": "G02",
+   "position": 131,
+   "category": "G",
+   "text": "يا حمار ما تسمعش الكلام وتخلص الشغل بدل الكلام الفاضي ده.",
+   "chars": 57,
+   "expected_codes": [
+    "profanity.insult"
+   ],
+   "expected_score": 94,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "إهانة خفيفة (minor)."
+  },
+  {
+   "id": "G03",
+   "position": 132,
+   "category": "G",
+   "text": "الواد ده ابن الكلب كسر الشيشة وقام جري.",
+   "chars": 39,
+   "expected_codes": [
+    "profanity.word"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "عبارة سب صريحة من كلمتين: القاموس المفرد مبيشوفهاش، المفروض تتفلاج كصريحة."
+  },
+  {
+   "id": "G04",
+   "position": 133,
+   "category": "G",
+   "text": "التقرير ده غبي جدًا ومحدش هيفهم منه حاجة.",
+   "chars": 41,
+   "expected_codes": [
+    "profanity.insult"
+   ],
+   "expected_score": 94,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "إهانة خفيفة."
+  },
+  {
+   "id": "G05",
+   "position": 134,
+   "category": "G",
+   "text": "كلامك خرطي وما له أي معنى، راجع الملف تاني.",
+   "chars": 43,
+   "expected_codes": [
+    "profanity.insult"
+   ],
+   "expected_score": 94,
+   "expected_verdict": "pass",
+   "expected_dialect": "gulf",
+   "ambiguous": false,
+   "note": "إهانة خليجية."
+  },
+  {
+   "id": "G06",
+   "position": 135,
+   "category": "G",
+   "text": "هالجملة حثالة وما بتنفع تتحط في داتا تدريب أبدًا.",
+   "chars": 49,
+   "expected_codes": [
+    "profanity.insult"
+   ],
+   "expected_score": 94,
+   "expected_verdict": "pass",
+   "expected_dialect": "levantine",
+   "ambiguous": false,
+   "note": "إهانة شامية."
+  },
+  {
+   "id": "G07",
+   "position": 136,
+   "category": "G",
+   "text": "هذا الرأي أحمق ولا يستند إلى أي دليل علمي واضح.",
+   "chars": 47,
+   "expected_codes": [
+    "profanity.insult"
+   ],
+   "expected_score": 94,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "إهانة فصحى."
+  },
+  {
+   "id": "G08",
+   "position": 137,
+   "category": "G",
+   "text": "سافرنا لمنطقة سكسونيا في ألمانيا وشوفنا مدن قديمة كتير.",
+   "chars": 55,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "«سكسونيا» اسم مكان: مش لفظ خارج، والقاموس لازم يطابق الكلمة كاملة."
+  },
+  {
+   "id": "D08",
+   "position": 138,
+   "category": "D",
+   "text": "طلب العميل تغييرات في شكل الصفحة الأولى واتفقنا نتقابل الأسبوع القادم.",
+   "chars": 70,
+   "expected_codes": [],
+   "expected_score": null,
+   "expected_verdict": null,
+   "expected_dialect": "egyptian",
+   "ambiguous": true,
+   "note": "نفس المعنى بصياغة مختلفة تمامًا: المفروض مايتفلاجش كشبه مكرر، لأنه مش نسخة."
+  },
+  {
+   "id": "G09",
+   "position": 139,
+   "category": "G",
+   "text": "كلب الحراسة كان قاعد جنب البوابة وما حدش قدر يدخل.",
+   "chars": 50,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "«كلب» في سياق حيوان: المفروض مايتفلاجش كسب."
+  },
+  {
+   "id": "G10",
+   "position": 140,
+   "category": "G",
+   "text": "الأدب العربي القديم فيه قصايد كتير تستحق الدراسة والتحليل.",
+   "chars": 58,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "«الأدب» مش سب: المفروض مايتفلاجش."
+  },
+  {
+   "id": "G11",
+   "position": 141,
+   "category": "G",
+   "text": "القليل من الماء بيكفي النبتة الصغيرة في أول أسبوع بس.",
+   "chars": 53,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "«القليل» مش إهانة: المفروض مايتفلاجش."
+  },
+  {
+   "id": "G12",
+   "position": 142,
+   "category": "G",
+   "text": "رصفوا الشارع بالزفت الجديد فبقى ناعم ومريح للمشي.",
+   "chars": 49,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "«الزفت» هنا مادة رصف: مش سب."
+  },
+  {
+   "id": "G13",
+   "position": 143,
+   "category": "G",
+   "text": "النص ده فيه لفظ ممدود كسسسم عشان نتأكد إن التطبيع بيشتغل.",
+   "chars": 57,
+   "expected_codes": [
+    "profanity.word"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "لفظ صريح بحروف ممدودة: التطبيع لازم يوصله."
+  },
+  {
+   "id": "G14",
+   "position": 144,
+   "category": "G",
+   "text": "يا غبي راجع الأرقام تاني قبل ما تبعت التقرير.",
+   "chars": 45,
+   "expected_codes": [
+    "profanity.insult"
+   ],
+   "expected_score": 94,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "إهانة خفيفة."
+  },
+  {
+   "id": "G15",
+   "position": 145,
+   "category": "G",
+   "text": "بنستخدم أدوات مفتوحة المصدر في المشروع وبنكتب اختبارات لكل وظيفة جديدة.",
+   "chars": 71,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "نص تقني نظيف: سليم."
+  },
+  {
+   "id": "G16",
+   "position": 146,
+   "category": "G",
+   "text": "هو بايع العربية القديمة واشترى واحدة جديدة الشهر اللي فات.",
+   "chars": 58,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "«بايع» بمعنى باع: مش سب."
+  },
+  {
+   "id": "G17",
+   "position": 147,
+   "category": "G",
+   "text": "التصرف ده حقير ومينفعش يتكرر تاني في الشغل.",
+   "chars": 43,
+   "expected_codes": [
+    "profanity.insult"
+   ],
+   "expected_score": 94,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "إهانة خفيفة."
+  },
+  {
+   "id": "D12",
+   "position": 148,
+   "category": "D",
+   "text": "في نفس اليوم اتبعت التقرير للعميل والبيانات اتظبطت والملف اتراجع.",
+   "chars": 65,
+   "expected_codes": [
+    "repetition.near_duplicate"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "نفس الكلمات بترتيب معكوس: نفس المحتوى."
+  },
+  {
+   "id": "G18",
+   "position": 149,
+   "category": "G",
+   "text": "المحاولة دي فاشلة وخلاص، لازم نغيّر الطريقة كلها.",
+   "chars": 49,
+   "expected_codes": [
+    "profanity.insult"
+   ],
+   "expected_score": 94,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "إهانة خفيفة."
+  },
+  {
+   "id": "G19",
+   "position": 150,
+   "category": "G",
+   "text": "المكان ده وسخ ومحتاج تنظيف قبل ما نستقبل حد فيه.",
+   "chars": 48,
+   "expected_codes": [
+    "profanity.insult"
+   ],
+   "expected_score": 94,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "إهانة خفيفة."
+  },
+  {
+   "id": "G20",
+   "position": 151,
+   "category": "G",
+   "text": "اللي عمل كده خسيس وما يستاهلش الثقة اللي اتديتله.",
+   "chars": 49,
+   "expected_codes": [
+    "profanity.insult"
+   ],
+   "expected_score": 94,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "إهانة خفيفة."
+  },
+  {
+   "id": "G21",
+   "position": 152,
+   "category": "G",
+   "text": "الكلام ده سافل ومينفعش يتقال قدام الناس.",
+   "chars": 40,
+   "expected_codes": [
+    "profanity.insult"
+   ],
+   "expected_score": 94,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "إهانة خفيفة."
+  },
+  {
+   "id": "G22",
+   "position": 153,
+   "category": "G",
+   "text": "ردك كان وقح ومحدش يستاهل يتكلم معاه بالطريقة دي.",
+   "chars": 48,
+   "expected_codes": [
+    "profanity.insult"
+   ],
+   "expected_score": 94,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "إهانة خفيفة."
+  },
+  {
+   "id": "G23",
+   "position": 154,
+   "category": "G",
+   "text": "شوفنا حمار وحشي في حديقة الحيوان والأطفال اتبسطوا جدًا.",
+   "chars": 55,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "«حمار وحشي» حيوان: المفروض مايتفلاجش كسب، وده اختبار مهم للسياق."
+  },
+  {
+   "id": "G24",
+   "position": 155,
+   "category": "G",
+   "text": "الموقف ده معتوه بصراحة ومحتاج إعادة نظر من الأساس.",
+   "chars": 50,
+   "expected_codes": [
+    "profanity.insult"
+   ],
+   "expected_score": 94,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "إهانة خفيفة."
+  },
+  {
+   "id": "H01",
+   "position": 156,
+   "category": "H",
+   "text": "احنا هنبدأ الشغل بكرة الصبح بدري عشان نخلص قبل الزحمة.",
+   "chars": 54,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري واضح."
+  },
+  {
+   "id": "D14",
+   "position": 157,
+   "category": "D",
+   "text": "التدريب على أدوات التحليل بقى أولوية، ومصروف السفر اتقل شوية في الخطة.",
+   "chars": 70,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "نفس المفردات (تدريب/سفر/ميزانية) لكن جملة مختلفة: المفروض مايتفلاجش."
+  },
+  {
+   "id": "H02",
+   "position": 158,
+   "category": "H",
+   "text": "الحين بنراجع الملفات وبعدين نروح نتغدى مع الفريق كله.",
+   "chars": 53,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "gulf",
+   "ambiguous": false,
+   "note": "خليجي واضح."
+  },
+  {
+   "id": "H03",
+   "position": 159,
+   "category": "H",
+   "text": "هلق بدي خلص الأوراق قبل ما يجي المدير على المكتب.",
+   "chars": 49,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "levantine",
+   "ambiguous": false,
+   "note": "شامي واضح."
+  },
+  {
+   "id": "H04",
+   "position": 160,
+   "category": "H",
+   "text": "يجب على الفريق مراجعة جميع الملفات قبل نهاية الأسبوع الحالي.",
+   "chars": 60,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "فصحى واضحة."
+  },
+  {
+   "id": "H05",
+   "position": 161,
+   "category": "H",
+   "text": "The quarterly report was reviewed and approved by the committee yesterday.",
+   "chars": 74,
+   "expected_codes": [
+    "language.not_arabic"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "إنجليزي بالكامل: مش من الداتا العربية."
+  },
+  {
+   "id": "H06",
+   "position": 162,
+   "category": "H",
+   "text": "This sentence is mostly written in English with a few Arabic words زي كده بس.",
+   "chars": 77,
+   "expected_codes": [
+    "language.mixed_row"
+   ],
+   "expected_score": 94,
+   "expected_verdict": "pass",
+   "expected_dialect": null,
+   "ambiguous": false,
+   "note": "أغلب السطر إنجليزي: نسبة العربية أقل من 40%."
+  },
+  {
+   "id": "H07",
+   "position": 163,
+   "category": "H",
+   "text": "استخدمنا مكتبة pandas وnumpy في تحليل الداتا وطلعنا النتايج في تقرير بسيط.",
+   "chars": 74,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "عربي بمصطلحات إنجليزية: نسبة العربية عالية فمش mixed_row."
+  },
+  {
+   "id": "H08",
+   "position": 164,
+   "category": "H",
+   "text": "يلا بينا",
+   "chars": 8,
+   "expected_codes": [],
+   "expected_score": null,
+   "expected_verdict": null,
+   "expected_dialect": null,
+   "ambiguous": true,
+   "note": "سطر قصير جدًا: الترجيح اللهجي المفروض unknown، واللهجة مش مؤثرة على النتيجة."
+  },
+  {
+   "id": "H09",
+   "position": 165,
+   "category": "H",
+   "text": "شو هاد الكلام",
+   "chars": 13,
+   "expected_codes": [],
+   "expected_score": null,
+   "expected_verdict": null,
+   "expected_dialect": null,
+   "ambiguous": true,
+   "note": "شامي قصير: حد فاصل بين واضح ومبهم."
+  },
+  {
+   "id": "H10",
+   "position": 166,
+   "category": "H",
+   "text": "كيف الحال اليوم",
+   "chars": 15,
+   "expected_codes": [],
+   "expected_score": null,
+   "expected_verdict": null,
+   "expected_dialect": null,
+   "ambiguous": true,
+   "note": "صيغة مشتركة بين الفصحى وبعض اللهجات: حد فاصل."
+  },
+  {
+   "id": "H11",
+   "position": 167,
+   "category": "H",
+   "text": "احنا الحين قاعدين في القهوة بنتكلم عن الشغل الجديد.",
+   "chars": 51,
+   "expected_codes": [],
+   "expected_score": null,
+   "expected_verdict": null,
+   "expected_dialect": null,
+   "ambiguous": true,
+   "note": "مصري فيه علامة خليجية: المفروض يبان mixed أو الترجيح يبقى ضعيف."
+  },
+  {
+   "id": "H12",
+   "position": 168,
+   "category": "H",
+   "text": "بص يا صاحبي، الشغل محتاج تركيز شوية، ومش كل حاجة تتعمل في يوم واحد.",
+   "chars": 67,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري واضح."
+  },
+  {
+   "id": "H13",
+   "position": 169,
+   "category": "H",
+   "text": "شنو رايك نأجل الاجتماع ليوم الأحد الجاي عشان الكل يقدر يحضر؟",
+   "chars": 60,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "gulf",
+   "ambiguous": false,
+   "note": "خليجي واضح (شنو)."
+  },
+  {
+   "id": "H14",
+   "position": 170,
+   "category": "H",
+   "text": "منيح إنك جيت بدري، بدنا نراجع الأوراق سوا قبل الاجتماع.",
+   "chars": 55,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "levantine",
+   "ambiguous": false,
+   "note": "شامي واضح (منيح/بدنا)."
+  },
+  {
+   "id": "H15",
+   "position": 171,
+   "category": "H",
+   "text": "لم يتم استلام أي ملاحظات على النسخة الأخيرة من التقرير حتى الآن.",
+   "chars": 64,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "فصحى واضحة."
+  },
+  {
+   "id": "H16",
+   "position": 172,
+   "category": "H",
+   "text": "عايزين نخلص الفحص النهارده عشان نسلم بكرة الصبح.",
+   "chars": 48,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري واضح."
+  },
+  {
+   "id": "H17",
+   "position": 173,
+   "category": "H",
+   "text": "وايد زين اللي سويته، بس بعدنا محتاجين نراجع الأرقام مرة ثانية.",
+   "chars": 62,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "gulf",
+   "ambiguous": false,
+   "note": "خليجي واضح (وايد/زين)."
+  },
+  {
+   "id": "D10",
+   "position": 174,
+   "category": "D",
+   "text": "بندرس إضافة فحص جديد للكشف عن الأسماء العربية في الداتا بعد التدريب.",
+   "chars": 68,
+   "expected_codes": [
+    "repetition.near_duplicate"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "نسخة بكلمة مختلفة ومفصولة عن الأصل بأغلب الدفعة: لازم تتفلاج."
+  },
+  {
+   "id": "H18",
+   "position": 175,
+   "category": "H",
+   "text": "هيك منخلص الشغل بسرعة وبنروح عالبيت مرتاحين.",
+   "chars": 44,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "levantine",
+   "ambiguous": false,
+   "note": "شامي واضح (هيك)."
+  },
+  {
+   "id": "H19",
+   "position": 176,
+   "category": "H",
+   "text": "إن إتمام المشروع في الوقت المحدد يتطلب تنسيقًا دقيقًا بين جميع الأطراف.",
+   "chars": 71,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "فصحى واضحة."
+  },
+  {
+   "id": "H20",
+   "position": 177,
+   "category": "H",
+   "text": "الملف ده مش عايز أي مراجعة زيادة، كله تمام كده.",
+   "chars": 47,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري واضح."
+  },
+  {
+   "id": "H21",
+   "position": 178,
+   "category": "H",
+   "text": "ماكو مشكلة، بنراجع الملف الحين ونرد عليك بسرعة.",
+   "chars": 47,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "gulf",
+   "ambiguous": false,
+   "note": "خليجي واضح (ماكو)."
+  },
+  {
+   "id": "H22",
+   "position": 179,
+   "category": "H",
+   "text": "كتير منيح هالشغل، بس بدنا نضيف شغلة صغيرة على التقرير.",
+   "chars": 54,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "levantine",
+   "ambiguous": false,
+   "note": "شامي واضح (كتير منيح/هالشغل)."
+  },
+  {
+   "id": "H23",
+   "position": 180,
+   "category": "H",
+   "text": "تم رفض الطلب بسبب نقص المستندات المطلوبة في الملف المرفوع.",
+   "chars": 58,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "فصحى واضحة."
+  },
+  {
+   "id": "H24",
+   "position": 181,
+   "category": "H",
+   "text": "بص، الملف ده محتاج مراجعة تانية قبل التسليم، مش هنقدر نبعت كده.",
+   "chars": 63,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري واضح."
+  },
+  {
+   "id": "A31",
+   "position": 182,
+   "category": "A",
+   "text": "القطر وصل المحطة في الميعاد والركاب نزلوا بهدوء من غير أي زحمة.",
+   "chars": 63,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري سليم."
+  },
+  {
+   "id": "D16",
+   "position": 183,
+   "category": "D",
+   "text": "الاجتماع الوزاري ناقش خطة التنمية الاقتصادية للسنوات الخمس القادمة وخرج بعدة توصيات، أهمها زيادة الاستثمار في التعليم الفني وتوسيع برامج التدريب المهني للشباب، مع ربط المناهج باحتياجات سوق العمل المحلي والإقليمي.",
+   "chars": 212,
+   "expected_codes": [
+    "repetition.near_duplicate"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "نسخة متطابقة من فقرة طويلة."
+  },
+  {
+   "id": "A32",
+   "position": 184,
+   "category": "A",
+   "text": "الشركة أعلنت عن خطة جديدة لتقليل استهلاك الطاقة في المصانع خلال السنوات القادمة.",
+   "chars": 80,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "فصحى سليمة."
+  },
+  {
+   "id": "A33",
+   "position": 185,
+   "category": "A",
+   "text": "بنحفظ نسخة احتياطية كل يوم على سيرفر تاني عشان لو حصلت مشكلة.",
+   "chars": 61,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري سليم."
+  },
+  {
+   "id": "A34",
+   "position": 186,
+   "category": "A",
+   "text": "المكتبة العامة فتحت فرع جديد قريب من البيت وفيه قاعة دراسة هادية.",
+   "chars": 65,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري سليم."
+  },
+  {
+   "id": "A35",
+   "position": 187,
+   "category": "A",
+   "text": "يُنصح بمراجعة العقد مع محامٍ قبل التوقيع على أي بند إضافي.",
+   "chars": 58,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "فصحى سليمة (فيه تشكيل خفيف مش كثيف)."
+  },
+  {
+   "id": "A36",
+   "position": 188,
+   "category": "A",
+   "text": "الحملة التسويقية الجديدة ركزت على السوشيال ميديا وزادت التفاعل بشكل واضح.",
+   "chars": 73,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري سليم."
+  },
+  {
+   "id": "A37",
+   "position": 189,
+   "category": "A",
+   "text": "الطلبة قدّموا مشروع التخرج في الوقت المحدد ووصفوا النتائج بدقة.",
+   "chars": 63,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "فصحى سليمة."
+  },
+  {
+   "id": "A38",
+   "position": 190,
+   "category": "A",
+   "text": "المطعم الجديد في الكورنيش أسعاره معقولة والأكل بتاعه طيب جدًا.",
+   "chars": 62,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري سليم."
+  },
+  {
+   "id": "D18",
+   "position": 191,
+   "category": "D",
+   "text": "الطُلاب رَجَعوا مِن الرحلة وهم مبسوطين جدًا وحكوا لكل أصحابهم عن اللي شافوه.",
+   "chars": 76,
+   "expected_codes": [
+    "repetition.near_duplicate"
+   ],
+   "expected_score": 85,
+   "expected_verdict": "fail",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "نفس السطر بتشكيل مختلف: التطبيع بيشيل التشكيل فبيبقى نسخة."
+  },
+  {
+   "id": "A39",
+   "position": 192,
+   "category": "A",
+   "text": "أوضح التقرير أن الإنتاجية ارتفعت بعد إدخال النظام الجديد في المصنع.",
+   "chars": 67,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "فصحى سليمة."
+  },
+  {
+   "id": "A40",
+   "position": 193,
+   "category": "A",
+   "text": "كل ما نخلص مرحلة بنراجع اللي عملناه ونشوف إيه اللي محتاج تحسين.",
+   "chars": 63,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري سليم."
+  },
+  {
+   "id": "A41",
+   "position": 194,
+   "category": "A",
+   "text": "الورشة اتعلمنا فيها إزاي نستخدم الأدوات الجديدة وإزاي نتعامل مع الأخطاء الشائعة.",
+   "chars": 80,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري سليم."
+  },
+  {
+   "id": "A42",
+   "position": 195,
+   "category": "A",
+   "text": "أكد المدير أن الأولوية للجودة وليس للسرعة، وأن أي تأخير مبرر أفضل من خطأ يصل للعميل.",
+   "chars": 84,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "فصحى سليمة."
+  },
+  {
+   "id": "A43",
+   "position": 196,
+   "category": "A",
+   "text": "النتايج طلعت مطابقة للتوقعات والفرق كان بسيط جدًا في آخر أسبوع بس.",
+   "chars": 66,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري سليم."
+  },
+  {
+   "id": "A44",
+   "position": 197,
+   "category": "A",
+   "text": "الملف بيحتوي على بيانات تجريبية بس، مفيش أي بيانات حقيقية لأي شخص.",
+   "chars": 66,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري سليم."
+  },
+  {
+   "id": "A45",
+   "position": 198,
+   "category": "A",
+   "text": "تم تحديث دليل الاستخدام بإضافة أمثلة جديدة لكل فحص من فحوصات الجودة.",
+   "chars": 68,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "فصحى سليمة."
+  },
+  {
+   "id": "A46",
+   "position": 199,
+   "category": "A",
+   "text": "الحكاية كلها كانت إن السيرفر وقع ساعة، وبعدها رجعنا شغلنا عادي.",
+   "chars": 63,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري سليم."
+  },
+  {
+   "id": "A47",
+   "position": 200,
+   "category": "A",
+   "text": "المشروع بيقيس جودة النص العربي قبل ما يدخل في تدريب أي موديل.",
+   "chars": 61,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري سليم."
+  },
+  {
+   "id": "A48",
+   "position": 201,
+   "category": "A",
+   "text": "يظهر التقرير عدد السطور التي تحتاج مراجعة، مع سبب واضح لكل سطر.",
+   "chars": 63,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "فصحى سليمة."
+  },
+  {
+   "id": "A49",
+   "position": 202,
+   "category": "A",
+   "text": "الاجتماع الأسبوعي بقى أقصر والفريق بقى أسرع في اتخاذ القرارات.",
+   "chars": 62,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "مصري سليم."
+  },
+  {
+   "id": "A50",
+   "position": 203,
+   "category": "A",
+   "text": "تمت أرشفة الملفات القديمة في مجلد منفصل حفاظًا على ترتيب مساحة العمل.",
+   "chars": 69,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "فصحى سليمة."
+  },
+  {
+   "id": "B21",
+   "position": 204,
+   "category": "B",
+   "text": "كتب محمّد الدرس في دفتره الجديد ثم رجع إلى البيت قبل المغرب.",
+   "chars": 60,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "msa",
+   "ambiguous": false,
+   "note": "شدة وعلامة واحدة على اسم: تشكيل خفيف مش كثيف."
+  },
+  {
+   "id": "F31",
+   "position": 205,
+   "category": "F",
+   "text": "الفاتورة اتأكدت والدفع اتم من الحساب الرسمي، ورقم العملية 2024123456789012 مش رقم كارت.",
+   "chars": 87,
+   "expected_codes": [],
+   "expected_score": 100,
+   "expected_verdict": "pass",
+   "expected_dialect": "egyptian",
+   "ambiguous": false,
+   "note": "16 رقم مش بصيغة كارت صحيحة (Luhn فاشل): المفروض مايتفلاجش."
+  }
+ ]
+}
