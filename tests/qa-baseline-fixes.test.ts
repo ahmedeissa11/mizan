@@ -42,3 +42,60 @@ describe('repetition: one finding per problem', () => {
     expect(findings.map((f) => f.code)).toContain('repetition.ngram');
   });
 });
+
+import { analyzeProfanity, findPii } from '../lib/checks/pii';
+import { analyzeScript } from '../lib/checks/text';
+
+describe('profanity: ordinary words in ordinary sentences are not insults', () => {
+  const harmless = [
+    'كلب الحراسة كان قاعد جنب البوابة وما حدش قدر يدخل.',
+    'شوفنا حمار وحشي في حديقة الحيوان والأطفال اتبسطوا جدًا.',
+    'الأدب العربي القديم فيه قصايد كتير تستحق الدراسة والتحليل.',
+    'القليل من الماء بيكفي النبتة الصغيرة في أول أسبوع بس.',
+    'هو بايع العربية القديمة واشترى واحدة جديدة الشهر اللي فات.'
+  ];
+  for (const text of harmless) {
+    it(`no insult in: ${text.slice(0, 24)}…`, () => {
+      expect(analyzeProfanity(text).map((f) => f.code)).toEqual([]);
+    });
+  }
+
+  it('still catches the insult when the same word is aimed at someone', () => {
+    expect(analyzeProfanity('يا كلب ما تسمعش الكلام').map((f) => f.code)).toContain('profanity.word');
+  });
+
+  it('catches an inflected form of a listed insult', () => {
+    // «فاشلة» was missed because the list has «فاشل».
+    expect(analyzeProfanity('المحاولة دي فاشلة وخلاص، لازم نغيّر الطريقة كلها.').map((f) => f.code)).toContain('profanity.insult');
+  });
+
+  it('keeps a listed word that is an insult everywhere', () => {
+    expect(analyzeProfanity('الرد ده حقير ومينفعش يتكرر.').map((f) => f.code)).toContain('profanity.insult');
+  });
+});
+
+describe('pii: a plain 10-digit number is not a mobile', () => {
+  it('ignores an order number', () => {
+    expect(findPii('رقم أمر الشراء 1234567890 اتسجل في النظام.').map((h) => h.type)).toEqual([]);
+  });
+
+  it('still finds a local mobile', () => {
+    expect(findPii('كلمني على 01012345678 لما توصل.').map((h) => h.type)).toEqual(['phone']);
+  });
+
+  it('still finds a mobile with a country code', () => {
+    expect(findPii('رقمي +201012345678 وممكن تراسلني عليه.').map((h) => h.type)).toEqual(['phone']);
+  });
+});
+
+describe('script: a conjunction glued to a Latin word is not a keyboard error', () => {
+  it('does not flag «وnumpy»', () => {
+    const { findings } = analyzeScript('استخدمنا مكتبة pandas وnumpy في تحليل الداتا وطلعنا النتايج.');
+    expect(findings.map((f) => f.code)).not.toContain('script.mixed_latin');
+  });
+
+  it('still flags a Latin letter inside an Arabic word', () => {
+    const { findings } = analyzeScript('الملف جاهز للتحميl الآن ونحتاج مراجعة سريعة.');
+    expect(findings.map((f) => f.code)).toContain('script.mixed_latin');
+  });
+});

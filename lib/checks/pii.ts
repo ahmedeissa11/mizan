@@ -70,7 +70,10 @@ export function findPii(original: string): Hit[] {
     ...collect(text, /\b(?:EG|SA|AE|QA|KW|JO|MA|BH|OM)\d{2}[A-Z0-9]{10,28}\b/, 'iban'),
     ...collect(text, /(?<![\d])(?:\d[ -]?){13,19}(?![\d])/, 'card', (m) => luhn(m.replace(/[ -]/g, ''))),
     ...collect(text, /(?<!\d)[23]\d{13}(?!\d)/, 'national_id'),
-    ...collect(text, /(?<![\d+])(?:\+|00)?(?:20)?0?1[0125]\d{8}(?!\d)/, 'phone', (m) => m.replace(/\D/g, '').length >= 10),
+    // An Egyptian mobile is 01x + 8 digits. The old pattern made the leading 0 optional, so a
+    // plain 10-digit reference number starting with 1[0125] (an order id, for example) was read
+    // as a phone. International forms are covered by the rule below.
+    ...collect(text, /(?<![\d+])(?:\+|00)?(?:20)?01[0125](?:[ -]?\d){8}(?!\d)/, 'phone', (m) => m.replace(/\D/g, '').length >= 10),
     ...collect(text, /(?<![\d])\+\d{1,3}(?:[ -]?\d){7,12}(?!\d)/, 'phone'),
     ...collect(text, /(?<![\d+])01[0125](?:[ -]?\d){8}(?!\d)/, 'phone')
   ];
@@ -138,16 +141,25 @@ const SEVERE = [
   'عاهر', 'عاهره', 'شرموطه', 'قحبه'
 ];
 
+// Only words that are an insult wherever they appear. Words that are ordinary in most
+// sentences (قليل «a little», الأدب «literature», بايع «selling») belong in the phrase list
+// below, because a single-token match on them flagged clean text.
 const INSULT = [
   // shared / Egyptian
   'غبي', 'غبيه', 'حمار', 'حمير', 'كلب', 'كلاب', 'حقير', 'تافه', 'قذر', 'قذره',
-  'معتوه', 'اهبل', 'مجنون', 'خسيس', 'وسخ', 'وسخه', 'فاشل', 'مقرف', 'زفت', 'سخيف',
+  'معتوه', 'اهبل', 'مجنون', 'خسيس', 'وسخ', 'وسخه', 'فاشل', 'مقرف', 'سخيف',
   // Gulf
-  'خرطي', 'داشر', 'مصخه', 'مهابيل', 'طفسه', 'بايع', 'قليل', 'ادب',
+  'خرطي', 'داشر', 'مصخه', 'مهابيل', 'طفسه',
   // Levantine
   'تافهه', 'حقيره', 'وسخه', 'حثاله', 'سفيله', 'وقح',
   // MSA
   'احمق', 'حمقاء', 'وقح', 'وقحه', 'خبيث', 'سفيه', 'سافل', 'بليد', 'غباء'
+];
+
+/** Harmless in context: an animal qualifier or a fixed phrase that contains an insult word. */
+const HARMLESS_PHRASES = [
+  'كلب الحراسه', 'كلب الحراسة', 'كلب الصيد', 'كلب الراعي', 'حمار وحشي', 'حمير وحشيه',
+  'ابن ادم'
 ];
 
 function collapseStretched(word: string): string {
@@ -170,6 +182,7 @@ function toSet(list: string[]): Set<string> {
  * usual way a severe insult is written in a dataset that avoids the explicit word.
  */
 const INSULT_PHRASES: { phrase: string; severity: 'severe' | 'insult' }[] = [
+  { phrase: 'قليل الادب', severity: 'insult' },
   { phrase: 'ابن الكذا', severity: 'insult' },
   { phrase: 'ابن الكلب', severity: 'severe' },
   { phrase: 'ابن الحرام', severity: 'severe' },
@@ -187,17 +200,55 @@ export function analyzeProfanity(text: string): Finding[] {
   const severe: Span[] = [];
   const insult: Span[] = [];
 
+  // A word that is harmless inside a fixed phrase (كلب الحراسة، حمار وحشي) is skipped for that
+  // position only, so the same word elsewhere in the row still counts.
+  // Phrases are matched on the normalized word sequence, so the check is exact whatever the
+  // punctuation or spacing around them is.
+  const normWords: string[] = [];
+  const normIndex: number[] = [];
   for (const token of tokens) {
+    const value = normalizeForCompare(token.value);
+    normIndex.push(value ? normWords.length : -1);
+    if (value) normWords.push(value);
+  }
+  const harmlessWordIndexes = new Set<number>();
+  for (const phrase of HARMLESS_PHRASES) {
+    const phraseWords = normalizeForCompare(phrase).split(' ').filter(Boolean);
+    if (!phraseWords.length) continue;
+    for (let i = 0; i + phraseWords.length <= normWords.length; i += 1) {
+      let hit = true;
+      for (let j = 0; j < phraseWords.length; j += 1) {
+        if (normWords[i + j] !== phraseWords[j]) {
+          hit = false;
+          break;
+        }
+      }
+      if (hit) for (let j = 0; j < phraseWords.length; j += 1) harmlessWordIndexes.add(i + j);
+    }
+  }
+
+  tokens.forEach((token, tokenIndex) => {
     const normalized = normalizeForCompare(token.value);
-    if (!normalized) continue;
+    if (!normalized) return;
     const collapsed = collapseStretched(normalized);
     const bare = collapsed.replace(/^(?:يا|ال)/, '');
     const bareOriginal = normalized.replace(/^(?:يا|ال)/, '');
-    const isSevere = SEVERE_SET.has(collapsed) || SEVERE_SET.has(bare) || SEVERE_SET.has(normalized) || SEVERE_SET.has(bareOriginal);
-    const isInsult = INSULT_SET.has(collapsed) || INSULT_SET.has(bare) || INSULT_SET.has(normalized) || INSULT_SET.has(bareOriginal);
+    // Arabic inflects: «فاشلة» carries the same insult as «فاشل». A light suffix strip finds the
+    // dictionary word without a stemmer, and only on the end of the word.
+    const stems = new Set<string>();
+    for (const form of [collapsed, bare, normalized, bareOriginal]) {
+      stems.add(form);
+      stems.add(form.replace(/[هة]$/, ''));
+      stems.add(form.replace(/(?:ين|ون|ات|ها|هم|كم)$/, ''));
+    }
+    const matches = (set: Set<string>) => [...stems].some((form) => form && set.has(form));
+    const isSevere = matches(SEVERE_SET);
+    const isInsult = !isSevere && matches(INSULT_SET);
+    const inHarmless = harmlessWordIndexes.has(normIndex[tokenIndex]);
+    if (inHarmless) return;
     if (isSevere) severe.push({ start: token.start, end: token.end, text: token.value });
     else if (isInsult) insult.push({ start: token.start, end: token.end, text: token.value });
-  }
+  });
 
   // Phrase matches are added before the single-word findings so a phrase is never lost.
   const normalizedText = normalizeForCompare(text);

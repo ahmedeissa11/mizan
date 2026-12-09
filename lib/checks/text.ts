@@ -114,7 +114,11 @@ export function analyzeScript(text: string): ScriptAnalysis {
   let firstHomoglyph: Span | undefined;
 
   for (const t of tokens) {
-    const hasArabic = ARABIC_LETTER_RE.test(t.value);
+    // «وnumpy» is the conjunction glued to a Latin word, which is how Arabic-English technical
+    // text is actually written. A one-letter Arabic prefix in front of a Latin word is not a
+    // keyboard error, so the token is measured on what follows the prefix.
+    const withoutPrefix = /^[وفبلك][A-Za-z]/.test(t.value) ? t.value.slice(1) : t.value;
+    const hasArabic = ARABIC_LETTER_RE.test(withoutPrefix);
     const latin = (t.value.match(/[A-Za-z]/g) || []).length;
     const cyr = countMatches(t.value, CYRILLIC_RE) + countMatches(t.value, GREEK_RE);
     const arab = countMatches(t.value, ARABIC_LETTER_RE);
