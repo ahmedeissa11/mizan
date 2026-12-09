@@ -129,7 +129,13 @@ export function analyzeRepetition(text: string): RepetitionAnalysis {
     });
   }
 
-  return { findings, topNgramShare, maxSentenceRepeat };
+  // A duplicated sentence also trips the ngram rules, which charged the same problem twice
+  // (21 points instead of 6 or 15). The sentence rules are the more specific description of
+  // what is wrong, so when one of them fired the ngram finding for the same words is dropped.
+  const sentenceFinding = findings.some((f) => f.code === 'repetition.padding' || f.code === 'repetition.repeated_sentence');
+  const deduped = sentenceFinding ? findings.filter((f) => f.code !== 'repetition.ngram') : findings;
+
+  return { findings: deduped, topNgramShare, maxSentenceRepeat };
 }
 
 export interface DuplicateHit {

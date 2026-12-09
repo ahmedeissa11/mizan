@@ -26,11 +26,14 @@ const MARKERS: Record<string, string[]> = {
     'منشان', 'كرمال', 'تاني', 'بكرا', 'هالايام', 'زلمه', 'شريك', 'عن جد', 'شوي',
     'عنجد', 'هلقيت', 'هيك', 'منيحه', 'خلص', 'لك', 'شو بدك'
   ],
+  // Only words that are distinctively formal. Ordinary connectors (في، من، على، هذا، كان)
+  // appear in every Arabic sentence including Egyptian and Gulf ones, so counting them made
+  // MSA win by default and pulled clear Egyptian rows into msa. A text with no dialect marker
+  // at all still falls back to msa below, which is the honest place for that decision.
   msa: [
-    'الذي', 'التي', 'الذين', 'ليس', 'ليست', 'يجب', 'حيث', 'إن', 'أن', 'هذا', 'هذه',
-    'يمكن', 'قد', 'لم', 'لن', 'سوف', 'كان', 'كانت', 'يكون', 'بين', 'على', 'في',
-    'عندما', 'أيضا', 'لكن', 'بسبب', 'خلال', 'بشكل', 'مثل', 'غير', 'جميع', 'بعض',
-    'وهو', 'وهي', 'وقد', 'كما', 'حول', 'ضمن', 'إلى', 'الى', 'من', 'عن', 'أنه', 'انه'
+    'الذي', 'التي', 'الذين', 'ليس', 'ليست', 'يجب', 'حيث', 'سوف', 'لم', 'لن',
+    'عندما', 'أيضا', 'بسبب', 'خلال', 'بشكل', 'جميع', 'وهو', 'وهي', 'وقد', 'كما',
+    'ضمن', 'أنه', 'انه', 'إذ', 'إلا', 'حتى', 'لكن', 'بينما', 'فيما', 'عليه', 'إليها'
   ]
 };
 
@@ -49,7 +52,11 @@ function countPhrase(haystack: string, needle: string): number {
 
 export function detectDialect(text: string): DialectSignal {
   const normalized = normalizeForCompare(text);
-  const words = new Set(normalized.split(' ').filter(Boolean));
+  const tokens = normalized.split(' ').filter(Boolean);
+  const words = new Set(tokens);
+  // «وبعدين» and «ومش» carry the same marker as «بعدين» and «مش»: the conjunction is glued on
+  // in ordinary writing, and dropping it is the difference between seeing the marker or not.
+  const bare = new Set(tokens.map((word) => (word.length > 3 ? word.replace(/^[وف]/, '') : word)));
   const scores: Record<string, number> = { egyptian: 0, gulf: 0, levantine: 0, msa: 0 };
   let hits = 0;
 
@@ -61,7 +68,7 @@ export function detectDialect(text: string): DialectSignal {
       let count = 0;
       if (isPhrase) {
         count = countPhrase(normalized, marker);
-      } else if (words.has(marker)) {
+      } else if (words.has(marker) || bare.has(marker)) {
         count = 1;
       }
       if (count > 0) {
@@ -90,6 +97,17 @@ export function detectDialect(text: string): DialectSignal {
   }
 
   if (total < 3 || topScore < 2) {
+    if (hits >= 1 && topScore >= 1 && topName !== 'msa') {
+      // One clear dialect marker beats "nothing matched", which is the only evidence MSA has
+      // here. Confidence stays low because one marker is one marker.
+      return {
+        lean: topName as DialectSignal['lean'],
+        confidence: 0.2,
+        scores,
+        hits,
+        note: 'علامة لهجية واحدة واضحة: ترجيح ضعيف، ومينفعش يتبني عليه قرار لوحده.'
+      };
+    }
     if (hits >= 2 && topScore >= 1) {
       return {
         lean: topName as DialectSignal['lean'],
