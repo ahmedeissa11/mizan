@@ -11,7 +11,7 @@ Started 9 Dec 2026. This file is the handoff: a later run reads it first and con
 | Baseline run on production | done: `runs/baseline.json`, batch deleted after the run |
 | Per-check TP/FP/TN/FN, precision, recall, F1 | done for the baseline: `results/baseline-result.json` |
 | Bug list | baseline disagreements reviewed; see "Baseline findings" below |
-| Fixes + regression tests | round 1 (dialect connectors, single marker, repetition once) and round 2 (phone, profanity context, mixed_latin, inflection) done: `runs/after-dialect.json`, `runs/after-round2.json` |
+| Fixes + regression tests | rounds 1-3 done (dialect connectors, single marker, repetition once; phone, profanity context, mixed_latin, inflection; length_outlier policy): `runs/after-round4.json` |
 | Final Arabic report | not started |
 
 ## Rules that came from Ahmed and are not negotiable
@@ -151,3 +151,37 @@ E 1.0, F 1.0, G 1.0, H 1.0.
    functional results (upload, processing, review, auth, export), the bug list with fixes and
    regression tests, before/after, and what remains unverified (audio checks, concurrent
    processing, account isolation between two real accounts).
+
+## Round 3: the length_outlier policy (decided with the product owner, not put to Ahmed)
+
+Decision: keep the detection, stop it firing on ordinary content. A row is flagged only when
+(a) the batch is tight in length (MAD / median <= 0.25), (b) the row is at least 4x the batch
+median, and (c) its robust z is above 6. Short rows already have their own rules (under 15
+characters, single token). The flag stays minor, 6 points, and never fails a row alone.
+
+| measure | baseline | round 1 | round 2 | round 3 |
+|---|---|---|---|---|
+| verdict agreement | 94.7% | 97.4% | 98.4% | 98.4% |
+| score agreement | 84.2% | 87.4% | 91.6% | 96.8% |
+| exact codes agreement | 82.6% | 85.8% | 90.0% | 95.3% |
+| dialect accuracy | 49.1% | 61.6% | 62.3% | 62.3% |
+| false positives | 30 | 26 | 19 | 9 |
+| false negatives | 5 | 3 | 2 | 2 |
+
+shape precision 0.5 -> 1.0 (F1 0.667 -> 1.0).
+
+### The 9 remaining false positives
+
+- 2 zero-point name hints on ordinary words: «شهد الاجتماع» (a verb) and «شهر رمضان» (a month).
+  No verdict changes; still wrong at the detection level.
+- 1 name hint on the tatweel row (B05), 1 tatweel flag on F13 that my ground truth forgot
+  (the engine is right), 1 near duplicate between B11 and A18 that is genuinely a near duplicate,
+  1 in B21, and 2 code-label differences in C07/C16 (repetition.ngram vs repeated_sentence).
+- The 2 false negatives are the same C07/C16 label difference: detection happened.
+
+### Next
+
+1. Dialect by morphology (43 clear Egyptian rows still come back msa).
+2. The final Arabic report, including: this length_outlier decision and that it was made with
+   the product owner so Ahmed can reverse it, and the C07/C16 note that the label differed
+   without anything being renamed to match the answer key.
