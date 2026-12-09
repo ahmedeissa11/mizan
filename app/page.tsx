@@ -13,6 +13,8 @@ interface RecentItem {
   passRate: number;
   kind: string;
   createdAt: string;
+  /** 'processing' while the server is still scoring the batch; the stored numbers are placeholders then. */
+  status?: string;
 }
 
 const STORAGE_KEY = 'mizan.batches';
@@ -40,12 +42,33 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
+    let stored: RecentItem[] = [];
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setRecent(JSON.parse(raw).slice(0, 6));
+      if (raw) stored = JSON.parse(raw).slice(0, 6);
     } catch {
       /* ignore */
     }
+    if (stored.length === 0) return;
+    setRecent(stored);
+    // The list is stored at upload time, when a long batch may still be processing, so the numbers
+    // in it can be stale or zero. Replace them with the batch's current state from the server.
+    const ids = stored.map((item) => item.id).join(',');
+    fetch(`/api/batches?ids=${encodeURIComponent(ids)}`)
+      .then((res) => res.json())
+      .then((data: { batches?: Array<{ id: string; rowCount: number; passRate: number; status: string }> }) => {
+        const live = new Map((data.batches ?? []).map((batch) => [batch.id, batch]));
+        setRecent(
+          stored.map((item) => {
+            const batch = live.get(item.id);
+            if (!batch) return item;
+            return { ...item, rowCount: batch.rowCount, passRate: batch.passRate, status: batch.status };
+          })
+        );
+      })
+      .catch(() => {
+        /* keep the stored numbers */
+      });
   }, []);
 
   function remember(item: RecentItem) {
@@ -396,7 +419,7 @@ export default function HomePage() {
                 <Link href={`/batches/${item.id}`} className="card flex items-center justify-between gap-3 p-3 text-sm hover:border-mint-500/40">
                   <span className="truncate">{item.sourceName}</span>
                   <span className="num shrink-0 text-xs text-sand-400">
-                    {item.rowCount} سطر · {item.passRate}% ناجح
+                    {item.status === 'processing' ? 'قيد المعالجة' : `${item.rowCount} سطر · ${item.passRate}% ناجح`}
                   </span>
                 </Link>
               </li>
