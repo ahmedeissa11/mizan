@@ -55,11 +55,10 @@ export async function POST(request: Request) {
       }
       return '';
     })
-    .map((text: string) => text.trim())
-    .filter((text: string) => text.length > 0)
-    .map((text: string) => text.slice(0, MAX_ROW_CHARS));
+    .map((text: string) => text.trim().slice(0, MAX_ROW_CHARS));
 
-  if (texts.length === 0) {
+  // Empty rows are kept on purpose: they are scored and fail (shape.empty), which is what the caller needs to see.
+  if (!texts.some((text: string) => text.length > 0)) {
     return withRateHeaders(NextResponse.json({ error: 'invalid_body', message: 'مفيش أي سطر نص فيه محتوى.' }, { status: 400 }), g.rate);
   }
   if (texts.length > MAX_ROWS) {

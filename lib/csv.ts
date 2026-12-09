@@ -55,7 +55,9 @@ export function extractTextsFromCsv(content: string): { texts: string[]; column:
     colIndex = 0;
     dataRows = rows;
   }
-  const texts = dataRows.map((r) => (r[colIndex] ?? '').trim()).filter((t) => t.length > 0);
+  // A row that exists in the file but has no text is a defect the quality checks must see,
+  // so only fully blank lines are dropped (parseCsv already does that), not empty text cells.
+  const texts = dataRows.map((r) => (r[colIndex] ?? '').trim());
   return { texts, column: rows[0][colIndex] || 'column 1' };
 }
 
@@ -75,7 +77,8 @@ export function extractTextsFromJsonl(content: string): { texts: string[]; colum
         const key = Object.keys(parsed).find((k) => TEXT_COLUMNS.includes(k.toLowerCase()));
         const value = key ? parsed[key] : Object.values(parsed).find((v) => typeof v === 'string');
         if (key) column = key;
-        if (typeof value === 'string' && value.trim()) texts.push(value.trim());
+        if (key && typeof parsed[key] === 'string') texts.push(String(parsed[key]).trim());
+        else if (!key && typeof value === 'string' && value.trim()) texts.push(value.trim());
       }
     } catch {
       // skip malformed line

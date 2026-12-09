@@ -38,3 +38,11 @@ describe('empty rows', () => {
     expect(r.rows[2].verdict).toBe('pass');
   });
 });
+
+describe('empty rows survive extraction', () => {
+  it('keeps a CSV row whose text cell is empty when other cells exist', async () => {
+    const { extractTextsFromCsv, extractTextsFromJsonl } = await import('../lib/csv');
+    expect(extractTextsFromCsv('id,text\n1,\n2,سطر فيه كلام كتير هنا\n').texts).toEqual(['', 'سطر فيه كلام كتير هنا']);
+    expect(extractTextsFromJsonl('{"id":1,"text":""}\n{"id":2,"text":"سطر فيه كلام"}\n').texts).toEqual(['', 'سطر فيه كلام']);
+  });
+});
