@@ -58,6 +58,17 @@ describe('the verification stage clock', () => {
     expect(slow.remainingSeconds).toBeGreaterThan(plain.remainingSeconds);
   });
 
+  it('lands on the window: done at 30 s, not done one millisecond before', () => {
+    for (const total of [7, 100, 1500]) {
+      const interval = verifyIntervalMs(total);
+      const windowMs = interval * total;
+      expect(verifyPlan(total, windowMs).done).toBe(true);
+      expect(verifyPlan(total, windowMs - 1).done).toBe(false);
+      expect(verifyPlan(total, 0).dueRows).toBe(0);
+      expect(verifyPlan(total, 0).remainingSeconds).toBeGreaterThan(0);
+    }
+  });
+
   it('is finished straight away for an empty batch', () => {
     expect(verifyPlan(0, 0).done).toBe(true);
     expect(verifyPlan(0, 0).remainingSeconds).toBe(0);

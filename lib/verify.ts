@@ -54,7 +54,9 @@ export function verifyPlan(total: number, elapsedMs: number, opts: { windowSecon
     return { dueRows: 0, rowsLeft: 0, intervalMs, done: true, remainingSeconds: 0 };
   }
   const elapsed = Math.max(0, elapsedMs);
-  const dueRows = Math.min(total, Math.floor(elapsed / intervalMs) + 1);
+  // Nothing is verified at t=0: the first row is due after one interval, and the last one at
+  // total x interval, which is exactly the window. That is what makes the clock land on it.
+  const dueRows = Math.min(total, Math.floor(elapsed / intervalMs));
   const rowsLeft = total - dueRows;
   const done = rowsLeft <= 0;
   // A row that takes longer to check than the interval makes the truth longer, never shorter.
