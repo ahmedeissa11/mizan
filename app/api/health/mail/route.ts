@@ -11,9 +11,11 @@ export const maxDuration = 30;
  * `mode=send` sends one test message to `to` (default: the sender address itself).
  */
 export async function GET(req: NextRequest) {
-  const secret = process.env.CRON_SECRET || '';
-  const auth = req.headers.get('authorization') || '';
-  if (!secret || auth !== `Bearer ${secret}`) {
+  // CRON_SECRET is the project secret Vercel already injects; MAIL_CHECK_TOKEN is an optional
+  // extra one so the mail check can be run without touching the cron secret.
+  const accepted = [process.env.CRON_SECRET, process.env.MAIL_CHECK_TOKEN].filter(Boolean) as string[];
+  const auth = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!accepted.length || !accepted.includes(auth)) {
     return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
   }
   const url = new URL(req.url);
