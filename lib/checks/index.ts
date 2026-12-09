@@ -51,7 +51,11 @@ export interface RowCore {
  * 0.35 means the median absolute deviation is under a third of the median length: rows are
  * broadly the same size, so a row far from the median is genuinely anomalous.
  */
-export const LENGTH_HOMOGENEOUS_SPREAD = 0.35;
+export const LENGTH_HOMOGENEOUS_SPREAD = 0.25;
+/** How much longer than the batch median a row has to be before it is worth a warning. */
+export const LENGTH_OUTLIER_RATIO = 4;
+/** And how far out on the robust z-scale, so a tight batch with one long row is not noise. */
+export const LENGTH_OUTLIER_Z = 6;
 
 /** Batch level checks are recomputed on the whole batch, so they are always rebuilt from scratch. */
 const BATCH_CODES = new Set(['repetition.near_duplicate', 'shape.length_outlier']);
@@ -166,18 +170,22 @@ export function applyBatchChecks(cores: RowCore[]): Set<number> {
   // to long paragraphs the spread is the data, not a defect, so nothing is flagged: the same
   // principle as the name rule, the detection stays available but does not fire on ordinary
   // content. Decided with the product owner on 9 Dec 2026 (recorded in the QA report).
+  // Short rows already have their own rules (shape.too_short under 15 characters, and the
+  // single-token review flag), so this check only looks at rows that are much longer than the
+  // rest of the batch, and only when the rest really is one comparable body of text.
   const spread = stats.median > 0 ? mad(lengths) / stats.median : 0;
   const homogeneous = lengths.length >= 5 && spread <= LENGTH_HOMOGENEOUS_SPREAD;
   cores.forEach((row, i) => {
     const z = stats.z[i] || 0;
     row.metrics.lengthZ = Math.round(z * 100) / 100;
-    if (homogeneous && Math.abs(z) > 3.5) {
+    const longEnough = lengths[i] >= LENGTH_OUTLIER_RATIO * stats.median;
+    if (homogeneous && longEnough && z > LENGTH_OUTLIER_Z) {
       row.findings.push({
         code: 'shape.length_outlier',
         check: 'shape',
         severity: 'minor',
         points: 6,
-        message: `طول السطر ${lengths[i]} حرف، بعيد ${Math.abs(z).toFixed(1)} انحراف عن وسيط الدفعة (${stats.median} حرف).`
+        message: `طول السطر ${lengths[i]} حرف، أطول من وسيط الدفعة (${stats.median} حرف) بأكتر من ${LENGTH_OUTLIER_RATIO} أضعاف، والباقي متجانس في الطول.`
       });
       changed.add(i);
     }
@@ -254,7 +262,7 @@ export const CHECKS: CheckDoc[] = [
     id: 'shape',
     title: 'الشكل والطول',
     what: 'طول السطر بالنسبة لتوزيع الدفعة (انحراف قوي عن الوسيط بـ MAD)، وأسطر قصيرة جدًا.',
-    limits: 'الانحراف بيتحسب على الدفعة نفسها، والفلاج مش بيظهر غير لما الدفعة تبقى متجانسة في الطول (انحراف متوسط أقل من 35% من الوسيط)، لأن دفعة فيها كلمة واحدة وفقرة طويلة التشتت فيها هو طبيعة الداتا مش عيب. محتاج 5 أسطر على الأقل عشان الإحصاء يبقى له معنى. السطر اللي فيه كلمة واحدة في وضع الجمل مش حكم عليه: بيتحوّل لمراجعة بشرية من غير خصم، لأن كلمة واحدة مش كفاية للحكم على الجودة أو اللهجة أو المعنى. في وضع قائمة الكلمات (قاموس/مصطلحات) الكلمة الواحدة طبيعية ومش بتتحوّل لمراجعة.',
+    limits: 'الانحراف بيتحسب على الدفعة نفسها، والفلاج مش بيظهر غير لما الدفعة تبقى متجانسة في الطول (انحراف متوسط أقل من 25% من الوسيط) والسطر يبقى أطول من الوسيط 4 أضعاف على الأقل، لأن دفعة فيها كلمة واحدة وفقرة طويلة التشتت فيها هو طبيعة الداتا مش عيب. السطور القصيرة ليها قواعدها (أقل من 15 حرف، وكلمة واحدة). محتاج 5 أسطر على الأقل عشان الإحصاء يبقى له معنى. السطر اللي فيه كلمة واحدة في وضع الجمل مش حكم عليه: بيتحوّل لمراجعة بشرية من غير خصم، لأن كلمة واحدة مش كفاية للحكم على الجودة أو اللهجة أو المعنى. في وضع قائمة الكلمات (قاموس/مصطلحات) الكلمة الواحدة طبيعية ومش بتتحوّل لمراجعة.',
     weights: 'طول شاذ: minor (-6). سطر أقل من 15 حرف: minor (-6). كلمة واحدة في وضع الجمل: مراجعة بشرية (0 نقطة).'
   },
   {
