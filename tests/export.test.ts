@@ -60,7 +60,7 @@ describe('review patch', () => {
 describe('csv safety', () => {
   it('neutralises cells a spreadsheet would run as a formula', () => {
     expect(neutralizeFormula('=SUM(A1:A9)')).toBe("'=SUM(A1:A9)");
-    expect(neutralizeFormula('+201030624658')).toBe("'+201030624658");
+    expect(neutralizeFormula('+201000000000')).toBe("'+201000000000");
     expect(neutralizeFormula('@import')).toBe("'@import");
     expect(neutralizeFormula('-cmd|calc')).toBe("'-cmd|calc");
     expect(neutralizeFormula('\t=1+1')).toBe("'\t=1+1");

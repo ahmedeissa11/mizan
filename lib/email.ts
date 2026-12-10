@@ -3,7 +3,7 @@ import type { Transporter } from 'nodemailer';
 
 const BREVO_ENDPOINT = 'https://api.brevo.com/v3/smtp/email';
 
-export const MAIL_FROM_EMAIL = process.env.MAIL_FROM || 'aeissa869@gmail.com';
+export const MAIL_FROM_EMAIL = process.env.MAIL_FROM || 'owner@example.com';
 export const MAIL_FROM_NAME = process.env.MAIL_FROM_NAME || 'Mizan';
 export const APP_URL = (process.env.APP_URL || 'https://mizan-arabic-data-quality.vercel.app').replace(/\/$/, '');
 
