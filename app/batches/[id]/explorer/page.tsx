@@ -119,7 +119,7 @@ export default async function ExplorerPage({
             قبل المراجعة: <span className="metric text-white">{originalPass.toFixed(1)}%</span> قبول
           </span>
           <span>
-            بعد المراجعة: <span className="metric text-mint-400">{after.acceptance.toFixed(1)}%</span> قبول
+            بعد المراجعة: <span className="metric text-accent-400">{after.acceptance.toFixed(1)}%</span> قبول
           </span>
           <span>
             اتغيّر حكمه: <span className="metric text-white">{after.changed}</span> سطر
@@ -137,7 +137,7 @@ export default async function ExplorerPage({
             <Link
               key={tab.key}
               href={pageHref(base, { verdict: tab.key, check })}
-              className={`chip ${active ? 'border-mint-500/50 bg-mint-500/10 text-mint-400' : 'border-white/10 text-sand-300'}`}
+              className={`chip ${active ? 'border-accent-500/50 bg-accent-500/10 text-accent-400' : 'border-white/10 text-sand-300'}`}
             >
               {tab.label}
             </Link>

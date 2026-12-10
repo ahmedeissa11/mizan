@@ -118,7 +118,7 @@ export default async function BatchPage({
       <section className={`grid grid-cols-2 gap-3 lg:grid-cols-4 ${batch.statsState === 'recomputing' ? 'opacity-50' : ''}`}>
         <div className="card p-4">
           <p className="text-xs text-sand-500">نسبة النجاح</p>
-          <p className="num mt-1 text-2xl font-bold text-mint-400">{summary.passRate.toFixed(1)}%</p>
+          <p className="num mt-1 text-2xl font-bold text-accent-400">{summary.passRate.toFixed(1)}%</p>
           <p className="num mt-0.5 text-[11px] text-sand-500">
             {summary.pass} ناجح · {summary.review ?? 0} مراجعة · {summary.fail} راسب
           </p>
@@ -159,7 +159,7 @@ export default async function BatchPage({
                     <SeverityChip severity={reason.severity}>{severityLabel(reason.severity)}</SeverityChip>
                     <Link
                       href={pageHref(base, { verdict: 'all', check: reason.code })}
-                      className="text-[11px] text-sand-500 hover:text-mint-400"
+                      className="text-[11px] text-sand-500 hover:text-accent-400"
                       dir="ltr"
                     >
                       {reason.code}
@@ -168,7 +168,7 @@ export default async function BatchPage({
                       <a
                         key={sample}
                         href={`${pageHref(base, { page: pageOfIndex(sample) })}#row-${sample + 1}`}
-                        className="text-[11px] text-mint-400 hover:underline"
+                        className="text-[11px] text-accent-400 hover:underline"
                       >
                         سطر {sample + 1}
                       </a>
@@ -189,13 +189,13 @@ export default async function BatchPage({
                 <li key={item.check} className="flex items-center gap-2 text-xs">
                   <Link
                     href={pageHref(base, { verdict: 'all', check: item.check })}
-                    className="w-24 shrink-0 text-sand-400 hover:text-mint-400"
+                    className="w-24 shrink-0 text-sand-400 hover:text-accent-400"
                     title={item.check}
                   >
                     {checkLabel(item.check)}
                   </Link>
                   <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
-                    <span className="block h-full rounded-full bg-mint-500" style={{ width: `${share}%` }} />
+                    <span className="block h-full rounded-full bg-accent-500" style={{ width: `${share}%` }} />
                   </span>
                   <span className="num w-14 shrink-0 text-left text-sand-400">{item.flagged}</span>
                 </li>

@@ -281,7 +281,7 @@ export default async function OverviewPage() {
                         className="border-b border-white/[0.05] transition-colors duration-150 hover:bg-white/[0.03]"
                       >
                         <td className="px-4 py-2.5">
-                          <Link href={`/batches/${batch.id}`} className="font-medium text-white hover:text-mint-400">
+                          <Link href={`/batches/${batch.id}`} className="font-medium text-white hover:text-accent-400">
                             {batch.sourceName}
                           </Link>
                         </td>

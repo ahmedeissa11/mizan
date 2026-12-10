@@ -113,7 +113,7 @@ export function ApiPlayground() {
             onChange={(event) => setApiKey(event.target.value)}
             placeholder="mz_live_..."
             dir="ltr"
-            className="code mt-1.5 w-full rounded-lg border border-white/10 bg-ink-950 px-3 py-2 text-xs text-white outline-none focus:border-mint-500/50"
+            className="code mt-1.5 w-full rounded-lg border border-white/10 bg-ink-950 px-3 py-2 text-xs text-white outline-none focus:border-accent-500/50"
           />
           <label className="mt-3 block text-[11px] text-sand-500" htmlFor="playground-texts">
             السطور (سطر في كل سطر)
@@ -124,7 +124,7 @@ export function ApiPlayground() {
             onChange={(event) => setTexts(event.target.value)}
             rows={5}
             dir="auto"
-            className="mt-1.5 w-full rounded-lg border border-white/10 bg-ink-950 p-3 text-xs leading-6 text-white outline-none focus:border-mint-500/50"
+            className="mt-1.5 w-full rounded-lg border border-white/10 bg-ink-950 p-3 text-xs leading-6 text-white outline-none focus:border-accent-500/50"
           />
           <div className="mt-3 flex items-center gap-2">
             <button onClick={run} disabled={busy} className="btn-primary text-xs disabled:opacity-60">
@@ -147,7 +147,7 @@ export function ApiPlayground() {
           {batchId ? (
             <p className="mt-3 text-[11px] text-sand-400">
               التقرير الكامل:{' '}
-              <a href={`/batches/${batchId}`} className="text-mint-400 hover:underline">
+              <a href={`/batches/${batchId}`} className="text-accent-400 hover:underline">
                 /batches/{batchId}
               </a>
             </p>

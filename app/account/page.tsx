@@ -63,7 +63,7 @@ export default async function AccountPage() {
         </div>
         <div className="card col-span-2 p-4 sm:col-span-1">
           <p className="text-xs text-sand-500">متوسط النجاح</p>
-          <p className="num mt-1 text-2xl font-bold text-mint-400">
+          <p className="num mt-1 text-2xl font-bold text-accent-400">
             {ready.length ? `${(ready.reduce((sum, b) => sum + b.passRate, 0) / ready.length).toFixed(1)}%` : '—'}
           </p>
         </div>
@@ -76,7 +76,7 @@ export default async function AccountPage() {
         {batches.length === 0 ? (
           <p className="card p-5 text-sm text-sand-400">
             مفيش دفعات لسه.{' '}
-            <Link href="/" className="text-mint-400 hover:underline">
+            <Link href="/" className="text-accent-400 hover:underline">
               ابدأ بدفعة
             </Link>
           </p>
@@ -86,7 +86,7 @@ export default async function AccountPage() {
               <li key={batch.id}>
                 <Link
                   href={`/batches/${batch.id}`}
-                  className="card flex flex-wrap items-center justify-between gap-2 p-3.5 text-sm hover:border-mint-500/40"
+                  className="card flex flex-wrap items-center justify-between gap-2 p-3.5 text-sm hover:border-accent-500/40"
                 >
                   <span className="min-w-0 flex-1 truncate" dir="auto">
                     {batch.sourceName}

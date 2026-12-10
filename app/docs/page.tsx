@@ -20,7 +20,7 @@ export default function DocsPage() {
   return (
     <div className="space-y-8">
       <header className="space-y-3">
-        <span className="chip border-mint-500/30 bg-mint-500/10 text-mint-400">API v1</span>
+        <span className="chip border-accent-500/30 bg-accent-500/10 text-accent-400">API v1</span>
         <h1 className="text-2xl font-bold sm:text-3xl">توثيق ميزان API</h1>
         <p className="max-w-2xl text-sm leading-7 text-sand-300">
           نفس محرّك الفحص اللي في الموقع، من غير واجهة: بتبعت دفعة نصوص عربية، وبترجعلك درجة وسبب لكل سطر وتقرير للدفعة
@@ -40,7 +40,7 @@ export default function DocsPage() {
       <section className="space-y-3">
         <h2 className="text-lg font-bold">1. المفتاح</h2>
         <p className="text-sm leading-7 text-sand-300">
-          اعمل مفتاح من <Link href="/account" className="text-mint-400 hover:underline">صفحة حسابك</Link> (قسم «مفاتيح
+          اعمل مفتاح من <Link href="/account" className="text-accent-400 hover:underline">صفحة حسابك</Link> (قسم «مفاتيح
           API»). المفتاح بيظهر مرة واحدة، وبعدها بنحفظ الهاش بس، فلو ضاع اعمل واحد جديد والغي القديم. بتبعته في الهيدر:
         </p>
         <Code>{`Authorization: Bearer mz_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx`}</Code>

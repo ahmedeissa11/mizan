@@ -131,7 +131,7 @@ export function ProcessingView({ id, processed, total, status, error }: Props) {
         </p>
 
         {phase === 'processing' && (
-          <p className="num mt-2 text-xs text-mint-300">
+          <p className="num mt-2 text-xs text-accent-300">
             {shouldShowTimer(state.total)
               ? `فاضل ${durationWording(left)} من ${state.total.toLocaleString('en-US')} سطر`
               : `${state.total.toLocaleString('en-US')} سطر — ثواني معدودة`}
@@ -139,7 +139,7 @@ export function ProcessingView({ id, processed, total, status, error }: Props) {
         )}
 
         {phase === 'verifying' && verify && (
-          <p className="num mt-2 text-xs text-mint-300">
+          <p className="num mt-2 text-xs text-accent-300">
             فاضل {durationWording(Math.max(0, verify.remainingSeconds))} · اتحقق من{' '}
             {verify.verified.toLocaleString('en-US')} من {verify.total.toLocaleString('en-US')} سطر
             {verify.drift > 0 ? ` · اتصلّح ${verify.drift} سطر مش مطابق` : ''}
@@ -147,7 +147,7 @@ export function ProcessingView({ id, processed, total, status, error }: Props) {
         )}
 
         <div className="mt-5 h-2 overflow-hidden rounded-full bg-white/10">
-          <div className="h-full rounded-full bg-mint-500 transition-all" style={{ width: `${pct}%` }} />
+          <div className="h-full rounded-full bg-accent-500 transition-all" style={{ width: `${pct}%` }} />
         </div>
         <p className="num mt-2 text-xs text-sand-400">
           {phase === 'verifying' && verify

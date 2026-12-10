@@ -108,11 +108,11 @@ export function RowExplorer({
       <section className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <div className="card p-3">
           <p className="text-[11px] text-sand-500">نسبة النجاح</p>
-          <p className="num mt-1 text-xl font-bold text-mint-400">{summary.passRate}%</p>
+          <p className="num mt-1 text-xl font-bold text-accent-400">{summary.passRate}%</p>
         </div>
         <div className="card p-3">
           <p className="text-[11px] text-sand-500">عدّت</p>
-          <p className="num mt-1 text-xl font-bold text-mint-400">{summary.pass}</p>
+          <p className="num mt-1 text-xl font-bold text-accent-400">{summary.pass}</p>
         </div>
         <div className="card p-3">
           <p className="text-[11px] text-sand-500">مراجعة بشرية</p>
@@ -225,7 +225,7 @@ export function RowExplorer({
                     onChange={(event) => setDraft(event.target.value)}
                     rows={3}
                     dir="auto"
-                    className="w-full rounded-lg border border-white/10 bg-ink-950 p-2 text-xs leading-6 text-white outline-none focus:border-mint-500/50"
+                    className="w-full rounded-lg border border-white/10 bg-ink-950 p-2 text-xs leading-6 text-white outline-none focus:border-accent-500/50"
                   />
                   <div className="flex gap-2">
                     <button

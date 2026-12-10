@@ -76,7 +76,7 @@ export function ApiKeys() {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="اسم المفتاح (مثال: production)"
-          className="flex-1 rounded-lg border border-white/10 bg-ink-900 p-2.5 text-sm outline-none focus:border-mint-500/60"
+          className="flex-1 rounded-lg border border-white/10 bg-ink-900 p-2.5 text-sm outline-none focus:border-accent-500/60"
           dir="auto"
         />
         <button onClick={create} disabled={busy} className="btn-primary text-xs disabled:opacity-60">

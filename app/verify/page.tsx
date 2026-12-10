@@ -48,7 +48,7 @@ export default function VerifyPage() {
           {!missingToken && (
             <p className="text-xs text-sand-400">
               تقدر تطلب رابط جديد من{' '}
-              <Link href="/account" className="text-mint-400 hover:underline">
+              <Link href="/account" className="text-accent-400 hover:underline">
                 صفحة حسابك
               </Link>
               .

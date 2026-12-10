@@ -26,7 +26,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 sm:px-6">
           <header className="glass-bar sticky top-0 z-30 -mx-4 mb-4 flex items-center justify-between gap-4 border-b border-white/[0.08] px-4 py-3 sm:-mx-6 sm:px-6">
             <Link href="/" className="flex items-center gap-2.5">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-mint-500 text-lg font-bold text-ink-950">
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-accent-500 text-lg font-bold text-ink-950">
                 م
               </span>
               <span className="flex flex-col leading-tight">

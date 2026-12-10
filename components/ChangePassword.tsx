@@ -50,7 +50,7 @@ export function ChangePassword() {
             value={current}
             onChange={(e) => setCurrent(e.target.value)}
             placeholder="الباسورد الحالي"
-            className="w-full rounded-lg border border-white/10 bg-ink-900 p-2.5 text-sm outline-none focus:border-mint-500/60"
+            className="w-full rounded-lg border border-white/10 bg-ink-900 p-2.5 text-sm outline-none focus:border-accent-500/60"
             dir="ltr"
           />
           <input
@@ -60,7 +60,7 @@ export function ChangePassword() {
             value={next}
             onChange={(e) => setNext(e.target.value)}
             placeholder="الباسورد الجديد (8 حروف على الأقل)"
-            className="w-full rounded-lg border border-white/10 bg-ink-900 p-2.5 text-sm outline-none focus:border-mint-500/60"
+            className="w-full rounded-lg border border-white/10 bg-ink-900 p-2.5 text-sm outline-none focus:border-accent-500/60"
             dir="ltr"
           />
           {error && <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">{error}</p>}

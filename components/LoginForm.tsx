@@ -65,7 +65,7 @@ export function LoginForm({ emailFlows }: { emailFlows: boolean }) {
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-white/10 bg-ink-900 p-2.5 text-sm text-sand-100 outline-none focus:border-mint-500/60"
+              className="mt-1 w-full rounded-lg border border-white/10 bg-ink-900 p-2.5 text-sm text-sand-100 outline-none focus:border-accent-500/60"
               dir="auto"
             />
           </label>
@@ -77,7 +77,7 @@ export function LoginForm({ emailFlows }: { emailFlows: boolean }) {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-white/10 bg-ink-900 p-2.5 text-sm text-sand-100 outline-none focus:border-mint-500/60"
+            className="mt-1 w-full rounded-lg border border-white/10 bg-ink-900 p-2.5 text-sm text-sand-100 outline-none focus:border-accent-500/60"
             dir="ltr"
           />
         </label>
@@ -89,7 +89,7 @@ export function LoginForm({ emailFlows }: { emailFlows: boolean }) {
             minLength={8}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-white/10 bg-ink-900 p-2.5 text-sm text-sand-100 outline-none focus:border-mint-500/60"
+            className="mt-1 w-full rounded-lg border border-white/10 bg-ink-900 p-2.5 text-sm text-sand-100 outline-none focus:border-accent-500/60"
             dir="ltr"
           />
         </label>
@@ -101,7 +101,7 @@ export function LoginForm({ emailFlows }: { emailFlows: boolean }) {
         </button>
         {emailFlows && mode === 'login' && (
           <p className="text-center text-[11px]">
-            <Link href="/forgot" className="text-mint-400 hover:underline">
+            <Link href="/forgot" className="text-accent-400 hover:underline">
               نسيت الباسورد؟
             </Link>
           </p>
@@ -110,7 +110,7 @@ export function LoginForm({ emailFlows }: { emailFlows: boolean }) {
           {emailFlows
             ? 'بنبعتلك رابط تأكيد على إيميلك، والدفعات بتشتغل حتى قبل ما تأكده. الباسورد متخزن مشفّر (scrypt).'
             : 'استرجاع الباسورد بالإيميل مش متاح على النسخة دي، وتأكيد الإيميل كمان مش شغال. الباسورد متخزن مشفّر (scrypt)، وتقدر تغيّره في أي وقت من صفحة حسابك وانت داخل.'}{' '}
-          <Link href="/" className="text-mint-400 hover:underline">
+          <Link href="/" className="text-accent-400 hover:underline">
             رجوع
           </Link>
         </p>

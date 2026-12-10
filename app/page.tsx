@@ -120,7 +120,7 @@ export default function HomePage() {
       <ResumePending />
       <section className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
         <div className="space-y-5">
-          <span className="chip border-mint-500/30 bg-mint-500/10 text-mint-400">فحص حتمي بدون أي خدمة مدفوعة</span>
+          <span className="chip border-accent-500/30 bg-accent-500/10 text-accent-400">فحص حتمي بدون أي خدمة مدفوعة</span>
           <h1 className="text-3xl font-bold leading-snug sm:text-4xl">
             منصة ذكاء جودة للداتا العربية
           </h1>
@@ -177,17 +177,17 @@ export default function HomePage() {
         <h2 className="text-lg font-bold">إزاي بيشتغل</h2>
         <ol className="mt-4 grid gap-3 sm:grid-cols-3">
           <li className="rounded-xl border border-white/10 p-3.5">
-            <span className="num text-xs text-mint-400">1</span>
+            <span className="num text-xs text-accent-400">1</span>
             <p className="mt-1 text-sm font-semibold">ارفع الدفعة</p>
             <p className="mt-1 text-xs leading-6 text-sand-400">ملف CSV أو JSONL أو نصي لحد 20,000 سطر.</p>
           </li>
           <li className="rounded-xl border border-white/10 p-3.5">
-            <span className="num text-xs text-mint-400">2</span>
+            <span className="num text-xs text-accent-400">2</span>
             <p className="mt-1 text-sm font-semibold">بنفحص كل سطر</p>
             <p className="mt-1 text-xs leading-6 text-sand-400">ست فحوصات: ترميز، لهجة، تكرار، طول، بيانات شخصية، وألفاظ.</p>
           </li>
           <li className="rounded-xl border border-white/10 p-3.5">
-            <span className="num text-xs text-mint-400">3</span>
+            <span className="num text-xs text-accent-400">3</span>
             <p className="mt-1 text-sm font-semibold">تقرير قابل للتفسير</p>
             <p className="mt-1 text-xs leading-6 text-sand-400">درجة وحكم وسبب لكل سطر، وتصدير CSV/JSON، ونفس الحاجة من الـ API.</p>
           </li>
@@ -245,7 +245,7 @@ export default function HomePage() {
                 بيتفك الأول.
               </span>
               {textRowCount !== null && (
-                <span className="num mt-2 block text-xs text-mint-300">
+                <span className="num mt-2 block text-xs text-accent-300">
                   الملف فيه حوالي {textRowCount.toLocaleString('en-US')} سطر — الفحص {durationWording(estimateSeconds(textRowCount))}
                   {shouldShowTimer(textRowCount) ? '' : ' (بيخلص قبل ما تعدّ للعشرة)'}
                 </span>
@@ -272,7 +272,7 @@ export default function HomePage() {
           <ul className="grid gap-2 sm:grid-cols-2">
             {recent.map((item) => (
               <li key={item.id}>
-                <Link href={`/batches/${item.id}`} className="card flex items-center justify-between gap-3 p-3 text-sm hover:border-mint-500/40">
+                <Link href={`/batches/${item.id}`} className="card flex items-center justify-between gap-3 p-3 text-sm hover:border-accent-500/40">
                   <span className="truncate">{item.sourceName}</span>
                   <span className="num shrink-0 text-xs text-sand-400">
                     {item.status === 'processing' ? 'قيد المعالجة' : `${item.rowCount} سطر · ${item.passRate}% ناجح`}
