@@ -42,6 +42,38 @@ Live: https://mizan-arabic-data-quality.vercel.app
 - CSV and JSON export of the full result, plus a `scope=fail` CSV that contains only the failing rows.
 - Methodology page that states what each check measures and where it stops.
 
+## Measured quality
+
+The engine is measured against a hand-written answer key, not against its own output: 205 Arabic rows in eight
+categories (clean MSA, dialect, repetition, length, PII, profanity, mixed script, edge cases), each with the findings
+it should produce, written before any run. The full dataset, the scorer and the run history are in
+[`benchmark/v1/`](benchmark/v1/), and [`benchmark/v1/STATE.md`](benchmark/v1/STATE.md) records every round.
+
+Last run on the live site (one run, same 205 rows, batch deleted afterwards):
+
+| Measure | Result |
+| --- | --- |
+| Verdict agreement (pass / review / fail) | 98.4% (187/190 scored rows; 15 rows are marked ambiguous) |
+| Score agreement | 96.8% |
+| Exact finding-code agreement | 95.3% |
+| Dialect accuracy | 83.0% (132/159 clear rows) |
+| False positives / false negatives | 9 / 2 |
+
+Per check, on that run: `script` precision 0.93 and recall 1.0, `language` 1.0/1.0, `repetition` 0.90/1.0,
+`shape` 1.0/1.0, `pii` 0.85/1.0, `profanity` 1.0/1.0. Recall is 1.0 across the board: nothing that the answer key
+calls a real problem was missed. The remaining error is over-flagging.
+
+These are single-run figures, not averages. Two rows in the answer key are labelled differently from the engine on
+purpose and are documented rather than tuned away.
+
+## Tests
+
+```bash
+npm test        # 268 tests in 31 files: the check engine, scoring, tokens, pagination, auth throttle, email providers
+npx tsc --noEmit
+npm run build
+```
+
 ## Scoring
 
 `score = 100 - sum(points)` where points come from the severity of each finding:
@@ -54,7 +86,7 @@ when its score drops below 70.
 npm install
 cp .env.example .env.local      # or write DATABASE_URL yourself
 npm run dev                     # http://localhost:3000
-npm test                        # unit tests: checks, scoring, tokens, pagination, login throttle
+npm test                        # 268 tests: checks, scoring, tokens, pagination, login throttle, email providers
 npm run build && npm start
 ```
 
@@ -157,3 +189,7 @@ Published page: `/measurement/fleurs-ar-eg/`.
 - Email verification and password reset exist in code but are disabled on the live site (no transactional sender);
   password change while signed in is the only recovery path.
 - The report is paginated at 25 rows per page; there is no full-text search inside a batch yet.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).
