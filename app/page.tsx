@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ResumePending } from '@/components/ResumePending';
-import { durationWording, estimateSeconds, shouldShowTimer } from '@/lib/estimate';
+import { durationWording, estimateSeconds } from '@/lib/estimate';
 
 interface RecentItem {
   id: string;
@@ -247,7 +247,6 @@ export default function HomePage() {
               {textRowCount !== null && (
                 <span className="num mt-2 block text-xs text-accent-300">
                   الملف فيه حوالي {textRowCount.toLocaleString('en-US')} سطر — الفحص {durationWording(estimateSeconds(textRowCount))}
-                  {shouldShowTimer(textRowCount) ? '' : ' (بيخلص قبل ما تعدّ للعشرة)'}
                 </span>
               )}
             </div>
