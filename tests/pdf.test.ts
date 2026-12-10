@@ -9,7 +9,7 @@ const header = (bytes: Uint8Array) => Buffer.from(bytes.slice(0, 5)).toString('u
 
 describe('batch PDF report', () => {
   it('builds a multi-page Arabic report for the demo batch', async () => {
-    const result = analyzeBatch(SAMPLE_ROWS.map((text) => ({ text })), 'text', 'sample-batch-arabic.csv');
+    const result = analyzeBatch(SAMPLE_ROWS.map((text) => ({ text })), 'sample-batch-arabic.csv');
     const failures = result.rows.filter((row) => row.verdict === 'fail');
     expect(failures.length).toBeGreaterThan(0);
 
@@ -35,7 +35,6 @@ describe('batch PDF report', () => {
   it('produces a report when nothing failed', async () => {
     const result = analyzeBatch(
       [{ text: 'النهارده نزلت السوق الصبح وجبت طماطم وخيار وبطاطس، والأسعار كانت أرخص من الأسبوع اللي فات.' }],
-      'text',
       'clean.csv'
     );
     const failures = result.rows.filter((row) => row.verdict === 'fail');
@@ -54,7 +53,7 @@ describe('batch PDF report', () => {
   });
 
   it('caps how many failing rows it prints', async () => {
-    const result = analyzeBatch(SAMPLE_ROWS.map((text) => ({ text })), 'text', 'sample-batch-arabic.csv');
+    const result = analyzeBatch(SAMPLE_ROWS.map((text) => ({ text })), 'sample-batch-arabic.csv');
     const failures = result.rows.filter((row) => row.verdict === 'fail');
     const many = Array.from({ length: 200 }, (_, i) => ({ ...failures[i % failures.length], index: i }));
     const pdf = await buildBatchReport({

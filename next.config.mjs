@@ -31,7 +31,6 @@ const baseHeaders = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  devIndicators: false,
   reactStrictMode: true,
   poweredByHeader: false,
   serverExternalPackages: ['mpg123-decoder'],
@@ -40,7 +39,7 @@ const nextConfig = {
   experimental: { serverActions: { bodySizeLimit: '8mb' } },
   async headers() {
     return [
-      // Every page except the two that run Whisper gets the strict policy.
+      // Every page except /transcribe gets the strict policy.
       { source: '/((?!transcribe$).*)', headers: [{ key: 'Content-Security-Policy', value: buildCsp(false) }, ...baseHeaders] },
       // The home page transcribes audio for the speech comparison, and /transcribe does the
       // same for one file: both need the model and runtime downloads and a WASM worker.

@@ -52,7 +52,7 @@ export default function ForgotPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-[#E2DACA] bg-ink-900 p-2.5 text-sm text-sand-100 outline-none focus:border-mint-500/60"
+              className="mt-1 w-full rounded-lg border border-white/10 bg-ink-900 p-2.5 text-sm text-sand-100 outline-none focus:border-mint-500/60"
               dir="ltr"
             />
           </label>

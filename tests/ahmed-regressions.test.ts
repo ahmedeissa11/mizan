@@ -56,7 +56,7 @@ describe('export keeps every stored row', () => {
   ];
 
   it('writes one CSV line per stored row, minus the excluded ones', () => {
-    const result = analyzeBatch(rows.map((row) => ({ text: row.text })), 'text', 'ahmed.csv');
+    const result = analyzeBatch(rows.map((row) => ({ text: row.text })), 'ahmed.csv');
     const withFlags = result.rows.map((row, index) => ({
       ...row,
       excluded: Boolean(rows[index].excluded),
@@ -82,7 +82,6 @@ describe('a bare name is a hint, not a deduction', () => {
   it('keeps the finding visible but costs no points', () => {
     const result = analyzeBatch(
       [{ text: 'محمـد قال إن المشروع خلص خلاص والنتيجة كويسة جدا والفريق شكر بعضه' }],
-      'text',
       'names.csv'
     );
     const finding = result.rows[0].findings.find((f) => f.code === 'pii.person_name');
@@ -118,7 +117,6 @@ describe('cases from the 50-row answer key', () => {
   it('T001: a real given name is a zero-point hint, not a rejection', () => {
     const result = analyzeBatch(
       [{ text: 'مريم قالت إن المشروع خلص خلاص والنتيجة كويسة جدا والفريق شكر بعضه على الشغل' }],
-      'text',
       'names.csv'
     );
     const finding = result.rows[0].findings.find((f) => f.code === 'pii.person_name');
@@ -131,7 +129,7 @@ describe('cases from the 50-row answer key', () => {
     // Ahmed decided this on 9 Dec 2026: one word is not wrong, but it is not enough to
     // judge quality, dialect or meaning, so a human has to look at it. The score is
     // untouched (only the shape warning), and there is no extra penalty.
-    const short = analyzeBatch([{ text: 'أوك' }], 'text', 'shape.csv');
+    const short = analyzeBatch([{ text: 'أوك' }], 'shape.csv');
     expect(short.rows[0].findings.map((f) => f.code)).toContain('shape.too_short');
     expect(short.rows[0].score).toBe(94);
     expect(short.rows[0].verdict).toBe('review');
@@ -155,7 +153,6 @@ describe('the 50-row file: rows that got through', () => {
   it('T038: a two-word insult is caught', () => {
     const result = analyzeBatch(
       [{ text: 'يا ابن الكذا، هذا سطر تجريبي لاختبار قاموس الألفاظ غير اللائقة.' }],
-      'text',
       'prof.csv'
     );
     expect(result.rows[0].findings.map((f) => f.code)).toContain('profanity.insult');
@@ -164,15 +161,14 @@ describe('the 50-row file: rows that got through', () => {
   it('T042: a Gulf line is not called MSA', () => {
     const result = analyzeBatch(
       [{ text: 'شلونك يا خوي؟ اليوم بنراجع البيانات ونرتب الملفات قبل التسليم.' }],
-      'text',
       'gulf.csv'
     );
     expect(result.rows[0].metrics.dialect.lean).toBe('gulf');
   });
 
   it('T043 and T041 keep their dialect lean', () => {
-    const lev = analyzeBatch([{ text: 'كيفك يا زلمة؟ خلينا نراجع النتائج ونحكي عن الخطوة القادمة.' }], 'text', 'l.csv');
-    const egy = analyzeBatch([{ text: 'إزيك يا صاحبي؟ عامل إيه النهارده؟ خلينا نبدأ الشغل بدري.' }], 'text', 'e.csv');
+    const lev = analyzeBatch([{ text: 'كيفك يا زلمة؟ خلينا نراجع النتائج ونحكي عن الخطوة القادمة.' }], 'l.csv');
+    const egy = analyzeBatch([{ text: 'إزيك يا صاحبي؟ عامل إيه النهارده؟ خلينا نبدأ الشغل بدري.' }], 'e.csv');
     expect(lev.rows[0].metrics.dialect.lean).toBe('levantine');
     expect(egy.rows[0].metrics.dialect.lean).toBe('egyptian');
   });

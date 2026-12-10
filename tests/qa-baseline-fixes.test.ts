@@ -118,7 +118,7 @@ describe('shape.length_outlier fires only when the batch is comparable in length
     'لإنجازها، وكتبنا في النهاية توصية واضحة بضرورة مراجعة الأرقام مرة أخرى قبل الاعتماد النهائي.';
 
   it('flags a real outlier inside a homogeneous batch', () => {
-    const result = analyzeBatch([...normal, { text: longParagraph }], 'text', 'homogeneous.csv');
+    const result = analyzeBatch([...normal, { text: longParagraph }], 'homogeneous.csv');
     const flagged = result.rows.filter((row) => row.findings.some((f) => f.code === 'shape.length_outlier'));
     expect(flagged.map((row) => row.index)).toEqual([normal.length]);
   });
@@ -126,12 +126,12 @@ describe('shape.length_outlier fires only when the batch is comparable in length
   it('does not flag a long paragraph among one-word rows', () => {
     const mixed = ['كتاب', 'قلم', 'ورقة', 'مكتب', 'باب', 'شباك', 'كرسي', 'طاولة', 'مسطرة', 'منبه']
       .map((text) => ({ text }));
-    const result = analyzeBatch([...mixed, { text: longParagraph }], 'text', 'mixed.csv');
+    const result = analyzeBatch([...mixed, { text: longParagraph }], 'mixed.csv');
     expect(result.rows.every((row) => !row.findings.some((f) => f.code === 'shape.length_outlier'))).toBe(true);
   });
 
   it('never fails a row on its own', () => {
-    const result = analyzeBatch([...normal, { text: longParagraph }], 'text', 'homogeneous.csv');
+    const result = analyzeBatch([...normal, { text: longParagraph }], 'homogeneous.csv');
     const outlier = result.rows[normal.length];
     const flag = outlier.findings.find((f) => f.code === 'shape.length_outlier');
     expect(flag?.points).toBe(6);

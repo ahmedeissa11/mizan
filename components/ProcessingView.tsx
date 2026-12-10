@@ -146,7 +146,7 @@ export function ProcessingView({ id, processed, total, status, error }: Props) {
           </p>
         )}
 
-        <div className="mt-5 h-2 overflow-hidden rounded-full bg-[#E7DFCD]">
+        <div className="mt-5 h-2 overflow-hidden rounded-full bg-white/10">
           <div className="h-full rounded-full bg-mint-500 transition-all" style={{ width: `${pct}%` }} />
         </div>
         <p className="num mt-2 text-xs text-sand-400">

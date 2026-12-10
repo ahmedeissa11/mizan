@@ -27,8 +27,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
     const done = await setBatchMode(id, mode);
     if (!done.ok) {
-      const message = done.reason === 'audio' ? 'تغيير الوضع متاح للدفعات النصية بس.' : 'الدفعة مش موجودة.';
-      return NextResponse.json({ error: message }, { status: 400 });
+      return NextResponse.json({ error: 'الدفعة مش موجودة.' }, { status: 400 });
     }
     const after = await getBatchMeta(id);
     return NextResponse.json({

@@ -76,7 +76,7 @@ export function ApiKeys() {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="اسم المفتاح (مثال: production)"
-          className="flex-1 rounded-lg border border-[#E2DACA] bg-ink-900 p-2.5 text-sm outline-none focus:border-mint-500/60"
+          className="flex-1 rounded-lg border border-white/10 bg-ink-900 p-2.5 text-sm outline-none focus:border-mint-500/60"
           dir="auto"
         />
         <button onClick={create} disabled={busy} className="btn-primary text-xs disabled:opacity-60">
@@ -115,7 +115,7 @@ export function ApiKeys() {
       ) : (
         <ul className="space-y-2">
           {keys.map((key) => (
-            <li key={key.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2DACA] p-3 text-xs">
+            <li key={key.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 p-3 text-xs">
               <span className="min-w-0 flex-1 truncate">
                 {key.name}
                 <span className="mx-2 text-sand-500" dir="ltr">

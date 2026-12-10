@@ -21,7 +21,6 @@ CREATE TABLE IF NOT EXISTS batch_rows (
   verdict TEXT NOT NULL,
   findings JSONB NOT NULL,
   metrics JSONB NOT NULL,
-  audio_file TEXT,
   PRIMARY KEY (batch_id, idx)
 );
 CREATE INDEX IF NOT EXISTS batch_rows_batch_idx ON batch_rows(batch_id);

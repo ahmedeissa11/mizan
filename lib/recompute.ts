@@ -15,11 +15,8 @@ export interface RecomputedStats {
  * Batch statistics rebuilt from the current rows, in one pass, from scratch.
  * Nothing is added to the previous numbers, so a stale snapshot can never be
  * mixed with a fresh one: every recompute replaces the whole summary.
- *
- * A re-checked row contributes its new text result, but keeps its original
- * audio findings, because correcting a transcript does not re-measure the audio.
  */
-export function recomputeStats(rows: RowResult[], kind: 'text' | 'audio'): RecomputedStats {
+export function recomputeStats(rows: RowResult[]): RecomputedStats {
   const active = rows.filter((row) => !row.excluded);
   let changed = 0;
 
@@ -30,15 +27,12 @@ export function recomputeStats(rows: RowResult[], kind: 'text' | 'audio'): Recom
       ...row,
       score: current.score,
       verdict: current.verdict,
-      findings: [
-        ...current.findings.filter((finding) => finding.check !== 'audio'),
-        ...row.findings.filter((finding) => finding.check === 'audio')
-      ]
+      findings: current.findings
     };
   });
 
   return {
-    summary: summarize(effective, kind),
+    summary: summarize(effective),
     rows: effective.length,
     excluded: rows.length - active.length,
     changed

@@ -218,7 +218,7 @@ export function detectDialect(text: string): DialectSignal {
   if (topScore < 1.6 * secondScore) {
     lean = 'mixed';
     confidence = 0.3 + 0.3 * Math.min(1, total / 12);
-    note = 'فيه إشارات من أكتر من لهجة، فالسطر مخلوط ومينفعش يُنسب لصوت واحد.';
+    note = 'فيه إشارات من أكتر من لهجة، فالسطر مخلوط ومينفعش يُنسب لمتحدث واحد.';
   }
 
   confidence = Math.max(0.15, Math.min(0.95, confidence));

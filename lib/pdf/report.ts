@@ -9,7 +9,7 @@ import type { BatchSummary, RowResult, Severity } from '../types';
 export interface ReportInput {
   id: string;
   createdAt: string;
-  kind: 'text' | 'audio';
+  kind: 'text';
   sourceName: string;
   summary: BatchSummary;
   /** Rows that need review. Pass every failing row; the report caps what it prints. */
@@ -54,7 +54,6 @@ const CHECK_LABEL: Record<string, string> = {
   language: 'اللغة',
   repetition: 'التكرار',
   shape: 'شكل الدفعة',
-  audio: 'طول النص مقابل مدة الصوت',
   pii: 'بيانات شخصية',
   profanity: 'ألفاظ'
 };
@@ -76,13 +75,6 @@ const RECOMMENDATIONS: Record<string, string> = {
   'shape.length_outlier': 'راجع السطور الطويلة أو القصيرة الشاذة: غالبًا فيها قصّ أو دمج غلط.',
   'shape.empty': 'السطور الفاضية مالهاش لازمة في الداتا؛ شيلها قبل التسليم.',
   'shape.too_short': 'السطور القصيرة جدًا مش مفيدة للتدريب؛ شيلها أو كمّلها.',
-  'audio.unreadable': 'الملفات الصوتية دي مش مقروءة: أعد تصديرها WAV أو MP3 قبل الفحص.',
-  'audio.empty_transcript': 'السطور اللي الترانسكريبت بتاعها فاضي: اكتب النص أو اشيل الصوت.',
-  'audio.transcript_short': 'النص أقصر من الصوت: اسمع المقطع وكمّل اللي ناقص.',
-  'audio.transcript_long': 'النص أطول من الصوت: راجع إذا فيه كلام متكرر أو زيادة.',
-  'audio.mostly_silence': 'أغلب الصوت سكوت: اقصّ السكوت أو استبعد الملف.',
-  'audio.high_silence': 'نسبة السكوت عالية: راجع التسجيل قبل ما تعتمده.',
-  'audio.mismatch': 'عدم تطابق نص/صوت: اسمع المقطع وحدّث الترانسكريبت.',
   'pii.email': 'فيه بريد إلكتروني: امسحه أو استبدله بقيمة وهمية قبل المشاركة.',
   'pii.phone': 'فيه رقم موبايل: امسحه أو استبدله بقيمة وهمية قبل المشاركة.',
   'pii.national_id': 'فيه رقم قومي: لازم يتشال قبل أي مشاركة للداتا.',
@@ -265,7 +257,7 @@ export async function buildBatchReport(input: ReportInput): Promise<Uint8Array> 
   y -= 24;
   draw(page, clip(input.sourceName || 'دفعة', CONTENT_W - 10, (s) => measure(s, 11)), { y, size: 11, color: BODY });
   y -= 16;
-  const kindLabel = input.kind === 'audio' ? 'صوت وترانسكريبت' : 'نصوص';
+  const kindLabel = 'نصوص';
   draw(page, `${kindLabel} · ${formatDate(input.createdAt)}`, { y, size: 9, color: MUTED });
   y -= 20;
   hairline(page, y, M, PAGE.w - M, MINT);
@@ -370,33 +362,6 @@ export async function buildBatchReport(input: ReportInput): Promise<Uint8Array> 
     y -= 6;
   }
 
-  // ---- audio ------------------------------------------------------------
-  if (summary.audio) {
-    sectionTitle('الصوت: تلات نتايج منفصلة');
-    ensureSpace(24);
-    const parts = [
-      `سطور صوت: ${latin(summary.audio.rows)}`,
-      `اتقاس فيها السكوت: ${latin(summary.audio.measuredSilence)}`,
-      `اتعلّم عليها: ${latin(summary.audio.flagged)}`
-    ];
-    draw(page, parts.join('   ·   '), { y, size: 9.5, color: BODY });
-    y -= 18;
-    const layers = [
-      '١ · فحص النص: الفحوصات النصية على الترانسكريبت، ودي اللي بتتعاد لو النص اتصلح.',
-      '٢ · قياسات الصوت الأصلية: المدة ونسبة السكوت ومعدل العينة، مقاسة مرة واحدة على الملف وقت الرفع.',
-      '٣ · طول النص مقابل مدة الصوت: حرف/ثانية وكلمة/ثانية مقارنة بمدة الملف، محسوبة على النص الأصلي. تصحيح النص مش بيعيد قياس الصوت.'
-    ];
-    for (const layer of layers) {
-      const lines = wrap(layer, CONTENT_W - 12, 9);
-      ensureSpace(lines.length * 13 + 4);
-      lines.forEach((line, i) => {
-        draw(page, line, { y: y - i * 13, size: 9, color: BODY, right: PAGE.w - M - 6 });
-      });
-      y -= lines.length * 13 + 3;
-    }
-    y -= 8;
-  }
-
   // ---- recommendations --------------------------------------------------
   sectionTitle('التوصيات');
   const advice = summary.topReasons
@@ -424,7 +389,7 @@ export async function buildBatchReport(input: ReportInput): Promise<Uint8Array> 
   const limits = [
     'الفحوصات آلية بقواعد ثابتة: مفيش موديل لغوي ولا LLM بيحكم على المعنى أو الصحة.',
     'التقرير مش بيقيّم صحة الكلام ولا الأسلوب ولا ملاءمة المحتوى للاستخدام اللي انت عايزه.',
-    'في الصوت: التقرير بيقيس المدة ونسبة السكوت وعدد الحروف في الثانية، ومش بيعمل تعرّف صوتي (ASR) ولا بيقارن كلام بكلام. تصحيح الترانسكريبت بيعيد الفحص النصي بس، والصوت مش بيتقاس تاني.',
+    'التقرير بيتحقق من النص المكتوب بس: مفيش أي تحليل صوتي، ولا تفريغ، ولا مقارنة كلام مسموع بنص.',
     'اللهجة بتتوقّع من كلمات مفتاحية، والنتيجة إشارة تقريبية مش حكم نهائي.'
   ];
   for (const limit of limits) {

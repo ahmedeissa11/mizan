@@ -1,8 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { SPEECH_VERDICT_LABEL, type SpeechMetrics } from '@/lib/speech';
-import { pct } from '@/lib/wer';
 
 export interface ExplorerReason {
   code: string;
@@ -19,15 +17,6 @@ export interface ExplorerRow {
   reasons: ExplorerReason[];
   rescore: { score: number; verdict: string; reasons: ExplorerReason[] } | null;
   excluded: boolean;
-  /** Original audio measurements, when this row came from an audio file. */
-  audio: {
-    durationSec: number | null;
-    silenceRatio: number | null;
-    charsPerSecond: number | null;
-    speech?: SpeechMetrics;
-  } | null;
-  /** Alignment findings from the original check; a text correction never re-runs these. */
-  audioReasons: ExplorerReason[];
 }
 
 type Patch = {
@@ -154,7 +143,7 @@ export function RowExplorer({
 
         return (
           <article key={row.index} className={`card-solid overflow-hidden ${row.excluded ? 'opacity-60' : ''}`}>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2DACA] px-3 py-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] px-3 py-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="metric text-xs text-sand-400">#{row.index + 1}</span>
                 <span
@@ -178,7 +167,7 @@ export function RowExplorer({
                   )}
                 </span>
                 {fixed ? <span className="chip border-mint-500/40 text-mint-400">مصحّح</span> : null}
-                {row.excluded ? <span className="chip border-[#CFC3A8] text-sand-300">مستبعد</span> : null}
+                {row.excluded ? <span className="chip border-white/20 text-sand-300">مستبعد</span> : null}
               </div>
               <div className="flex flex-wrap gap-2">
                 {fixed ? (
@@ -214,36 +203,14 @@ export function RowExplorer({
                 {row.text}
               </p>
               {fixed && !isEditing ? (
-                <p className="rounded-lg border border-mint-500/25 bg-mint-500/[0.06] p-2 text-xs leading-6 text-sand-100" dir="auto">
+                <p className="rounded-lg border border-mint-500/25 bg-mint-500/[0.06] p-2 text-xs leading-6 text-white" dir="auto">
                   {row.correctedText}
                 </p>
-              ) : null}
-              {row.audio ? (
-                <div className="rounded-lg border border-[#E2DACA] bg-[#F7F2E6] p-2 text-[11px] leading-6 text-sand-300">
-                  <p className="font-bold text-sand-200">الصوت: تلات نتايج منفصلة</p>
-                  <p>١ · فحص النص: {fixed ? 'اتعاد على النص المصحّح فوق' : 'على النص الأصلي'}</p>
-                  <p className="num" dir="auto">
-                    ٢ · قياسات أصلية: {row.audio.durationSec === null ? 'مدة —' : `${row.audio.durationSec} ثانية`} ·{' '}
-                    {row.audio.silenceRatio === null ? 'سكوت —' : `سكوت ${Math.round(row.audio.silenceRatio * 100)}%`} ·{' '}
-                    {row.audio.charsPerSecond === null ? 'حرف/ث —' : `${row.audio.charsPerSecond} حرف/ثانية`} — من الملف
-                    وقت الرفع وماتغيرتش
-                  </p>
-                  <p className={fixed ? 'text-amber-300' : undefined}>
-                    ٣ · مطابقة الكلام بالنص:{' '}
-                    {row.audio.speech
-                      ? `${SPEECH_VERDICT_LABEL[row.audio.speech.verdict]}${
-                          row.audio.speech.wer === null ? '' : ` (${pct(row.audio.speech.wer)}% اختلاف كلمات)`
-                        }`
-                      : SPEECH_VERDICT_LABEL.unchecked}{' '}
-                    — محسوبة على النص الأصلي
-                    {fixed ? '، ومش معاد فحصها بعد تعديل النص' : ''}
-                  </p>
-                </div>
               ) : null}
               {reasons.length ? (
                 <div className="flex flex-wrap gap-1.5">
                   {reasons.map((reason) => (
-                    <span key={reason.code} className="chip border-[#E2DACA] text-sand-300">
+                    <span key={reason.code} className="chip border-white/10 text-sand-300">
                       {reason.label}
                     </span>
                   ))}
@@ -258,7 +225,7 @@ export function RowExplorer({
                     onChange={(event) => setDraft(event.target.value)}
                     rows={3}
                     dir="auto"
-                    className="w-full rounded-lg border border-[#E2DACA] bg-ink-950 p-2 text-xs leading-6 text-sand-100 outline-none focus:border-mint-500/50"
+                    className="w-full rounded-lg border border-white/10 bg-ink-950 p-2 text-xs leading-6 text-white outline-none focus:border-mint-500/50"
                   />
                   <div className="flex gap-2">
                     <button

@@ -151,7 +151,7 @@ function Tile({
   tone?: 'default' | 'good' | 'bad';
   delay?: number;
 }) {
-  const color = tone === 'good' ? 'text-mint-400' : tone === 'bad' ? 'text-red-400' : 'text-sand-100';
+  const color = tone === 'good' ? 'text-mint-400' : tone === 'bad' ? 'text-red-400' : 'text-white';
   return (
     <div className="card rise p-5" style={{ animationDelay: `${delay}ms` }}>
       <p className="text-[11px] text-sand-500">{label}</p>
@@ -168,7 +168,6 @@ export default async function OverviewPage() {
   if (user) {
     batches = await listBatchesByOwner(user.id, 24).catch(() => []);
   }
-
   const ready = batches.filter((batch) => batch.status === 'ready' && batch.summary);
   const stats = await reviewStats(ready.map((batch) => batch.id)).catch(() => new Map());
 
@@ -221,7 +220,7 @@ export default async function OverviewPage() {
       {ready.length === 0 ? (
         <div className="card p-8 text-center">
           <p className="text-sm font-semibold">لسه مفيش دفعات متفحصة</p>
-          <p className="mt-1.5 text-xs text-sand-400">ارفع دفعة، واللوحة هتتعبى لوحدها.</p>
+          <p className="mt-1.5 text-xs text-sand-400">ارفع دفعة أو افتح دفعة الديمو، واللوحة هتتعبى لوحدها.</p>
           <Link href="/" className="btn-primary mt-4 text-xs">
             ابدأ من الرئيسية
           </Link>
@@ -257,14 +256,14 @@ export default async function OverviewPage() {
           </div>
 
           <div className="card-solid rise overflow-hidden" style={{ animationDelay: '160ms' }}>
-            <div className="flex items-center justify-between border-b border-[#E2DACA] px-4 py-3">
+            <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-3">
               <p className="text-sm font-semibold">الدفعات</p>
               <p className="text-[11px] text-sand-500">الأحدث الأول</p>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead className="text-[11px] text-sand-400">
-                  <tr className="border-b border-[#E2DACA]">
+                  <tr className="border-b border-white/[0.06]">
                     <th className="px-4 py-2 text-right font-medium">الدفعة</th>
                     <th className="px-4 py-2 text-right font-medium">النوع</th>
                     <th className="px-4 py-2 text-right font-medium">التاريخ</th>
@@ -279,21 +278,21 @@ export default async function OverviewPage() {
                     return (
                       <tr
                         key={batch.id}
-                        className="border-b border-[#E2DACA] transition-colors duration-150 hover:bg-[#F5EFE1]"
+                        className="border-b border-white/[0.05] transition-colors duration-150 hover:bg-white/[0.03]"
                       >
                         <td className="px-4 py-2.5">
-                          <Link href={`/batches/${batch.id}`} className="font-medium text-sand-100 hover:text-mint-400">
+                          <Link href={`/batches/${batch.id}`} className="font-medium text-white hover:text-mint-400">
                             {batch.sourceName}
                           </Link>
                         </td>
-                        <td className="px-4 py-2.5 text-sand-300">{batch.kind === 'audio' ? 'صوت' : 'نصوص'}</td>
+                        <td className="px-4 py-2.5 text-sand-300">نصوص</td>
                         <td className="metric px-4 py-2.5 text-sand-300">
                           {new Date(batch.createdAt).toLocaleDateString('ar-EG-u-nu-latn', { dateStyle: 'medium' })}
                         </td>
                         <td className="metric px-4 py-2.5 text-sand-300">{fmt(batch.rowCount)}</td>
                         <td
                           className={`metric px-4 py-2.5 ${
-                            rate >= 90 ? 'text-mint-400' : rate < 70 ? 'text-red-400' : 'text-sand-100'
+                            rate >= 90 ? 'text-mint-400' : rate < 70 ? 'text-red-400' : 'text-white'
                           }`}
                         >
                           {pct(rate)}

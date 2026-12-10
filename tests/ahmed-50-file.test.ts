@@ -22,7 +22,7 @@ const texts = lines.map((line) => {
   const rest = line.slice(line.indexOf(',') + 1).trim();
   return rest.replace(/^"|"$/g, '').replace(/""/g, '"');
 });
-const result = analyzeBatch(texts.map((text) => ({ text })), 'text', 'ahmed-50.csv');
+const result = analyzeBatch(texts.map((text) => ({ text })), 'ahmed-50.csv');
 
 describe('the 50-row file from Ahmed', () => {
   it('reads every row', () => {

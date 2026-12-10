@@ -9,7 +9,7 @@ const sentence = 'ذهبت إلى المكتبة صباح اليوم لاستع�
 
 describe('a one-word row: review, not pass and not fail', () => {
   it('gives review in sentence mode with the exact reason, and no extra penalty', () => {
-    const result = analyzeBatch([{ text: 'تمام' }], 'text', 'words.csv');
+    const result = analyzeBatch([{ text: 'تمام' }], 'words.csv');
     const row = result.rows[0];
     expect(row.verdict).toBe('review');
     // Only the shape warning is deducted: the review flag itself costs nothing.
@@ -21,7 +21,7 @@ describe('a one-word row: review, not pass and not fail', () => {
   });
 
   it('does not flag the same word in word-list mode', () => {
-    const result = analyzeBatch([{ text: 'تمام' }], 'text', 'words.csv', 'words');
+    const result = analyzeBatch([{ text: 'تمام' }], 'words.csv', 'words');
     const row = result.rows[0];
     expect(row.findings.map((f) => f.code)).not.toContain('shape.single_token');
     expect(row.verdict).toBe('pass');
@@ -29,7 +29,7 @@ describe('a one-word row: review, not pass and not fail', () => {
   });
 
   it('leaves a normal sentence alone', () => {
-    const result = analyzeBatch([{ text: sentence }], 'text', 'sentences.csv');
+    const result = analyzeBatch([{ text: sentence }], 'sentences.csv');
     expect(result.rows[0].verdict).toBe('pass');
     expect(result.rows[0].score).toBe(100);
     expect(result.rows[0].findings.map((f) => f.code)).not.toContain('shape.single_token');
@@ -37,7 +37,7 @@ describe('a one-word row: review, not pass and not fail', () => {
 
   it('still fails a single word that breaks a hard rule', () => {
     // A blocking finding wins over review: one rude word is still a failure.
-    const result = analyzeBatch([{ text: 'كس' }], 'text', 'x.csv');
+    const result = analyzeBatch([{ text: 'كس' }], 'x.csv');
     expect(result.rows[0].verdict).toBe('fail');
   });
 });
@@ -64,14 +64,10 @@ describe('the batch mode is decided from the rows and can be changed', () => {
 });
 
 describe('three verdict states in the numbers and the export', () => {
-  const rows = analyzeBatch(
-    [{ text: sentence }, { text: 'تمام' }, { text: 'كس' }],
-    'text',
-    'mixed.csv'
-  ).rows;
+  const rows = analyzeBatch([{ text: sentence }, { text: 'تمام' }, { text: 'كس' }], 'mixed.csv').rows;
 
   it('counts review separately and never as a pass or a failure', () => {
-    const summary = summarize(rows, 'text');
+    const summary = summarize(rows);
     expect(summary.total).toBe(3);
     expect(summary.pass).toBe(1);
     expect(summary.review).toBe(1);

@@ -37,9 +37,8 @@ export function toExportRecord(row: RowResult): Record<string, unknown> {
     score: row.score,
     verdict: row.verdict,
     verdict_reason: verdictReason(row),
-    audio_file: row.audioFileName ?? '',
     corrected: row.correctedText ?? '',
-    recheck_scope: row.correctedText ? (row.metrics.audio ? 'text_only' : 'text') : '',
+    recheck_scope: row.correctedText ? 'text' : '',
     excluded: row.excluded ? 'yes' : '',
     rescored_verdict: row.rescoreVerdict ?? '',
     rescored_score: row.rescoreScore ?? '',
@@ -49,14 +48,12 @@ export function toExportRecord(row: RowResult): Record<string, unknown> {
     words: row.metrics.words,
     dialect_lean: row.metrics.dialect.lean,
     dialect_confidence: row.metrics.dialect.confidence,
-    chars_per_second: row.metrics.audio?.charsPerSecond ?? '',
-    silence_ratio: row.metrics.audio?.silenceRatio ?? '',
     text: row.text
   };
 }
 
 export const EXPORT_COLUMNS = [
-  'row', 'score', 'verdict', 'verdict_reason', 'audio_file', 'corrected', 'recheck_scope', 'excluded',
+  'row', 'score', 'verdict', 'verdict_reason', 'corrected', 'recheck_scope', 'excluded',
   'rescored_verdict', 'rescored_score', 'reasons', 'reason_details',
   'chars', 'words', 'dialect_lean', 'dialect_confidence', 'chars_per_second', 'silence_ratio', 'text'
 ];

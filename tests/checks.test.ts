@@ -183,14 +183,13 @@ describe('scoring and batch summary', () => {
         { text: 'الموقع بيتحملش بسرعةE والكاش مش شغال من امبارح' },
         { text: 'تمام' }
       ],
-      'text',
       'test.csv'
     );
     expect(batch.summary.total).toBe(3);
     expect(batch.summary.passRate).toBeGreaterThan(0);
     expect(batch.summary.topReasons[0].count).toBeGreaterThan(0);
     expect(batch.rows[1].verdict).toBe('fail');
-    const resummarized = summarize(batch.rows, 'text');
+    const resummarized = summarize(batch.rows);
     expect(resummarized.total).toBe(3);
   });
 });

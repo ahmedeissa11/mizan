@@ -27,15 +27,12 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     row: row.index + 1,
     score: row.score,
     verdict: row.verdict,
-    audio_file: row.audioFileName ?? '',
     reasons: row.findings.map((f) => f.code).join(' | '),
     reason_details: row.findings.map((f) => f.message).join(' | '),
     chars: row.metrics.chars,
     words: row.metrics.words,
     dialect_lean: row.metrics.dialect.lean,
     dialect_confidence: row.metrics.dialect.confidence,
-    chars_per_second: row.metrics.audio?.charsPerSecond ?? '',
-    silence_ratio: row.metrics.audio?.silenceRatio ?? '',
     text: row.text
   }));
 
@@ -47,8 +44,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   }
 
   const csv = toCsv(rows, [
-    'row', 'score', 'verdict', 'audio_file', 'reasons', 'reason_details',
-    'chars', 'words', 'dialect_lean', 'dialect_confidence', 'chars_per_second', 'silence_ratio', 'text'
+    'row', 'score', 'verdict', 'reasons', 'reason_details',
+    'chars', 'words', 'dialect_lean', 'dialect_confidence', 'text'
   ]);
   return withRateHeaders(
     new NextResponse(csv, {

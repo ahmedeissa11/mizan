@@ -48,7 +48,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const corrected = body.correctedText.trim().slice(0, MAX_LENGTH);
     if (corrected) {
       // Re-run the row checks on the corrected text so the row shows its new state.
-      const scored = buildRowResults([analyzeRow({ text: corrected }, 'text')])[0];
+      const scored = buildRowResults([analyzeRow({ text: corrected })])[0];
       rescore = { score: scored.score, verdict: scored.verdict, findings: scored.findings };
     } else {
       clearedRescore = true;
@@ -93,6 +93,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         },
     excluded: Boolean(row.excluded),
     statsState: 'recomputing',
-    note: batch.kind === 'audio' ? 'إعادة الفحص بتغطي فحوصات النص، مش قياسات الصوت.' : null
+    note: null
   });
 }

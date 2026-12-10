@@ -43,16 +43,16 @@ export function LoginForm({ emailFlows }: { emailFlows: boolean }) {
         </p>
       </div>
 
-      <div className="flex rounded-xl border border-[#E2DACA] p-1 text-xs">
+      <div className="flex rounded-xl border border-white/10 p-1 text-xs">
         <button
           onClick={() => setMode('login')}
-          className={`flex-1 rounded-lg px-3 py-1.5 ${mode === 'login' ? 'bg-[#E7DFCD] font-semibold' : 'text-sand-400'}`}
+          className={`flex-1 rounded-lg px-3 py-1.5 ${mode === 'login' ? 'bg-white/10 font-semibold' : 'text-sand-400'}`}
         >
           دخول
         </button>
         <button
           onClick={() => setMode('signup')}
-          className={`flex-1 rounded-lg px-3 py-1.5 ${mode === 'signup' ? 'bg-[#E7DFCD] font-semibold' : 'text-sand-400'}`}
+          className={`flex-1 rounded-lg px-3 py-1.5 ${mode === 'signup' ? 'bg-white/10 font-semibold' : 'text-sand-400'}`}
         >
           حساب جديد
         </button>
@@ -65,7 +65,7 @@ export function LoginForm({ emailFlows }: { emailFlows: boolean }) {
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-[#E2DACA] bg-ink-900 p-2.5 text-sm text-sand-100 outline-none focus:border-mint-500/60"
+              className="mt-1 w-full rounded-lg border border-white/10 bg-ink-900 p-2.5 text-sm text-sand-100 outline-none focus:border-mint-500/60"
               dir="auto"
             />
           </label>
@@ -77,7 +77,7 @@ export function LoginForm({ emailFlows }: { emailFlows: boolean }) {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-[#E2DACA] bg-ink-900 p-2.5 text-sm text-sand-100 outline-none focus:border-mint-500/60"
+            className="mt-1 w-full rounded-lg border border-white/10 bg-ink-900 p-2.5 text-sm text-sand-100 outline-none focus:border-mint-500/60"
             dir="ltr"
           />
         </label>
@@ -89,7 +89,7 @@ export function LoginForm({ emailFlows }: { emailFlows: boolean }) {
             minLength={8}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-[#E2DACA] bg-ink-900 p-2.5 text-sm text-sand-100 outline-none focus:border-mint-500/60"
+            className="mt-1 w-full rounded-lg border border-white/10 bg-ink-900 p-2.5 text-sm text-sand-100 outline-none focus:border-mint-500/60"
             dir="ltr"
           />
         </label>

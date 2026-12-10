@@ -11,15 +11,11 @@
     "db:init": "node scripts/init-db.mjs"
   },
   "dependencies": {
-    "@huggingface/transformers": "^4.3.2",
     "@pdf-lib/fontkit": "^1.1.1",
-    "@wasm-audio-decoders/flac": "^0.2.12",
     "arabic-persian-reshaper": "^1.0.1",
     "bidi-js": "^1.1.0",
-    "mpg123-decoder": "^1.0.3",
     "next": "15.5.29",
     "nodemailer": "^10.6.5",
-    "ogg-opus-decoder": "^1.7.5",
     "pdf-lib": "^1.17.1",
     "pg": "^8.16.3",
     "react": "19.3.1",

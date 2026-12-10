@@ -31,7 +31,7 @@ describe('PII with Arabic-Indic digits', () => {
 
 describe('empty rows', () => {
   it('fail an empty or whitespace-only text row', () => {
-    const r = analyzeBatch([{ text: '' }, { text: '   \n ' }, { text: 'أنا رايح الشغل دلوقتي وهرجع بدري' }], 'text', 't');
+    const r = analyzeBatch([{ text: '' }, { text: '   \n ' }, { text: 'أنا رايح الشغل دلوقتي وهرجع بدري' }], 't');
     expect(r.rows[0].verdict).toBe('fail');
     expect(r.rows[1].verdict).toBe('fail');
     expect(r.rows[0].findings.map((f) => f.code)).toContain('shape.empty');

@@ -25,7 +25,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   if (!full) return NextResponse.json({ error: 'الدفعة مش موجودة.' }, { status: 404 });
 
   const version = full.statsVersion;
-  const stats = recomputeStats(full.rows, full.kind);
+  const stats = recomputeStats(full.rows);
 
   const result = await getPool().query(
     `UPDATE batches

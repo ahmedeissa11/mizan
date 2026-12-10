@@ -14,7 +14,7 @@ export type BatchStatus = 'processing' | 'ready' | 'failed';
 export interface BatchRecord {
   id: string;
   createdAt: string;
-  kind: 'text' | 'audio';
+  kind: 'text';
   sourceName: string;
   rowCount: number;
   passCount: number;
@@ -60,7 +60,7 @@ function mapBatch(b: Record<string, unknown>): BatchRecord {
   return {
     id: String(b.id),
     createdAt: new Date(b.created_at as string).toISOString(),
-    kind: b.kind as 'text' | 'audio',
+    kind: 'text',
     sourceName: String(b.source_name),
     rowCount: Number(b.row_count),
     passCount: Number(b.pass_count),
@@ -84,7 +84,7 @@ function mapBatch(b: Record<string, unknown>): BatchRecord {
   };
 }
 
-/** Whole batch in one write. Used by the audio path. */
+/** Whole batch in one write. */
 /**
  * Brings a batch's stored statistics up to date when a review edit left them
  * marked stale. Used by readers that have no UI to show a processing state
@@ -93,7 +93,7 @@ function mapBatch(b: Record<string, unknown>): BatchRecord {
 export async function refreshBatchStats(id: string): Promise<boolean> {
   const full = await getBatch(id).catch(() => null);
   if (!full || full.statsState !== 'recomputing') return false;
-  const stats = recomputeStats(full.rows, full.kind);
+  const stats = recomputeStats(full.rows);
   const result = await getPool().query(
     `UPDATE batches
         SET summary = $2::jsonb, pass_count = $3, fail_count = $4, pass_rate = $5, row_count = $6,
@@ -141,7 +141,6 @@ export async function saveBatch(
       verdict: row.verdict,
       findings: row.findings,
       metrics: row.metrics,
-      audioFile: row.audioFileName ?? null
     })));
     await client.query('COMMIT');
   } catch (error) {
@@ -160,7 +159,6 @@ type RowInsert = {
   verdict: string;
   findings: Finding[];
   metrics: RowMetrics | Record<string, never>;
-  audioFile: string | null;
 };
 
 async function insertRows(client: { query: (sql: string, values?: unknown[]) => Promise<unknown> }, batchId: string, rows: RowInsert[]) {
@@ -168,10 +166,10 @@ async function insertRows(client: { query: (sql: string, values?: unknown[]) => 
   for (let start = 0; start < rows.length; start += step) {
     const slice = rows.slice(start, start + step);
     await client.query(
-      `INSERT INTO batch_rows (batch_id, idx, text, score, verdict, findings, metrics, audio_file)
-       SELECT $1, u.idx, u.text, u.score, u.verdict, u.findings::jsonb, u.metrics::jsonb, u.audio_file
-       FROM unnest($2::int[], $3::text[], $4::int[], $5::text[], $6::text[], $7::text[], $8::text[])
-         AS u(idx, text, score, verdict, findings, metrics, audio_file)
+      `INSERT INTO batch_rows (batch_id, idx, text, score, verdict, findings, metrics)
+       SELECT $1, u.idx, u.text, u.score, u.verdict, u.findings::jsonb, u.metrics::jsonb
+       FROM unnest($2::int[], $3::text[], $4::int[], $5::text[], $6::text[], $7::text[])
+         AS u(idx, text, score, verdict, findings, metrics)
        ON CONFLICT (batch_id, idx) DO NOTHING`,
       [
         batchId,
@@ -180,8 +178,7 @@ async function insertRows(client: { query: (sql: string, values?: unknown[]) => 
         slice.map((r) => r.score),
         slice.map((r) => r.verdict),
         slice.map((r) => JSON.stringify(r.findings)),
-        slice.map((r) => JSON.stringify(r.metrics)),
-        slice.map((r) => r.audioFile)
+        slice.map((r) => JSON.stringify(r.metrics))
       ]
     );
   }
@@ -215,7 +212,6 @@ export async function createTextJob(
       verdict: 'pending',
       findings: [],
       metrics: {},
-      audioFile: null
     })));
     await client.query('COMMIT');
   } catch (error) {
@@ -265,7 +261,7 @@ export async function getBatchRows(
   const { where, values } = rowFilter(batchId, query);
   const countRes = await pool.query(`SELECT count(*)::int AS total FROM batch_rows WHERE ${where}`, values);
   const rowsRes = await pool.query(
-    `SELECT idx, text, corrected_text, rescore_score, rescore_verdict, rescore_findings, excluded, score, verdict, findings, metrics, audio_file
+    `SELECT idx, text, corrected_text, rescore_score, rescore_verdict, rescore_findings, excluded, score, verdict, findings, metrics
      FROM batch_rows WHERE ${where} ORDER BY idx ASC LIMIT $${values.length + 1}::int OFFSET $${values.length + 2}::int`,
     [...values, query.limit, query.offset]
   );
@@ -281,7 +277,6 @@ export async function getBatchRows(
     verdict: r.verdict,
     findings: r.findings,
     metrics: r.metrics,
-    audioFileName: r.audio_file ?? undefined
   }));
   return { rows, total: Number(countRes.rows[0]?.total ?? 0) };
 }
@@ -290,7 +285,7 @@ export async function getBatch(id: string): Promise<BatchWithRows | null> {
   const meta = await getBatchMeta(id);
   if (!meta) return null;
   const rowsRes = await getPool().query(
-    `SELECT idx, text, corrected_text, rescore_score, rescore_verdict, rescore_findings, excluded, score, verdict, findings, metrics, audio_file
+    `SELECT idx, text, corrected_text, rescore_score, rescore_verdict, rescore_findings, excluded, score, verdict, findings, metrics
      FROM batch_rows WHERE batch_id = $1 AND verdict <> 'pending' ORDER BY idx ASC`,
     [id]
   );
@@ -306,7 +301,6 @@ export async function getBatch(id: string): Promise<BatchWithRows | null> {
     verdict: r.verdict,
     findings: r.findings,
     metrics: r.metrics,
-    audioFileName: r.audio_file ?? undefined
   }));
   return { ...meta, rows };
 }
@@ -320,7 +314,7 @@ export async function runChunk(batchId: string): Promise<ChunkResult> {
   }
 
   const pending = await getPool().query(
-    `SELECT idx, text, audio_file FROM batch_rows
+    `SELECT idx, text FROM batch_rows
      WHERE batch_id = $1 AND verdict = 'pending' ORDER BY idx ASC LIMIT $2`,
     [batchId, CHUNK_SIZE]
   );
@@ -332,7 +326,7 @@ export async function runChunk(batchId: string): Promise<ChunkResult> {
   }
 
   const results = pending.rows.map((row) => {
-    const core = analyzeRow({ text: row.text, fileName: row.audio_file ?? undefined }, meta.kind, meta.mode);
+    const core = analyzeRow({ text: row.text }, meta.mode);
     const scored = scoreRow(core.findings);
     return { idx: row.idx as number, score: scored.score, verdict: scored.verdict, findings: core.findings, metrics: core.metrics };
   });
@@ -404,7 +398,7 @@ export async function getBatchRowsForExport(id: string): Promise<{ meta: BatchRe
   const meta = await getBatchMeta(id);
   if (!meta) return null;
   const rowsRes = await getPool().query(
-    `SELECT idx, text, corrected_text, rescore_score, rescore_verdict, rescore_findings, excluded, score, verdict, findings, metrics, audio_file
+    `SELECT idx, text, corrected_text, rescore_score, rescore_verdict, rescore_findings, excluded, score, verdict, findings, metrics
      FROM batch_rows WHERE batch_id = $1 ORDER BY idx ASC`,
     [id]
   );
@@ -420,7 +414,6 @@ export async function getBatchRowsForExport(id: string): Promise<{ meta: BatchRe
     verdict: r.verdict,
     findings: r.findings,
     metrics: r.metrics,
-    audioFileName: r.audio_file ?? undefined
   }));
   return { meta, rows };
 }
@@ -430,21 +423,20 @@ export async function finalizeBatch(batchId: string): Promise<void> {
   const meta = await getBatchMeta(batchId);
   if (!meta) throw new Error('الدفعة مش موجودة.');
   const res = await getPool().query(
-    `SELECT idx, text, score, verdict, findings, metrics, audio_file
+    `SELECT idx, text, score, verdict, findings, metrics
      FROM batch_rows WHERE batch_id = $1 ORDER BY idx ASC`,
     [batchId]
   );
 
   const cores: RowCore[] = res.rows.map((r) => ({
     text: r.text,
-    fileName: r.audio_file ?? undefined,
     findings: r.findings,
     metrics: r.metrics
   }));
 
   const changed = applyBatchChecks(cores);
   const rows = buildRowResults(cores);
-  const summary = summarize(rows, meta.kind);
+  const summary = summarize(rows);
 
   if (changed.size > 0) {
     const picked = [...changed].sort((a, b) => a - b).map((i) => rows[i]).filter(Boolean);
@@ -484,22 +476,13 @@ export async function finalizeBatch(batchId: string): Promise<void> {
 export async function setBatchMode(
   batchId: string,
   mode: BatchMode
-): Promise<{ ok: boolean; reason?: 'missing' | 'audio' }> {
+): Promise<{ ok: boolean; reason?: 'missing' }> {
   await ensureSchema();
   const meta = await getBatchMeta(batchId);
   if (!meta) return { ok: false, reason: 'missing' };
-  // An audio row's findings include measurements taken from the file, so a mode switch
-  // (which only changes how a one-token text row is judged) is not offered for it.
-  if (meta.kind !== 'text') return { ok: false, reason: 'audio' };
-
   await getPool().query('UPDATE batches SET mode = $2 WHERE id = $1', [batchId, mode]);
   const res = await getPool().query('SELECT idx, text FROM batch_rows WHERE batch_id = $1 ORDER BY idx ASC', [batchId]);
-  const result = analyzeBatch(
-    res.rows.map((row) => ({ text: String(row.text) })),
-    'text',
-    meta.sourceName,
-    mode
-  );
+  const result = analyzeBatch(res.rows.map((row) => ({ text: String(row.text) })), meta.sourceName, mode);
   await getPool().query(
     `UPDATE batch_rows AS br
      SET score = u.score, verdict = u.verdict, findings = u.findings::jsonb, metrics = u.metrics::jsonb
@@ -645,7 +628,7 @@ export async function verifyChunk(batchId: string): Promise<VerifyProgress | nul
     );
     const fixes: { idx: number; score: number; verdict: string; findings: string }[] = [];
     for (const row of pending.rows) {
-      const core = analyzeRow({ text: String(row.text) }, meta.kind, meta.mode);
+      const core = analyzeRow({ text: String(row.text) }, meta.mode);
       const scored = scoreRow(core.findings);
       const stored = {
         score: Number(row.score),

@@ -20,9 +20,7 @@ export function scoreRow(findings: Finding[]): { score: number; verdict: Verdict
   // A row that passed every check but is a single word is not a pass and not a failure:
   // one word gives no context to judge quality, dialect or meaning, so it goes to a human.
   // The flag itself costs nothing, so the score is unchanged.
-  // A speech comparison the model could not call (its own error band) is not a pass and not a
-  // failure: a human has to listen or read. Same rule as the one-word row.
-  const needsContext = findings.some((f) => f.code === 'shape.single_token' || f.code === 'audio.speech_uncertain');
+  const needsContext = findings.some((f) => f.code === 'shape.single_token');
   return { score, verdict: needsContext ? 'review' : 'pass' };
 }
 
@@ -43,16 +41,6 @@ export const REASON_LABELS: Record<string, string> = {
   'shape.too_short': 'سطر قصير جدًا',
   'shape.empty': 'سطر فاضي',
   'shape.single_token': 'كلمة واحدة (سياق مش كافي)',
-  'audio.unreadable': 'صوت غير مقروء',
-  'audio.empty_transcript': 'ترانسكريبت فاضي',
-  'audio.transcript_short': 'النص أقصر من الصوت',
-  'audio.transcript_long': 'النص أطول من الصوت',
-  'audio.mostly_silence': 'أغلب الصوت سكوت',
-  'audio.high_silence': 'سكوت عالي',
-  'audio.mismatch': 'تعارض طول النص مع الصوت',
-  'audio.speech_mismatch': 'الكلام مش مطابق للنص',
-  'audio.speech_uncertain': 'مطابقة الكلام محتاجة مراجعة',
-  'audio.speech_unchecked': 'مطابقة الكلام مش متحققة',
   'pii.email': 'بريد إلكتروني',
   'pii.phone': 'رقم موبايل',
   'pii.national_id': 'رقم قومي',
@@ -68,7 +56,7 @@ export function reasonLabel(code: string): string {
   return REASON_LABELS[code] || code;
 }
 
-export function summarize(rows: RowResult[], kind: 'text' | 'audio'): BatchSummary {
+export function summarize(rows: RowResult[]): BatchSummary {
   const total = rows.length;
   const pass = rows.filter((r) => r.verdict === 'pass').length;
   const review = rows.filter((r) => r.verdict === 'review').length;
@@ -104,7 +92,7 @@ export function summarize(rows: RowResult[], kind: 'text' | 'audio'): BatchSumma
     .slice(0, 10);
 
   const checks: { check: CheckId; flagged: number }[] = (
-    ['script', 'language', 'repetition', 'shape', 'audio', 'pii', 'profanity'] as CheckId[]
+    ['script', 'language', 'repetition', 'shape', 'pii', 'profanity'] as CheckId[]
   ).map((check) => ({
     check,
     flagged: rows.filter((r) => r.findings.some((f) => f.check === check)).length
@@ -118,23 +106,6 @@ export function summarize(rows: RowResult[], kind: 'text' | 'audio'): BatchSumma
     const lean = row.metrics.dialect.lean;
     dialectCounts.set(lean, (dialectCounts.get(lean) || 0) + 1);
   }
-
-  const audioRows = rows.filter((r) => r.metrics.audio);
-  const speechVerdicts = audioRows.map((r) => r.metrics.audio?.speech?.verdict ?? 'unchecked');
-  const audio = kind === 'audio'
-    ? {
-        rows: audioRows.length,
-        measuredSilence: audioRows.filter((r) => r.metrics.audio?.measured.silence).length,
-        flagged: audioRows.filter((r) => r.findings.some((f) => f.check === 'audio')).length,
-        speech: {
-          checked: speechVerdicts.filter((v) => v !== 'unchecked').length,
-          matched: speechVerdicts.filter((v) => v === 'match').length,
-          uncertain: speechVerdicts.filter((v) => v === 'uncertain').length,
-          mismatch: speechVerdicts.filter((v) => v === 'mismatch').length,
-          unchecked: speechVerdicts.filter((v) => v === 'unchecked').length
-        }
-      }
-    : null;
 
   return {
     total,
@@ -153,7 +124,6 @@ export function summarize(rows: RowResult[], kind: 'text' | 'audio'): BatchSumma
       max: lengths.length ? Math.max(...lengths) : 0
     },
     duplicates: { clusters: dupRows, rows: dupRows },
-    dialects: [...dialectCounts.entries()].map(([lean, count]) => ({ lean, rows: count })).sort((a, b) => b.rows - a.rows),
-    audio
+    dialects: [...dialectCounts.entries()].map(([lean, count]) => ({ lean, rows: count })).sort((a, b) => b.rows - a.rows)
   };
 }

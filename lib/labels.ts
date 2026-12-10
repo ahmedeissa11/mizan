@@ -32,7 +32,6 @@ const CHECK_LABELS: Record<string, string> = {
   language: 'اللغة واللهجة',
   repetition: 'التكرار والحشو',
   shape: 'الشكل والطول',
-  audio: 'طول النص / مدة الصوت',
   pii: 'البيانات الشخصية',
   profanity: 'الألفاظ'
 };
