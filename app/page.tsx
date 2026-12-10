@@ -106,20 +106,6 @@ export default function HomePage() {
     }
   }
 
-  async function openDemo() {
-    setBusy('demo');
-    setError(null);
-    try {
-      const res = await fetch('/api/demo');
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'الديمو مش جاهز.');
-      router.push(`/batches/${data.id}`);
-    } catch (err) {
-      setError((err as Error).message);
-      setBusy(null);
-    }
-  }
-
   async function submitText(event: React.FormEvent) {
     event.preventDefault();
     const file = textInput.current?.files?.[0];
@@ -201,14 +187,14 @@ export default function HomePage() {
             الحروف، اللهجة، التكرار، الشكل، البيانات الشخصية، وتطابق النص مع الصوت. النتيجة: درجة، حكم ناجح/راسب، وسبب
             واضح لكل خصم.
           </p>
-          <div className="flex flex-wrap gap-3">
-            <button onClick={openDemo} disabled={busy !== null} className="btn-primary disabled:opacity-60">
-              {busy === 'demo' ? 'بنجهّز الديمو…' : 'افتح دفعة الديمو (55 سطر)'}
-            </button>
-            <a href="#upload" className="btn-ghost">
+          <div className="flex flex-wrap items-center gap-3">
+            <a href="#upload" className="btn-primary">
               ارفع دفعتك
             </a>
-            <Link href="/methodology" className="btn-ghost">
+            <Link
+              href="/methodology"
+              className="text-sm text-sand-400 underline decoration-[#CFC3A8] underline-offset-4 hover:text-sand-100"
+            >
               إزاي بنحسب؟
             </Link>
           </div>
@@ -217,7 +203,7 @@ export default function HomePage() {
           <p className="mb-3 text-xs font-semibold text-sand-500">اللي بيتقاس في كل سطر</p>
           <ul className="grid grid-cols-2 gap-2 text-xs text-sand-300">
             {['سلامة الترميز', 'لهجة (مصري/خليجي/شامي/فصحى)', 'تكرار وحشو', 'أسطر شبه مكررة', 'طول شاذ', 'بيانات شخصية', 'ألفاظ خارج', 'نص ↔ صوت'].map((item) => (
-              <li key={item} className="rounded-lg border border-white/10 bg-white/[0.02] px-2.5 py-2">
+              <li key={item} className="rounded-lg border border-[#E2DACA] bg-[#F7F2E6] px-2.5 py-2">
                 {item}
               </li>
             ))}
@@ -252,17 +238,17 @@ export default function HomePage() {
       <section className="card p-5 sm:p-6">
         <h2 className="text-lg font-bold">إزاي بيشتغل</h2>
         <ol className="mt-4 grid gap-3 sm:grid-cols-3">
-          <li className="rounded-xl border border-white/10 p-3.5">
+          <li className="rounded-xl border border-[#E2DACA] p-3.5">
             <span className="num text-xs text-mint-400">1</span>
             <p className="mt-1 text-sm font-semibold">ارفع الدفعة</p>
             <p className="mt-1 text-xs leading-6 text-sand-400">CSV/JSONL لحد 20,000 سطر، أو ملفات صوت WAV/MP3/OGG/FLAC/M4A مع ترانسكريبتها.</p>
           </li>
-          <li className="rounded-xl border border-white/10 p-3.5">
+          <li className="rounded-xl border border-[#E2DACA] p-3.5">
             <span className="num text-xs text-mint-400">2</span>
             <p className="mt-1 text-sm font-semibold">بنفحص كل سطر</p>
             <p className="mt-1 text-xs leading-6 text-sand-400">سبع فحوصات حتمية: ترميز، لهجة، تكرار، طول، صوت، بيانات شخصية، وألفاظ.</p>
           </li>
-          <li className="rounded-xl border border-white/10 p-3.5">
+          <li className="rounded-xl border border-[#E2DACA] p-3.5">
             <span className="num text-xs text-mint-400">3</span>
             <p className="mt-1 text-sm font-semibold">تقرير قابل للتفسير</p>
             <p className="mt-1 text-xs leading-6 text-sand-400">درجة وحكم وسبب لكل سطر، وتصدير CSV/JSON، ونفس الحاجة من الـ API.</p>
@@ -276,31 +262,31 @@ export default function HomePage() {
       <section id="upload" className="card p-5 sm:p-6">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-bold">دفعة جديدة</h2>
-          <div className="flex rounded-xl border border-white/10 p-1 text-xs">
-            <button onClick={() => setMode('text')} className={`rounded-lg px-3 py-1.5 ${mode === 'text' ? 'bg-white/10 font-semibold' : 'text-sand-400'}`}>
+          <div className="flex rounded-xl border border-[#E2DACA] p-1 text-xs">
+            <button onClick={() => setMode('text')} className={`rounded-lg px-3 py-1.5 ${mode === 'text' ? 'bg-[#E7DFCD] font-semibold' : 'text-sand-400'}`}>
               نص (CSV / JSONL)
             </button>
-            <button onClick={() => setMode('audio')} className={`rounded-lg px-3 py-1.5 ${mode === 'audio' ? 'bg-white/10 font-semibold' : 'text-sand-400'}`}>
+            <button onClick={() => setMode('audio')} className={`rounded-lg px-3 py-1.5 ${mode === 'audio' ? 'bg-[#E7DFCD] font-semibold' : 'text-sand-400'}`}>
               صوت + ترانسكريبت
             </button>
           </div>
         </div>
 
         {!me && (
-          <div className="mb-4 rounded-xl border border-amber-400/30 bg-amber-400/[0.07] p-3.5">
-            <p className="text-sm font-bold text-amber-200">إنت مش مسجّل دخول</p>
-            <p className="mt-1 text-xs leading-6 text-amber-100/80">
+          <div className="mb-4 rounded-xl border border-[#E2DACA] bg-[#F7F2E6] p-3.5">
+            <p className="text-sm font-semibold">إنت مش مسجّل دخول</p>
+            <p className="mt-1 text-xs leading-6 text-sand-400">
               الدفعة هتتحفظ في المتصفح ده بس. لو مسحت بيانات المتصفح، أو فتحت من جهاز تاني، مش هتلاقيها.
             </p>
-            <Link href="/login" className="btn-primary mt-2.5 inline-block text-[11px]">
-              سجّل دخول واحتفظ بدفعاتك
+            <Link href="/login" className="mt-2 inline-block text-xs font-semibold text-mint-400 hover:underline">
+              سجّل دخول واحتفظ بدفعاتك ←
             </Link>
           </div>
         )}
 
         {mode === 'text' ? (
           <form onSubmit={submitText} className="space-y-4">
-            <div className="rounded-xl border border-dashed border-white/20 bg-white/[0.02] p-6 text-center">
+            <div className="rounded-xl border border-dashed border-[#CFC3A8] bg-[#F7F2E6] p-6 text-center">
               {/* No accept filter: iOS Files greys out a .csv it types as plain text when accept is narrow. */}
               <input
                 ref={textInput}
@@ -347,7 +333,7 @@ export default function HomePage() {
               بيتوصل بملف الترانسكريبت اللي بنفس الاسم.
             </p>
 
-            <label className="block cursor-pointer rounded-xl border border-dashed border-mint-500/40 bg-white/[0.02] p-6 text-center hover:border-mint-500/70">
+            <label className="block cursor-pointer rounded-xl border border-dashed border-mint-500/40 bg-[#F7F2E6] p-6 text-center hover:border-mint-500/70">
               <input
                 ref={folderInput}
                 type="file"
@@ -363,7 +349,7 @@ export default function HomePage() {
             </label>
 
             {pairInfo && (
-              <div className="rounded-xl border border-white/10 p-3 text-[11px] leading-6 text-sand-300">
+              <div className="rounded-xl border border-[#E2DACA] p-3 text-[11px] leading-6 text-sand-300">
                 <p className="font-semibold text-sand-200">
                   اتطابق {pairInfo.pairs.filter((pair) => pair.transcript).length} من {pairInfo.pairs.length} ملف صوت.
                 </p>
@@ -386,7 +372,7 @@ export default function HomePage() {
               </div>
             )}
 
-            <label className="block cursor-pointer rounded-xl border border-dashed border-white/20 bg-white/[0.02] p-4 text-center hover:border-mint-500/50">
+            <label className="block cursor-pointer rounded-xl border border-dashed border-[#CFC3A8] bg-[#F7F2E6] p-4 text-center hover:border-mint-500/50">
               <input ref={audioInput} type="file" multiple accept=".wav,.mp3,.ogg,.flac,.m4a,audio/wav,audio/mpeg,audio/ogg,audio/flac,audio/mp4" className="hidden" onChange={(e) => { setPairInfo(null); setAudioFiles(Array.from(e.target.files || [])); }} />
               <span className="block text-xs font-semibold">أو اختار ملفات صوت بس واكتب الترانسكريبت بنفسك</span>
               <span className="mt-1 block text-[11px] text-sand-500">
@@ -397,7 +383,7 @@ export default function HomePage() {
             {audioFiles.length > 0 && (
               <div className="space-y-2">
                 {audioFiles.map((file) => (
-                  <div key={file.name} className="rounded-xl border border-white/10 p-3">
+                  <div key={file.name} className="rounded-xl border border-[#E2DACA] p-3">
                     <p className="mb-2 text-xs font-semibold text-sand-300" dir="ltr">
                       {file.name} · {(file.size / 1024).toFixed(0)} KB
                     </p>
@@ -406,7 +392,7 @@ export default function HomePage() {
                       onChange={(e) => setTranscripts({ ...transcripts, [file.name]: e.target.value })}
                       rows={2}
                       placeholder="الترانسكريبت بتاع الملف ده"
-                      className="w-full rounded-lg border border-white/10 bg-ink-900 p-2 text-sm outline-none focus:border-mint-500/60"
+                      className="w-full rounded-lg border border-[#E2DACA] bg-ink-900 p-2 text-sm outline-none focus:border-mint-500/60"
                     />
                   </div>
                 ))}

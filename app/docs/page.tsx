@@ -6,7 +6,7 @@ export const metadata = {
   description: 'ميزان، منصة ذكاء جودة للداتا العربية: ابعت دفعة نصوص عربية واستلم تقرير جودة كامل بأرقام وأسباب لكل سطر.'
 };
 
-const CODE_BLOCK = 'overflow-x-auto rounded-xl border border-white/10 bg-ink-950 p-3 text-[11px] leading-6 text-sand-200';
+const CODE_BLOCK = 'overflow-x-auto rounded-xl border border-[#E2DACA] bg-ink-950 p-3 text-[11px] leading-6 text-sand-200';
 
 function Code({ children }: { children: string }) {
   return (
@@ -50,26 +50,26 @@ export default function DocsPage() {
         <h2 className="text-lg font-bold">2. نقاط النهاية</h2>
         <div className="card overflow-x-auto">
           <table className="w-full text-right text-xs">
-            <thead className="border-b border-white/10 text-sand-400">
+            <thead className="border-b border-[#E2DACA] text-sand-400">
               <tr>
                 <th className="p-3">الطلب</th>
                 <th className="p-3">الوصف</th>
               </tr>
             </thead>
             <tbody className="text-sand-200">
-              <tr className="border-b border-white/5">
+              <tr className="border-b border-[#EDE5D4]">
                 <td className="p-3 font-mono" dir="ltr">POST /api/v1/batches</td>
                 <td className="p-3">ينشئ دفعة ويعالج أول دفعة أسطر. بيرجع 202 و id.</td>
               </tr>
-              <tr className="border-b border-white/5">
+              <tr className="border-b border-[#EDE5D4]">
                 <td className="p-3 font-mono" dir="ltr">GET /api/v1/batches/:id</td>
                 <td className="p-3">حالة الدفعة + التقرير لما تخلص (قراءة بس).</td>
               </tr>
-              <tr className="border-t border-white/5">
+              <tr className="border-t border-[#EDE5D4]">
                 <td className="p-3 font-mono" dir="ltr">POST /api/v1/batches/:id/process</td>
                 <td className="p-3">بيقدّم المعالجة خطوة. كرره لحد ما status=ready.</td>
               </tr>
-              <tr className="border-b border-white/5">
+              <tr className="border-b border-[#EDE5D4]">
                 <td className="p-3 font-mono" dir="ltr">GET /api/v1/batches/:id/export?format=csv|json</td>
                 <td className="p-3">تنزيل كل الأسطر بدرجاتها وأسبابها.</td>
               </tr>
@@ -173,18 +173,18 @@ console.log(report.passRate, report.summary.topReasons);`}</Code>
         <h2 className="text-lg font-bold">7. الأخطاء</h2>
         <div className="card overflow-x-auto">
           <table className="w-full text-right text-xs">
-            <thead className="border-b border-white/10 text-sand-400">
+            <thead className="border-b border-[#E2DACA] text-sand-400">
               <tr>
                 <th className="p-3">الكود</th>
                 <th className="p-3">المعنى</th>
               </tr>
             </thead>
             <tbody className="text-sand-200">
-              <tr className="border-b border-white/5"><td className="p-3 font-mono" dir="ltr">401</td><td className="p-3">مفتاح ناقص أو ملغي.</td></tr>
-              <tr className="border-b border-white/5"><td className="p-3 font-mono" dir="ltr">400</td><td className="p-3">الـ body مش صالح أو مفيش أسطر.</td></tr>
-              <tr className="border-b border-white/5"><td className="p-3 font-mono" dir="ltr">404</td><td className="p-3">الدفعة مش موجودة أو مش على حسابك.</td></tr>
-              <tr className="border-b border-white/5"><td className="p-3 font-mono" dir="ltr">409</td><td className="p-3">الدفعة لسه بتتعالج (في الـ export).</td></tr>
-              <tr className="border-b border-white/5"><td className="p-3 font-mono" dir="ltr">413</td><td className="p-3">أكتر من 20,000 سطر.</td></tr>
+              <tr className="border-b border-[#EDE5D4]"><td className="p-3 font-mono" dir="ltr">401</td><td className="p-3">مفتاح ناقص أو ملغي.</td></tr>
+              <tr className="border-b border-[#EDE5D4]"><td className="p-3 font-mono" dir="ltr">400</td><td className="p-3">الـ body مش صالح أو مفيش أسطر.</td></tr>
+              <tr className="border-b border-[#EDE5D4]"><td className="p-3 font-mono" dir="ltr">404</td><td className="p-3">الدفعة مش موجودة أو مش على حسابك.</td></tr>
+              <tr className="border-b border-[#EDE5D4]"><td className="p-3 font-mono" dir="ltr">409</td><td className="p-3">الدفعة لسه بتتعالج (في الـ export).</td></tr>
+              <tr className="border-b border-[#EDE5D4]"><td className="p-3 font-mono" dir="ltr">413</td><td className="p-3">أكتر من 20,000 سطر.</td></tr>
               <tr><td className="p-3 font-mono" dir="ltr">429</td><td className="p-3">تعديت 60 طلب في الدقيقة.</td></tr>
             </tbody>
           </table>

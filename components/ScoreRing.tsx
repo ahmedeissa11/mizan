@@ -2,10 +2,10 @@ export function ScoreRing({ score, size = 56 }: { score: number; size?: number }
   const radius = (size - 8) / 2;
   const circumference = 2 * Math.PI * radius;
   const dash = (Math.max(0, Math.min(100, score)) / 100) * circumference;
-  const color = score >= 70 ? '#10B981' : score >= 40 ? '#F59E0B' : '#EF4444';
+  const color = score >= 70 ? '#0E6A4C' : score >= 40 ? '#B8842F' : '#A63A3A';
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true" className="shrink-0">
-      <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="rgba(255,255,255,0.10)" strokeWidth="4" />
+      <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="#E7DFCD" strokeWidth="4" />
       <circle
         cx={size / 2}
         cy={size / 2}
@@ -22,7 +22,7 @@ export function ScoreRing({ score, size = 56 }: { score: number; size?: number }
         y="50%"
         textAnchor="middle"
         dominantBaseline="central"
-        fill="#F5F7F6"
+        fill="#1B2421"
         fontSize={size * 0.32}
         fontWeight="700"
       >
@@ -45,7 +45,7 @@ export function VerdictBadge({ verdict }: { verdict: 'pass' | 'fail' | 'review' 
 const SEVERITY_STYLE: Record<string, string> = {
   critical: 'border-red-500/40 bg-red-500/10 text-red-300',
   major: 'border-amber-500/40 bg-amber-500/10 text-amber-300',
-  minor: 'border-white/15 bg-white/5 text-sand-300',
+  minor: 'border-[#DCD3BE] bg-[#F1EAD9] text-sand-300',
   info: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300'
 };
 

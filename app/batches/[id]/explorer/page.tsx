@@ -103,7 +103,7 @@ export default async function ExplorerPage({
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link href={`/batches/${batch.id}`} className="text-xs text-sand-500 hover:text-white">
+          <Link href={`/batches/${batch.id}`} className="text-xs text-sand-500 hover:text-sand-100">
             ← تقرير الدفعة
           </Link>
           <h1 className="mt-1 text-2xl font-bold">مستكشف البيانات</h1>
@@ -124,16 +124,16 @@ export default async function ExplorerPage({
       {after.changed || after.excluded ? (
         <div className="card flex flex-wrap items-center gap-x-5 gap-y-1 px-4 py-3 text-[11px] text-sand-300">
           <span>
-            قبل المراجعة: <span className="metric text-white">{originalPass.toFixed(1)}%</span> قبول
+            قبل المراجعة: <span className="metric text-sand-100">{originalPass.toFixed(1)}%</span> قبول
           </span>
           <span>
             بعد المراجعة: <span className="metric text-mint-400">{after.acceptance.toFixed(1)}%</span> قبول
           </span>
           <span>
-            اتغيّر حكمه: <span className="metric text-white">{after.changed}</span> سطر
+            اتغيّر حكمه: <span className="metric text-sand-100">{after.changed}</span> سطر
           </span>
           <span>
-            مستبعد: <span className="metric text-white">{after.excluded}</span> سطر
+            مستبعد: <span className="metric text-sand-100">{after.excluded}</span> سطر
           </span>
         </div>
       ) : null}
@@ -145,14 +145,14 @@ export default async function ExplorerPage({
             <Link
               key={tab.key}
               href={pageHref(base, { verdict: tab.key, check })}
-              className={`chip ${active ? 'border-mint-500/50 bg-mint-500/10 text-mint-400' : 'border-white/10 text-sand-300'}`}
+              className={`chip ${active ? 'border-mint-500/50 bg-mint-500/10 text-mint-400' : 'border-[#E2DACA] text-sand-300'}`}
             >
               {tab.label}
             </Link>
           );
         })}
         {check ? (
-          <Link href={pageHref(base, { verdict, check: null })} className="chip border-white/10 text-sand-300">
+          <Link href={pageHref(base, { verdict, check: null })} className="chip border-[#E2DACA] text-sand-300">
             فلتر: {reasonLabel(check)} ✕
           </Link>
         ) : null}

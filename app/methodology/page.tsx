@@ -19,13 +19,13 @@ export default function MethodologyPage() {
         <h2 className="text-sm font-bold">إزاي الدرجة بتتحسب</h2>
         <ul className="mt-3 space-y-2 text-sm leading-7 text-sand-300">
           <li>
-            كل سطر يبدأ من <span className="num font-semibold text-white">100</span>، وكل ملاحظة بتخصم وزن ثابت حسب خطورتها:
+            كل سطر يبدأ من <span className="num font-semibold text-sand-100">100</span>، وكل ملاحظة بتخصم وزن ثابت حسب خطورتها:
             critical <span className="num text-red-300">-40</span>، major <span className="num text-amber-300">-15</span>،
             minor <span className="num text-sand-300">-6</span>، وملاحظات استرشادية بدون خصم.
           </li>
           <li>
             الدرجة بتتوقف عند صفر كحد أدنى. الحكم «راسب» لو فيه أي ملاحظة critical أو major، أو لو الدرجة أقل من{' '}
-            <span className="num font-semibold text-white">{PASS_THRESHOLD}</span>.
+            <span className="num font-semibold text-sand-100">{PASS_THRESHOLD}</span>.
           </li>
           <li>الملاحظة الواحدة بتتحسب مرة واحدة لكل سطر حتى لو اتكررت، عشان سطر واحد ما يسحبش الدرجة لتحت أكتر من اللازم.</li>
           <li>فحوصات الدفعة (شبه المكرر، الطول الشاذ) بتتقاس على توزيع الدفعة نفسها، مش على عتبة ثابتة.</li>
@@ -41,7 +41,7 @@ export default function MethodologyPage() {
         <ul className="mt-3 space-y-2 text-sm leading-7 text-sand-300">
           {SCORE_BANDS.map((band) => (
             <li key={band.key}>
-              <span className="font-semibold text-white">{band.label}</span>{' '}
+              <span className="font-semibold text-sand-100">{band.label}</span>{' '}
               <span className="num text-sand-500">({band.min}+)</span> — {band.meaning}
             </li>
           ))}
@@ -113,16 +113,16 @@ export default function MethodologyPage() {
         </p>
         <ul className="mt-2 space-y-1 text-sm leading-7 text-sand-300">
           <li>
-            small: <span className="metric text-white">30.5%</span> كلمات غلط و
-            <span className="metric text-white">10.1%</span> حروف غلط
+            small: <span className="metric text-sand-100">30.5%</span> كلمات غلط و
+            <span className="metric text-sand-100">10.1%</span> حروف غلط
           </li>
           <li>
-            base: <span className="metric text-white">84.3%</span> كلمات غلط و
-            <span className="metric text-white">38.1%</span> حروف غلط — على نفس المقاطع، يعني مش صالح للاستخدام
+            base: <span className="metric text-sand-100">84.3%</span> كلمات غلط و
+            <span className="metric text-sand-100">38.1%</span> حروف غلط — على نفس المقاطع، يعني مش صالح للاستخدام
           </li>
           <li>
-            turbo (الافتراضي): <span className="metric text-white">12.4%</span> كلمات غلط و
-            <span className="metric text-white">4.2%</span> حروف غلط على 12 مقطع من نفس المجموعة — بس بنسخة q4 من
+            turbo (الافتراضي): <span className="metric text-sand-100">12.4%</span> كلمات غلط و
+            <span className="metric text-sand-100">4.2%</span> حروف غلط على 12 مقطع من نفس المجموعة — بس بنسخة q4 من
             الموديل، مش النسخة q8 اللي بتشتغل في المتصفح
           </li>
         </ul>

@@ -130,7 +130,7 @@ export default function TranscribePage() {
           <select
             value={model}
             onChange={(event) => setModel(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-white/10 bg-ink-900 p-2.5 text-sm text-sand-100 outline-none focus:border-mint-500/60"
+            className="mt-1 w-full rounded-lg border border-[#E2DACA] bg-ink-900 p-2.5 text-sm text-sand-100 outline-none focus:border-mint-500/60"
             dir="ltr"
           >
             {ASR_MODELS.map((item) => (
@@ -215,7 +215,7 @@ export default function TranscribePage() {
               readOnly
               rows={4}
               dir="auto"
-              className="mt-1 w-full rounded-xl border border-white/10 bg-white/[0.02] p-3 text-xs leading-6 text-sand-400"
+              className="mt-1 w-full rounded-xl border border-[#E2DACA] bg-[#F7F2E6] p-3 text-xs leading-6 text-sand-400"
             />
           </label>
 
@@ -226,7 +226,7 @@ export default function TranscribePage() {
               onChange={(event) => setCorrected(event.target.value)}
               rows={6}
               dir="auto"
-              className="mt-1 w-full rounded-xl border border-white/10 bg-ink-900 p-3 text-sm leading-7 text-sand-100 outline-none focus:border-mint-500/60"
+              className="mt-1 w-full rounded-xl border border-[#E2DACA] bg-ink-900 p-3 text-sm leading-7 text-sand-100 outline-none focus:border-mint-500/60"
             />
           </label>
           {edited && <p className="text-[11px] text-mint-400">عدّلت النص، والتصدير هيشيل النسختين.</p>}

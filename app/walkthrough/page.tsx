@@ -24,8 +24,8 @@ const STEPS = [
     n: '3',
     title: 'بتستلم تقرير بالأرقام',
     body:
-      'في الدفعة التجريبية: 78.2% نسبة نجاح، متوسط درجة 94.9 من 100، وأكتر أسباب الرسوب كانت أطوال شاذة عن الدفعة، وأسماء أشخاص محتملة، وأسطر شبه مكررة. كل سبب من دول جنبه عدد الأسطر وأرقامها، وتقدر تنزل النتيجة كلها CSV أو JSON.',
-    link: { href: '/batches/demo', label: 'افتح تقرير الدفعة التجريبية' }
+      'نسبة النجاح، متوسط الدرجة، وأكتر أسباب الرسوب في دفعتك — كل سبب جنبه عدد الأسطر وأرقامها، وتقدر تنزل النتيجة كلها CSV أو JSON.',
+    link: { href: '/#upload', label: 'ارفع دفعتك' }
   }
 ];
 
@@ -60,10 +60,10 @@ export default function WalkthroughPage() {
           نفس الشاشة دي بتفتح من غير حساب، وبتشتغل على الموبايل زي الديسكتوب من غير سكرول أفقي.
         </p>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/walkthrough/report.png" alt="تقرير الدفعة التجريبية على الديسكتوب" className="w-full rounded-xl border border-white/10" />
+        <img src="/walkthrough/report.png" alt="تقرير الدفعة التجريبية على الديسكتوب" className="w-full rounded-xl border border-[#E2DACA]" />
         <div className="grid gap-3 sm:grid-cols-[220px_1fr] sm:items-start">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/walkthrough/report-mobile.png" alt="تقرير الدفعة التجريبية على الموبايل" className="w-full rounded-xl border border-white/10 sm:w-[220px]" />
+          <img src="/walkthrough/report-mobile.png" alt="تقرير الدفعة التجريبية على الموبايل" className="w-full rounded-xl border border-[#E2DACA] sm:w-[220px]" />
           <div className="text-xs leading-7 text-sand-300">
             <p className="font-semibold text-sand-100">اللي بيتكرر في كل سطر:</p>
             <ul className="mt-1 space-y-1">
@@ -83,8 +83,8 @@ export default function WalkthroughPage() {
           اللي محتاجة مراجعة بشرية. ولو بتشتغل على pipeline، نفس الحاجة متاحة من الـ API بمفتاح من حسابك.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <Link href="/batches/demo" className="btn-primary text-xs">
-            افتح الدفعة التجريبية
+          <Link href="/#upload" className="btn-primary text-xs">
+            ارفع دفعتك
           </Link>
           <Link href="/docs" className="btn-ghost text-xs">
             توثيق الـ API

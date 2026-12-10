@@ -12,7 +12,7 @@ export function AudioLayers({ row }: { row: RowResult }) {
   const { text, measurements, alignment, rechecked } = layers;
 
   return (
-    <div className="mt-2 grid gap-2 rounded-xl border border-white/10 bg-white/[0.02] p-2.5 text-[11px] leading-6 sm:grid-cols-3">
+    <div className="mt-2 grid gap-2 rounded-xl border border-[#E2DACA] bg-[#F7F2E6] p-2.5 text-[11px] leading-6 sm:grid-cols-3">
       <div>
         <p className="font-bold text-sand-200">١ · {LAYER_COPY.textTitle}</p>
         <p className="num text-sand-400">

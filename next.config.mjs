@@ -31,6 +31,7 @@ const baseHeaders = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  devIndicators: false,
   reactStrictMode: true,
   poweredByHeader: false,
   serverExternalPackages: ['mpg123-decoder'],

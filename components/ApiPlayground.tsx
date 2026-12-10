@@ -113,7 +113,7 @@ export function ApiPlayground() {
             onChange={(event) => setApiKey(event.target.value)}
             placeholder="mz_live_..."
             dir="ltr"
-            className="code mt-1.5 w-full rounded-lg border border-white/10 bg-ink-950 px-3 py-2 text-xs text-white outline-none focus:border-mint-500/50"
+            className="code mt-1.5 w-full rounded-lg border border-[#E2DACA] bg-ink-950 px-3 py-2 text-xs text-sand-100 outline-none focus:border-mint-500/50"
           />
           <label className="mt-3 block text-[11px] text-sand-500" htmlFor="playground-texts">
             السطور (سطر في كل سطر)
@@ -124,7 +124,7 @@ export function ApiPlayground() {
             onChange={(event) => setTexts(event.target.value)}
             rows={5}
             dir="auto"
-            className="mt-1.5 w-full rounded-lg border border-white/10 bg-ink-950 p-3 text-xs leading-6 text-white outline-none focus:border-mint-500/50"
+            className="mt-1.5 w-full rounded-lg border border-[#E2DACA] bg-ink-950 p-3 text-xs leading-6 text-sand-100 outline-none focus:border-mint-500/50"
           />
           <div className="mt-3 flex items-center gap-2">
             <button onClick={run} disabled={busy} className="btn-primary text-xs disabled:opacity-60">
@@ -156,11 +156,11 @@ export function ApiPlayground() {
 
         <div className="card p-4">
           <p className="text-[11px] text-sand-500">نفس الطلب من التيرمنال</p>
-          <pre className="code mt-1.5 overflow-x-auto rounded-lg border border-white/10 bg-ink-950 p-3 text-[11px] leading-6 text-sand-200" dir="ltr">
+          <pre className="code mt-1.5 overflow-x-auto rounded-lg border border-[#E2DACA] bg-ink-950 p-3 text-[11px] leading-6 text-sand-200" dir="ltr">
             <code>{curl}</code>
           </pre>
           <p className="mt-3 text-[11px] text-sand-500">آخر رد</p>
-          <pre className="code mt-1.5 max-h-72 overflow-auto rounded-lg border border-white/10 bg-ink-950 p-3 text-[11px] leading-6 text-sand-200" dir="ltr">
+          <pre className="code mt-1.5 max-h-72 overflow-auto rounded-lg border border-[#E2DACA] bg-ink-950 p-3 text-[11px] leading-6 text-sand-200" dir="ltr">
             <code>{payload ?? '// الرد بيظهر هنا'}</code>
           </pre>
         </div>

@@ -85,7 +85,7 @@ export default function FleursPage() {
             </thead>
             <tbody>
               {data.runs.map((run) => (
-                <tr key={run.model + run.quantization} className="border-t border-white/5">
+                <tr key={run.model + run.quantization} className="border-t border-[#EDE5D4]">
                   <td className="py-2" dir="ltr">
                     {run.model}
                   </td>
@@ -93,8 +93,8 @@ export default function FleursPage() {
                     {run.quantization}
                   </td>
                   <td className="num py-2">{run.clips}</td>
-                  <td className="metric py-2 text-white">{run.wer}%</td>
-                  <td className="metric py-2 text-white">{run.cer}%</td>
+                  <td className="metric py-2 text-sand-100">{run.wer}%</td>
+                  <td className="metric py-2 text-sand-100">{run.cer}%</td>
                   <td className="py-2 text-xs text-sand-500" dir="ltr">
                     {run.environment}
                   </td>
@@ -130,7 +130,7 @@ export default function FleursPage() {
             </thead>
             <tbody>
               {clips.map((clip, index) => (
-                <tr key={clip.file} className="border-t border-white/5 align-top">
+                <tr key={clip.file} className="border-t border-[#EDE5D4] align-top">
                   <td className="num py-2 text-sand-500">{index + 1}</td>
                   <td className="py-2 text-xs text-sand-500" dir="ltr">
                     {clip.file.replace('.wav', '')}

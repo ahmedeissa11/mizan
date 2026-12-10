@@ -57,7 +57,7 @@ export function BatchModeSwitch({ batchId, mode }: { batchId: string; mode: 'sen
               className={`chip ${
                 mode === option.key
                   ? 'border-mint-500/40 bg-mint-500/10 text-mint-400'
-                  : 'border-white/10 text-sand-300 hover:border-white/25'
+                  : 'border-[#E2DACA] text-sand-300 hover:border-[#E2DACA]'
               }`}
               title={option.hint}
             >

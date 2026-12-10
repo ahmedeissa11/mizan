@@ -4,79 +4,161 @@
 
 :root {
   --font-ar: 'IBM Plex Sans Arabic', 'Cairo', system-ui, -apple-system, sans-serif;
+  --paper: #F4EEE0;
+  --card: #FBF8F1;
+  --line: #E2DACA;
+  --ink: #1B2421;
+  --muted: #6C776F;
+  --green: #0E6A4C;
 }
 
 html {
   -webkit-text-size-adjust: 100%;
 }
 
-/* One calm dark surface with just enough depth for glass to read as glass.
-   No drifting haze, no second accent: legibility is the product. */
+/* Warm paper, one ink colour, one accent. Nothing glows. */
 body {
   font-family: var(--font-ar);
   background:
-    radial-gradient(900px 420px at 85% -8%, rgba(16, 185, 129, 0.07), transparent 70%),
-    radial-gradient(700px 380px at 5% 4%, rgba(16, 185, 129, 0.035), transparent 72%),
-    #080C11;
+    radial-gradient(1000px 520px at 92% -12%, rgba(14, 106, 76, 0.05), transparent 70%),
+    var(--paper);
   background-attachment: fixed;
-  color: #F5F7F6;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.7;
   min-height: 100vh;
   overflow-x: hidden;
 }
 
 @layer components {
-  /* Glass on the surface, never on the content: text inside stays fully opaque. */
   .card {
-    @apply rounded-2xl border border-white/[0.09];
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.022));
-    backdrop-filter: blur(16px) saturate(125%);
-    -webkit-backdrop-filter: blur(16px) saturate(125%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 18px 40px -28px rgba(0, 0, 0, 0.9);
+    @apply rounded-xl border;
+    border-color: var(--line);
+    background: var(--card);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
   }
-  /* Rows and panels that carry data get a near-solid backing so columns read cleanly. */
   .card-solid {
-    @apply rounded-2xl border border-white/[0.09];
-    background: #0B1117;
+    @apply rounded-xl border;
+    border-color: var(--line);
+    background: var(--card);
   }
-  /* Motion is short and purposeful: a surface reacting, nothing looping. */
   .card-hover {
     @apply transition-colors duration-150 ease-out;
   }
   .card-hover:hover {
-    border-color: rgba(255, 255, 255, 0.18);
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.035));
+    border-color: #CFC3A8;
+    background: #FFFCF5;
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors;
   }
   .btn-primary {
-    @apply btn bg-mint-500 text-ink-950 hover:bg-mint-400;
+    @apply btn;
+    background: var(--green);
+    color: #FBF8F1;
+  }
+  .btn-primary:hover {
+    background: #0B5A40;
   }
   .btn-ghost {
-    @apply btn border border-white/15 text-sand-100 hover:bg-white/5;
+    @apply btn border;
+    border-color: #DCD3BE;
+    background: #FDFBF6;
+    color: #26302B;
+  }
+  .btn-ghost:hover {
+    background: #F1EAD9;
+    border-color: #CFC3A8;
   }
   .chip {
-    @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium leading-none;
+    @apply inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium leading-none;
+    border-color: var(--line);
+    background: #F7F2E6;
+    color: #4C5A53;
   }
   .num {
     font-variant-numeric: tabular-nums;
     font-feature-settings: 'tnum';
   }
-  /* Figures in the Arabic face with tabular numerals: columns line up, and the
-     same face carries Arabic-Indic digits if a value ever needs them. */
   .metric {
     @apply num;
     font-family: var(--font-ar);
     font-variant-numeric: tabular-nums;
     letter-spacing: 0;
   }
+  /* Check ids read left-to-right inside an Arabic line without dragging it. */
   .code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    unicode-bidi: isolate;
+    font-size: 0.92em;
+    letter-spacing: -0.2px;
+  }
+  .code-inline {
+    @apply code;
+    display: inline-block;
+    direction: ltr;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: #F1EAD9;
+    color: #5E675F;
+    white-space: nowrap;
+  }
+  /* Report metric strip: one bordered row instead of four floating cards. */
+  .kpi-strip {
+    @apply overflow-hidden rounded-xl border;
+    border-color: var(--line);
+    background: var(--card);
+  }
+  .kpi {
+    @apply p-4;
+    border-inline-start: 1px solid var(--line);
+  }
+  .kpi:first-child {
+    border-inline-start: 0;
+  }
+  /* Reasons read as a ruled list, not as nested boxes. */
+  .reason-row {
+    @apply py-2.5;
+    border-bottom: 1px solid #EDE5D4;
+  }
+  .reason-row:last-child {
+    border-bottom: 0;
+  }
+  .checkrow {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr) 34px;
+    align-items: center;
+    gap: 10px;
+  }
+  /* A report row is a line in a table, not a card. */
+  .rowline {
+    border-bottom: 1px solid #E9E1CF;
+    padding: 14px 0;
+  }
+  .rowline:last-child {
+    border-bottom: 0;
+  }
+  @media (max-width: 1023px) {
+    .kpi:nth-child(odd) {
+      border-inline-start: 0;
+    }
+    .kpi:nth-child(n + 3) {
+      border-top: 1px solid var(--line);
+    }
+  }
+  @media (max-width: 640px) {
+    .checkrow {
+      grid-template-columns: minmax(0, 1fr) 40px;
+    }
+    .checkrow .checkbar {
+      grid-column: 1 / -1;
+      order: 3;
+    }
   }
 }
 
 ::selection {
-  background: rgba(16, 185, 129, 0.35);
+  background: rgba(14, 106, 76, 0.18);
 }
 
 @keyframes rise {
@@ -100,22 +182,18 @@ body {
   }
 }
 
-/* Glow belongs to the one thing you are on, not to everything on screen. */
 :focus-visible {
-  outline: 2px solid rgba(16, 185, 129, 0.7);
+  outline: 2px solid rgba(14, 106, 76, 0.55);
   outline-offset: 2px;
-  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.14);
   border-radius: 8px;
 }
 
-/* The header sits on the same glass as the cards, so it reads as one surface. */
 .glass-bar {
-  background: rgba(8, 12, 17, 0.72);
-  backdrop-filter: blur(18px) saturate(130%);
-  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  background: rgba(246, 240, 228, 0.97);
+  backdrop-filter: blur(10px) saturate(110%);
+  -webkit-backdrop-filter: blur(10px) saturate(110%);
 }
 
-/* The nav scrolls sideways on a phone instead of pushing the page wide. */
 .nav-scroll::-webkit-scrollbar {
   display: none;
 }

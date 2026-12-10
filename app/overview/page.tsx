@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { getCurrentUser } from '@/lib/auth';
-import { ensureDemoBatch, getBatchMeta, listBatchesByOwner, reviewStats, type BatchRecord } from '@/lib/repo';
+import { listBatchesByOwner, reviewStats, type BatchRecord } from '@/lib/repo';
 import { scoreBand } from '@/lib/scoreBands';
 
 export const dynamic = 'force-dynamic';
@@ -151,7 +151,7 @@ function Tile({
   tone?: 'default' | 'good' | 'bad';
   delay?: number;
 }) {
-  const color = tone === 'good' ? 'text-mint-400' : tone === 'bad' ? 'text-red-400' : 'text-white';
+  const color = tone === 'good' ? 'text-mint-400' : tone === 'bad' ? 'text-red-400' : 'text-sand-100';
   return (
     <div className="card rise p-5" style={{ animationDelay: `${delay}ms` }}>
       <p className="text-[11px] text-sand-500">{label}</p>
@@ -167,13 +167,6 @@ export default async function OverviewPage() {
   let batches: BatchRecord[] = [];
   if (user) {
     batches = await listBatchesByOwner(user.id, 24).catch(() => []);
-  }
-  if (!batches.length) {
-    const demoId = await ensureDemoBatch().catch(() => null);
-    if (demoId) {
-      const demo = await getBatchMeta(demoId).catch(() => null);
-      if (demo) batches = [demo];
-    }
   }
 
   const ready = batches.filter((batch) => batch.status === 'ready' && batch.summary);
@@ -264,14 +257,14 @@ export default async function OverviewPage() {
           </div>
 
           <div className="card-solid rise overflow-hidden" style={{ animationDelay: '160ms' }}>
-            <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-3">
+            <div className="flex items-center justify-between border-b border-[#E2DACA] px-4 py-3">
               <p className="text-sm font-semibold">الدفعات</p>
               <p className="text-[11px] text-sand-500">الأحدث الأول</p>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead className="text-[11px] text-sand-400">
-                  <tr className="border-b border-white/[0.06]">
+                  <tr className="border-b border-[#E2DACA]">
                     <th className="px-4 py-2 text-right font-medium">الدفعة</th>
                     <th className="px-4 py-2 text-right font-medium">النوع</th>
                     <th className="px-4 py-2 text-right font-medium">التاريخ</th>
@@ -286,10 +279,10 @@ export default async function OverviewPage() {
                     return (
                       <tr
                         key={batch.id}
-                        className="border-b border-white/[0.05] transition-colors duration-150 hover:bg-white/[0.03]"
+                        className="border-b border-[#E2DACA] transition-colors duration-150 hover:bg-[#F5EFE1]"
                       >
                         <td className="px-4 py-2.5">
-                          <Link href={`/batches/${batch.id}`} className="font-medium text-white hover:text-mint-400">
+                          <Link href={`/batches/${batch.id}`} className="font-medium text-sand-100 hover:text-mint-400">
                             {batch.sourceName}
                           </Link>
                         </td>
@@ -300,7 +293,7 @@ export default async function OverviewPage() {
                         <td className="metric px-4 py-2.5 text-sand-300">{fmt(batch.rowCount)}</td>
                         <td
                           className={`metric px-4 py-2.5 ${
-                            rate >= 90 ? 'text-mint-400' : rate < 70 ? 'text-red-400' : 'text-white'
+                            rate >= 90 ? 'text-mint-400' : rate < 70 ? 'text-red-400' : 'text-sand-100'
                           }`}
                         >
                           {pct(rate)}
