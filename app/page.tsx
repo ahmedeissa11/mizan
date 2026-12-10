@@ -184,7 +184,7 @@ export default function HomePage() {
           </h1>
           <p className="max-w-xl text-sm leading-7 text-sand-300 sm:text-base">
             من الرَفْع للتقرير: ميزان بيقرا ملف CSV/JSONL أو مجموعة ملفات صوتية مع ترانسكريبتها، وبيفحص كل سطر — سلامة
-            الحروف، اللهجة، التكرار، الشكل، البيانات الشخصية، وتطابق النص مع الصوت. النتيجة: درجة، حكم ناجح/راسب، وسبب
+            الحروف، اللهجة، التكرار، الشكل، البيانات الشخصية، ومقارنة طول النص بمدة الصوت ونسبة السكوت. النتيجة: درجة، حكم ناجح/راسب، وسبب
             واضح لكل خصم.
           </p>
           <div className="flex flex-wrap items-center gap-3">
@@ -202,7 +202,7 @@ export default function HomePage() {
         <div className="card p-5">
           <p className="mb-3 text-xs font-semibold text-sand-500">اللي بيتقاس في كل سطر</p>
           <ul className="grid grid-cols-2 gap-2 text-xs text-sand-300">
-            {['سلامة الترميز', 'لهجة (مصري/خليجي/شامي/فصحى)', 'تكرار وحشو', 'أسطر شبه مكررة', 'طول شاذ', 'بيانات شخصية', 'ألفاظ خارج', 'نص ↔ صوت'].map((item) => (
+            {['سلامة الترميز', 'لهجة (مصري/خليجي/شامي/فصحى)', 'تكرار وحشو', 'أسطر شبه مكررة', 'طول شاذ', 'بيانات شخصية', 'ألفاظ خارج', 'طول النص مقابل مدة الصوت'].map((item) => (
               <li key={item} className="rounded-lg border border-[#E2DACA] bg-[#F7F2E6] px-2.5 py-2">
                 {item}
               </li>

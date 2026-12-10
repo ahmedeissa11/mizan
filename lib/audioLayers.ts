@@ -68,7 +68,7 @@ export function audioLayers(row: RowResult): AudioLayers | null {
 export const LAYER_COPY = {
   textTitle: 'فحص النص',
   measurementsTitle: 'قياسات الصوت الأصلية',
-  alignmentTitle: 'تطابق النص مع الصوت',
+  alignmentTitle: 'طول النص مقابل مدة الصوت',
   measurementsNote: 'مقاسة على الملف الأصلي وقت الرفع، وبتفضل زي ما هي مهما اتصلح النص.',
   alignmentOriginal: 'محسوب على النص الأصلي والصوت الأصلي.',
   alignmentStale: 'النص اتصلح بعد القياس، فالتطابق ده لسه بيتكلم عن النص الأصلي، والصوت ماتقاسش تاني.',

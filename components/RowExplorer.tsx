@@ -222,7 +222,7 @@ export function RowExplorer({
                     وقت الرفع وماتغيرتش
                   </p>
                   <p className={fixed ? 'text-amber-300' : undefined}>
-                    ٣ · تطابق النص مع الصوت:{' '}
+                    ٣ · طول النص مقابل مدة الصوت:{' '}
                     {row.audioReasons.length ? row.audioReasons.map((reason) => reason.label).join(' · ') : 'مفيش تعارض'} —
                     محسوب على النص الأصلي
                     {fixed ? '، ومش معاد فحصه بعد تعديل النص' : ''}

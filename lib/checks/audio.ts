@@ -354,7 +354,7 @@ export function analyzeAudio(input: AudioInput): { metrics: AudioMetrics; findin
         check: 'audio',
         severity: 'major',
         points: 15,
-        message: `النص أطول من الصوت: ${charsPerSecond.toFixed(1)} حرف/ثانية (المعتاد 6–24). يعني النص مش مطابق للملف.`
+        message: `النص أطول من الصوت: ${charsPerSecond.toFixed(1)} حرف/ثانية (المعتاد 6–24). يعني النص أطول من المدة اللي الكلام محتاجها.`
       });
     }
 
