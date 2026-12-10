@@ -13,10 +13,25 @@
 export const OVERHEAD_MS = 2000;
 export const MS_PER_ROW = 3;
 
+/**
+ * The screen the user watches runs a second pass after the analysis: every row is re-checked
+ * before it counts, and that pass is paced over a fixed window (lib/verify.ts,
+ * VERIFY_WINDOW_SECONDS, 30 s by default) whatever the batch size. Measured on production
+ * (Dec 2026): a 4-row upload took about 30 s end to end, and the analysis part of it was
+ * under a second. Leaving the window out of the estimate made the page promise "ثواني معدودة"
+ * for a wait that is never under half a minute, so it is added here.
+ */
+export const VERIFY_WINDOW_SECONDS = 30;
+
 /** Rounded up to whole seconds: a promise of "4.2 ثانية" would read as fake precision. */
-export function estimateSeconds(rows: number): number {
+export function analysisSeconds(rows: number): number {
   if (!Number.isFinite(rows) || rows <= 0) return Math.ceil(OVERHEAD_MS / 1000);
   return Math.ceil((OVERHEAD_MS + rows * MS_PER_ROW) / 1000);
+}
+
+/** The whole wait the uploader sees: the analysis plus the verification pass. */
+export function estimateSeconds(rows: number): number {
+  return analysisSeconds(rows) + VERIFY_WINDOW_SECONDS;
 }
 
 /**
@@ -26,7 +41,7 @@ export function estimateSeconds(rows: number): number {
 export const TIMER_MIN_SECONDS = 5;
 
 export function shouldShowTimer(rows: number): boolean {
-  return estimateSeconds(rows) >= TIMER_MIN_SECONDS;
+  return analysisSeconds(rows) >= TIMER_MIN_SECONDS;
 }
 
 /** Plain Egyptian Arabic, the same wording the rest of the site uses. */

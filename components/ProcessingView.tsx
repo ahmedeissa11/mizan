@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { durationWording, estimateSeconds, remainingSeconds, shouldShowTimer } from '@/lib/estimate';
+import { analysisSeconds, durationWording, remainingSeconds, shouldShowTimer } from '@/lib/estimate';
 
 interface Props {
   id: string;
@@ -29,7 +29,7 @@ export function ProcessingView({ id, processed, total, status, error }: Props) {
   const [verify, setVerify] = useState<VerifyState | null>(null);
   const cancelled = useRef(false);
   const startedAt = useRef(Date.now());
-  const [left, setLeft] = useState(() => estimateSeconds(total));
+  const [left, setLeft] = useState(() => analysisSeconds(total));
 
   useEffect(() => {
     cancelled.current = false;

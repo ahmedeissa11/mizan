@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { MS_PER_ROW, OVERHEAD_MS, durationWording, estimateSeconds, remainingSeconds, shouldShowTimer } from '../lib/estimate';
+import {
+  MS_PER_ROW,
+  OVERHEAD_MS,
+  VERIFY_WINDOW_SECONDS,
+  analysisSeconds,
+  durationWording,
+  estimateSeconds,
+  remainingSeconds,
+  shouldShowTimer
+} from '../lib/estimate';
 
 // Measured on production on 9 Dec 2026 (upload + processing in one request).
 const MEASURED: Array<[number, number]> = [
@@ -20,7 +29,7 @@ describe('expected duration', () => {
 
   it('lands near the measured throughput', () => {
     for (const [rows, measured] of MEASURED) {
-      const estimate = estimateSeconds(rows);
+      const estimate = analysisSeconds(rows);
       expect(estimate).toBeGreaterThanOrEqual(measured * 0.7);
       expect(estimate).toBeLessThanOrEqual(measured * 1.6);
     }
@@ -28,8 +37,18 @@ describe('expected duration', () => {
 
   it('keeps the floor for a tiny file instead of promising zero', () => {
     const floor = Math.ceil(OVERHEAD_MS / 1000);
-    expect(estimateSeconds(1)).toBeGreaterThanOrEqual(floor);
-    expect(estimateSeconds(1)).toBeLessThanOrEqual(floor + 1);
+    expect(analysisSeconds(1)).toBeGreaterThanOrEqual(floor);
+    expect(analysisSeconds(1)).toBeLessThanOrEqual(floor + 1);
+  });
+
+  // Measured on production on 10 Dec 2026: a 4-row upload took about 30 s end to end, because
+  // the verification pass is paced over a fixed window no matter how small the batch is.
+  it('counts the verification window in the wait it promises before upload', () => {
+    expect(estimateSeconds(4)).toBeGreaterThanOrEqual(VERIFY_WINDOW_SECONDS);
+    expect(estimateSeconds(4)).toBeLessThanOrEqual(VERIFY_WINDOW_SECONDS + 3);
+    for (const rows of [4, 500, 20000]) {
+      expect(estimateSeconds(rows)).toBe(analysisSeconds(rows) + VERIFY_WINDOW_SECONDS);
+    }
   });
 
   it('hides the timer where a countdown would be noise', () => {
