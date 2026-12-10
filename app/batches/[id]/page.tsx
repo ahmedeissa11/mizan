@@ -5,6 +5,7 @@ import { getBatchMeta, getBatchRows } from '@/lib/repo';
 import { VerdictBadge, SeverityChip } from '@/components/ScoreRing';
 import { BatchModeSwitch } from '@/components/BatchModeSwitch';
 import { checkLabel, dialectLabel, severityLabel } from '@/lib/labels';
+import { speechSummary } from '@/lib/speech';
 import { ProcessingView } from '@/components/ProcessingView';
 import { AudioLayers } from '@/components/AudioLayers';
 import { DeleteBatchButton } from '@/components/DeleteButton';
@@ -30,8 +31,6 @@ export default async function BatchPage({
   const sp = await searchParams;
   const batch = await getBatchMeta(id).catch(() => null);
   if (!batch) notFound();
-  // The seeded sample batch is retired: no route, no page.
-  if (batch.id === 'demo' || batch.isDemo) notFound();
   if ((await checkBatchAccess(batch.id, 'read')) !== 'ok') notFound();
 
   if (batch.status !== 'ready' || !batch.summary) {
@@ -99,7 +98,7 @@ export default async function BatchPage({
           <a href={`/api/batches/${batch.id}/export?format=csv&scope=fail`} className="btn-ghost text-xs">
             CSV للراسب بس
           </a>
-          {batch.isDemo ? null : <DeleteBatchButton batchId={batch.id} />}
+          <DeleteBatchButton batchId={batch.id} />
         </div>
       </div>
 
@@ -110,7 +109,7 @@ export default async function BatchPage({
         </div>
       ) : null}
 
-      {batch.kind === 'text' && !batch.isDemo ? (
+      {batch.kind === 'text' ? (
         <BatchModeSwitch batchId={batch.id} mode={batch.mode} />
       ) : null}
 
@@ -220,8 +219,13 @@ export default async function BatchPage({
                 {summary.audio.flagged}
               </p>
               <p className="text-sand-400">
-                الدفعة دي بتفصل تلات حاجات: فحص النص، قياسات الصوت الأصلية، ومقارنة طول النص بمدة الصوت. تصحيح النص بيعيد فحص
-                النص بس، والصوت مش بيتقاس تاني.
+                مطابقة الكلام: {summary.audio.speech.matched} مطابق · {summary.audio.speech.uncertain} محتاج مراجعة ·{' '}
+                {summary.audio.speech.mismatch} مش مطابق · {summary.audio.speech.unchecked} مش متحقق
+              </p>
+              <p className="text-sand-500">
+                «مش متحقق» يعني التفريغ المحلي ماشتغلش على الملف أو الكلام فيه قليل جدًا للمقارنة، فالسطر مالوش حكم على
+                المطابقة. الدفعة بتفصل تلات حاجات: فحص النص، قياسات الصوت الأصلية، ومطابقة الكلام بالنص. تصحيح النص
+                بيعيد فحص النص بس، والصوت مش بيتقاس تاني.
               </p>
             </div>
           )}
@@ -306,6 +310,19 @@ export default async function BatchPage({
                       {typeof row.metrics.audio?.silenceRatio === 'number' && (
                         <span className="num chip border-[#E2DACA] bg-[#F5EFE1] text-sand-400">
                           سكوت {Math.round(row.metrics.audio.silenceRatio * 100)}%
+                        </span>
+                      )}
+                      {row.metrics.audio?.speech && (
+                        <span
+                          className={`chip ${
+                            row.metrics.audio.speech.verdict === 'mismatch'
+                              ? 'border-red-500/40 bg-red-500/10 text-red-300'
+                              : row.metrics.audio.speech.verdict === 'match'
+                                ? 'border-mint-500/40 bg-mint-500/10 text-mint-300'
+                                : 'border-[#E2DACA] bg-[#F5EFE1] text-sand-400'
+                          }`}
+                        >
+                          {speechSummary(row.metrics.audio.speech)}
                         </span>
                       )}
                       {row.correctedText ? <span className="chip border-mint-500/40 text-mint-400">مصحّح</span> : null}

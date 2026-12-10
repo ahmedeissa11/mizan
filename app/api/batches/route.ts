@@ -12,6 +12,7 @@ export const maxDuration = 60;
 
 const MAX_ROWS = 20000;
 const MAX_AUDIO_FILES = 30;
+const MAX_HYPOTHESIS_CHARS = 5000;
 
 export async function GET(request: Request) {
   const ids = new URL(request.url).searchParams.get('ids');
@@ -103,16 +104,38 @@ export async function POST(request: Request) {
       }
     }
 
+    // The browser transcribes the files locally and sends what it heard, one entry per file.
+    // A file without an entry is not a failure: the row says the comparison did not run.
+    let heard: { file: string; hypothesis: string; model?: string }[] = [];
+    const rawSpeech = form.get('speech');
+    if (typeof rawSpeech === 'string' && rawSpeech.trim()) {
+      try {
+        const parsed = JSON.parse(rawSpeech);
+        if (Array.isArray(parsed)) {
+          heard = parsed
+            .filter((entry) => entry && typeof entry.file === 'string' && typeof entry.hypothesis === 'string')
+            .map((entry) => ({
+              file: entry.file,
+              hypothesis: entry.hypothesis.slice(0, MAX_HYPOTHESIS_CHARS),
+              model: typeof entry.model === 'string' ? entry.model.slice(0, 120) : undefined
+            }));
+        }
+      } catch {
+        return NextResponse.json({ error: 'صيغة نتيجة التفريغ مش JSON صالح.' }, { status: 400 });
+      }
+    }
+
     const items = [];
     for (const file of audioFiles.slice(0, MAX_AUDIO_FILES)) {
       const bytes = Buffer.from(await file.arrayBuffer());
       const match = transcripts.find((t) => t.file === file.name);
+      const speech = heard.find((entry) => entry.file === file.name) ?? null;
       const pcm = await decodeAudio(bytes);
-      items.push({ fileName: file.name, text: match ? match.text : '', bytes, pcm });
+      items.push({ fileName: file.name, text: match ? match.text : '', bytes, pcm, speech });
     }
 
     const result = analyzeBatch(items, 'audio', `${audioFiles.length} ملف صوتي`);
-    const id = await saveBatch(result, false, undefined, user?.id ?? null);
+    const id = await saveBatch(result, undefined, user?.id ?? null);
     const made = NextResponse.json({ id, status: 'ready', rowCount: result.summary.total, passRate: result.summary.passRate }, { status: 201 });
     if (!user) await grantEditToken(id, made);
     return made;

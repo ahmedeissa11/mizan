@@ -1,4 +1,6 @@
 import type { AudioMetrics, Finding } from '../types';
+import { compareSpeech, MISMATCH_MIN_WER, SPEECH_MEASURED, SPEECH_MODEL, type SpeechMetrics } from '../speech';
+import { pct } from '../wer';
 import { countMatches, ARABIC_LETTER_RE, LATIN_RE } from './text';
 
 export interface WavInfo {
@@ -263,6 +265,78 @@ export interface AudioInput {
   bytes: Buffer;
   /** Present when the caller decoded the file up front (MP3). */
   pcm?: DecodedPcm | null;
+  /**
+   * What the browser's local model heard in this file. Absent when the comparison was not
+   * run: the row then says so instead of claiming the transcript matches the speech.
+   */
+  speech?: { hypothesis: string; model?: string } | null;
+}
+
+
+/**
+ * The speech comparison, turned into one finding per row.
+ *
+ * A row whose audio was never transcribed says so (no points, no verdict change): the report
+ * must never read "the transcript matches" when nothing compared the two. A row the model
+ * could not judge (its own error band) goes to a human. Only a transcript that is clearly not
+ * what the file says costs points.
+ */
+function speechFindings(
+  input: AudioInput,
+  silenceRatio: number | null,
+  findings: Finding[]
+): SpeechMetrics | undefined {
+  if (!input.speech) {
+    findings.push({
+      code: 'audio.speech_unchecked',
+      check: 'audio',
+      severity: 'info',
+      points: 0,
+      message: 'السطر ده ماتطابقش الكلام فيه: مفيش تفريغ محلي للملف، فمفيش حكم على مطابقة النص للصوت.'
+    });
+    return undefined;
+  }
+
+  const metrics = compareSpeech({
+    reference: input.text,
+    hypothesis: input.speech.hypothesis,
+    model: input.speech.model || SPEECH_MODEL,
+    silenceRatio
+  });
+
+  if (metrics.verdict === 'mismatch') {
+    findings.push({
+      code: 'audio.speech_mismatch',
+      check: 'audio',
+      severity: 'major',
+      points: 15,
+      message:
+        `الكلام المسموع مش هو النص المكتوب: ${pct(metrics.wer ?? 0)}% من كلمات النص مش موجودة في التفريغ، ` +
+        `و${pct(metrics.cer ?? 0)}% على مستوى الحروف (الحد ${pct(MISMATCH_MIN_WER)}%). يا الترانسكريبت مش للملف ده، ` +
+        'يا الكلام اتغير فيه حاجة كبيرة.'
+    });
+  } else if (metrics.verdict === 'uncertain') {
+    findings.push({
+      code: 'audio.speech_uncertain',
+      check: 'audio',
+      severity: 'info',
+      points: 0,
+      message:
+        `مقدرناش نحكم على المطابقة: الاختلاف ${pct(metrics.wer ?? 0)}% كلمات و${pct(metrics.cer ?? 0)}% حروف، ` +
+        `وده جوّه هامش غلط الموديل نفسه (متوسط ${pct(SPEECH_MEASURED.wer)}% على ${SPEECH_MEASURED.clips} مقطع مطابق). ` +
+        'محتاج مراجعة بشرية.'
+    });
+  } else if (metrics.verdict === 'unchecked') {
+    findings.push({
+      code: 'audio.speech_unchecked',
+      check: 'audio',
+      severity: 'info',
+      points: 0,
+      message: `مقارنة الكلام ماتعملتش: ${metrics.note ?? 'الملف مش فيه كلام كفاية.'}`
+    });
+  }
+
+  return metrics;
 }
 
 export function analyzeAudio(input: AudioInput): { metrics: AudioMetrics; findings: Finding[] } {
@@ -388,6 +462,8 @@ export function analyzeAudio(input: AudioInput): { metrics: AudioMetrics; findin
     }
   }
 
+  const speech = speechFindings(input, silenceRatio, findings);
+
   const metrics: AudioMetrics = {
     fileName: input.fileName,
     format,
@@ -399,7 +475,8 @@ export function analyzeAudio(input: AudioInput): { metrics: AudioMetrics; findin
     charsPerSecond: charsPerSecond === null ? null : Math.round(charsPerSecond * 10) / 10,
     wordsPerSecond: wordsPerSecond === null ? null : Math.round(wordsPerSecond * 100) / 100,
     measured: { duration: durationSec !== null, silence: silenceRatio !== null },
-    note
+    note,
+    speech
   };
 
   return { metrics, findings };

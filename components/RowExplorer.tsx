@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { SPEECH_VERDICT_LABEL, type SpeechMetrics } from '@/lib/speech';
+import { pct } from '@/lib/wer';
 
 export interface ExplorerReason {
   code: string;
@@ -18,7 +20,12 @@ export interface ExplorerRow {
   rescore: { score: number; verdict: string; reasons: ExplorerReason[] } | null;
   excluded: boolean;
   /** Original audio measurements, when this row came from an audio file. */
-  audio: { durationSec: number | null; silenceRatio: number | null; charsPerSecond: number | null } | null;
+  audio: {
+    durationSec: number | null;
+    silenceRatio: number | null;
+    charsPerSecond: number | null;
+    speech?: SpeechMetrics;
+  } | null;
   /** Alignment findings from the original check; a text correction never re-runs these. */
   audioReasons: ExplorerReason[];
 }
@@ -222,10 +229,14 @@ export function RowExplorer({
                     وقت الرفع وماتغيرتش
                   </p>
                   <p className={fixed ? 'text-amber-300' : undefined}>
-                    ٣ · طول النص مقابل مدة الصوت:{' '}
-                    {row.audioReasons.length ? row.audioReasons.map((reason) => reason.label).join(' · ') : 'مفيش تعارض'} —
-                    محسوب على النص الأصلي
-                    {fixed ? '، ومش معاد فحصه بعد تعديل النص' : ''}
+                    ٣ · مطابقة الكلام بالنص:{' '}
+                    {row.audio.speech
+                      ? `${SPEECH_VERDICT_LABEL[row.audio.speech.verdict]}${
+                          row.audio.speech.wer === null ? '' : ` (${pct(row.audio.speech.wer)}% اختلاف كلمات)`
+                        }`
+                      : SPEECH_VERDICT_LABEL.unchecked}{' '}
+                    — محسوبة على النص الأصلي
+                    {fixed ? '، ومش معاد فحصها بعد تعديل النص' : ''}
                   </p>
                 </div>
               ) : null}

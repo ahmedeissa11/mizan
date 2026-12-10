@@ -1,3 +1,5 @@
+import type { SpeechMetrics } from './speech';
+
 export type Severity = 'critical' | 'major' | 'minor' | 'info';
 
 export type CheckId = 'script' | 'language' | 'repetition' | 'shape' | 'audio' | 'pii' | 'profanity';
@@ -46,6 +48,8 @@ export interface AudioMetrics {
   wordsPerSecond: number | null;
   measured: { duration: boolean; silence: boolean };
   note?: string;
+  /** What the local transcription heard against the uploaded transcript. */
+  speech?: SpeechMetrics;
 }
 
 export interface RowMetrics {
@@ -111,7 +115,13 @@ export interface BatchSummary {
   length: { min: number; median: number; p90: number; max: number };
   duplicates: { clusters: number; rows: number };
   dialects: { lean: string; rows: number }[];
-  audio: { rows: number; measuredSilence: number; flagged: number } | null;
+  audio: {
+    rows: number;
+    measuredSilence: number;
+    flagged: number;
+    /** How many rows the speech comparison actually ran on, and how they came out. */
+    speech: { checked: number; matched: number; uncertain: number; mismatch: number; unchecked: number };
+  } | null;
 }
 
 export interface BatchResult {

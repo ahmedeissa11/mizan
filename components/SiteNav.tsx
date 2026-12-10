@@ -8,7 +8,6 @@ const LINKS = [
   { href: '/overview', label: 'لوحة التحكم' },
   { href: '/', label: 'الرئيسية' },
   { href: '/methodology', label: 'المنهجية' },
-  { href: '/walkthrough', label: 'جولة' },
   { href: '/docs', label: 'API' }
 ];
 

@@ -66,7 +66,10 @@ describe('transcript to audio fit', () => {
     expect(result.metrics.measured.duration).toBe(true);
     expect(result.metrics.charsPerSecond).toBeGreaterThan(6);
     expect(result.metrics.charsPerSecond).toBeLessThan(24);
-    expect(result.findings.filter((f) => f.check === 'audio')).toHaveLength(0);
+    // Nothing that costs points: the only audio finding left is the note that the speech
+    // comparison did not run, which is the truth for a row that was never transcribed.
+    expect(result.findings.filter((f) => f.check === 'audio' && f.points > 0)).toHaveLength(0);
+    expect(result.findings.map((f) => f.code)).toContain('audio.speech_unchecked');
   });
 
   it('flags a transcript that is far too long for the audio', () => {

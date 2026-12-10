@@ -24,7 +24,7 @@ export default function DocsPage() {
         <h1 className="text-2xl font-bold sm:text-3xl">توثيق ميزان API</h1>
         <p className="max-w-2xl text-sm leading-7 text-sand-300">
           نفس محرّك الفحص اللي في الموقع، من غير واجهة: بتبعت دفعة نصوص عربية، وبترجعلك درجة وسبب لكل سطر وتقرير للدفعة
-          كلها. كل الفحوصات حتمية (deterministic) وبتشتغل على السيرفر، مفيش أي موديل مدفوع في الطريق.
+          كلها. الـ API للنصوص بس، وفحوصاته كلها حتمية (deterministic) وبتشتغل على السيرفر: مفيش أي موديل مدفوع في الطريق.
         </p>
       </header>
 

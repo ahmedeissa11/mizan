@@ -40,9 +40,11 @@ const nextConfig = {
   experimental: { serverActions: { bodySizeLimit: '8mb' } },
   async headers() {
     return [
-      // Every page except /transcribe gets the strict policy.
-      { source: '/((?!transcribe).*)', headers: [{ key: 'Content-Security-Policy', value: buildCsp(false) }, ...baseHeaders] },
-      // The in-browser Whisper page needs a wider policy for its model and runtime downloads.
+      // Every page except the two that run Whisper gets the strict policy.
+      { source: '/((?!transcribe$).*)', headers: [{ key: 'Content-Security-Policy', value: buildCsp(false) }, ...baseHeaders] },
+      // The home page transcribes audio for the speech comparison, and /transcribe does the
+      // same for one file: both need the model and runtime downloads and a WASM worker.
+      { source: '/', headers: [{ key: 'Content-Security-Policy', value: buildCsp(true) }, ...baseHeaders] },
       { source: '/transcribe', headers: [{ key: 'Content-Security-Policy', value: buildCsp(true) }, ...baseHeaders] }
     ];
   },

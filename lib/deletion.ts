@@ -1,12 +1,10 @@
 import { ensureSchema, getPool } from './db';
-import { DEMO_BATCH_ID } from './repo';
 
 /** Days an anonymous (no account) batch is kept before the retention job removes it. */
 export const ANON_RETENTION_DAYS = 30;
 
 /** Removes a batch and, through the foreign key, every row and text stored for it. */
 export async function deleteBatch(id: string): Promise<boolean> {
-  if (id === DEMO_BATCH_ID) return false;
   await ensureSchema();
   const res = await getPool().query('DELETE FROM batches WHERE id = $1 AND is_demo = false RETURNING id', [id]);
   return Boolean(res.rowCount);
@@ -31,15 +29,15 @@ export async function deleteAccount(userId: string): Promise<{ batches: number }
   }
 }
 
-/** Deletes anonymous batches older than the retention window. Never touches owned batches or the demo. */
+/** Deletes anonymous batches older than the retention window. Never touches owned batches. */
 export async function purgeAnonymousBatches(days = ANON_RETENTION_DAYS): Promise<number> {
   await ensureSchema();
   const res = await getPool().query(
     `DELETE FROM batches
-      WHERE owner_id IS NULL AND is_demo = false AND id <> $2
+      WHERE owner_id IS NULL AND is_demo = false
         AND created_at < now() - ($1::int * interval '1 day')
       RETURNING id`,
-    [days, DEMO_BATCH_ID]
+    [days]
   );
   return res.rowCount ?? 0;
 }

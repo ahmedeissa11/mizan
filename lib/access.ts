@@ -3,7 +3,6 @@ import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from './auth';
 import { ensureSchema, getPool } from './db';
-import { DEMO_BATCH_ID } from './repo';
 import { decideAccess, editCookieName, sha256Hex, type AccessDecision, type AccessMode, type BatchAccessInfo } from './accessPolicy';
 
 async function loadInfo(id: string): Promise<BatchAccessInfo | null> {
@@ -11,7 +10,7 @@ async function loadInfo(id: string): Promise<BatchAccessInfo | null> {
   const res = await getPool().query('SELECT owner_id, is_demo, edit_token_hash FROM batches WHERE id = $1', [id]);
   if (!res.rowCount) return null;
   const row = res.rows[0];
-  return { ownerId: row.owner_id ?? null, isDemo: Boolean(row.is_demo) || id === DEMO_BATCH_ID, editTokenHash: row.edit_token_hash ?? null };
+  return { ownerId: row.owner_id ?? null, editTokenHash: row.edit_token_hash ?? null };
 }
 
 export async function checkBatchAccess(id: string, mode: AccessMode): Promise<AccessDecision> {
@@ -19,7 +18,7 @@ export async function checkBatchAccess(id: string, mode: AccessMode): Promise<Ac
   if (!info) return 'not_found';
   const user = info.ownerId ? await getCurrentUser().catch(() => null) : null;
   let editToken: string | null = null;
-  if (mode === 'write' && !info.ownerId && !info.isDemo) {
+  if (mode === 'write' && !info.ownerId) {
     editToken = (await cookies()).get(editCookieName(id))?.value ?? null;
   }
   return decideAccess(info, { userId: user?.id ?? null, editToken }, mode);

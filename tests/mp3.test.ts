@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { analyzeAudio, decodeMp3, isMp3, silenceFromPcm } from '../lib/checks/audio';
 
-const mp3 = readFileSync(path.join(process.cwd(), 'public/demo-audio/demo-04.mp3'));
+const mp3 = readFileSync(path.join(process.cwd(), 'tests/fixtures/audio-sample.mp3'));
 const transcript = 'الملف ده MP3 فيه سكوت طويل في آخره، وده بيأثر على حساب الحروف في الثانية.';
 
 describe('mp3 decoding', () => {
@@ -26,7 +26,7 @@ describe('mp3 decoding', () => {
   it('flags mostly silent mp3 audio when pcm is supplied', async () => {
     const decoded = await decodeMp3(mp3);
     const { metrics, findings } = analyzeAudio({
-      fileName: 'demo-04.mp3',
+      fileName: 'audio-sample.mp3',
       text: transcript,
       bytes: mp3,
       pcm: decoded

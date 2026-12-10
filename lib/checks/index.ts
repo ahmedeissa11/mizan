@@ -5,6 +5,8 @@ import { analyzeRepetition, findNearDuplicates } from './repetition';
 import { analyzePii, analyzeProfanity } from './pii';
 import { analyzeEntities } from './entities';
 import { analyzeAudio } from './audio';
+import { MATCH_MAX_CER, MATCH_MAX_WER, MIN_REF_WORDS, MISMATCH_MIN_CER, MISMATCH_MIN_WER, SPEECH_MEASURED } from '../speech';
+import { pct } from '../wer';
 import { lengthStats, mad } from './shape';
 import { scoreRow, summarize } from './score';
 
@@ -14,6 +16,8 @@ export interface BatchItem {
   bytes?: Buffer;
   /** Pre-decoded PCM for compressed audio (MP3), decoded by the caller because it is async. */
   pcm?: { pcm: Float32Array; sampleRate: number } | null;
+  /** What the local model heard in the file, when the browser ran the speech comparison. */
+  speech?: { hypothesis: string; model?: string } | null;
 }
 
 /** The exact wording Ahmed approved for a one-word row that cannot be judged on its own. */
@@ -107,7 +111,13 @@ export function analyzeRow(item: BatchItem, kind: 'text' | 'audio', mode: BatchM
 
   let audioMetrics: RowMetrics['audio'];
   if (kind === 'audio' && item.bytes) {
-    const audio = analyzeAudio({ fileName: item.fileName || 'audio', text: item.text, bytes: item.bytes, pcm: item.pcm });
+    const audio = analyzeAudio({
+      fileName: item.fileName || 'audio',
+      text: item.text,
+      bytes: item.bytes,
+      pcm: item.pcm,
+      speech: item.speech
+    });
     audioMetrics = audio.metrics;
     findings.push(...audio.findings);
   }
@@ -267,12 +277,12 @@ export const CHECKS: CheckDoc[] = [
   },
   {
     id: 'audio',
-    title: 'طول النص مقابل مدة الصوت',
+    title: 'مطابقة الكلام بالنص',
     what:
-      'بنقرا مدة الملف ونسبة السكوت من WAV (PCM 16-bit) ومن MP3 بعد فك الترميز (mpg123 WASM)، وبنحسب حرف/ثانية وكلمة/ثانية، وبنفلاج لما الأرقام تخرج عن المدى الطبيعي للكلام (6–24 حرف/ثانية).',
+      'بنفرّغ الملف الصوتي جوّه المتصفح بموديل Whisper صغير (WASM، مجاني، ومفيش أي API مدفوع)، وبنقارن التفريغ بالنص اللي رفعته بحساب نسبة الكلمات والحروف الغلط. جنب ده بنقيس مدة الملف ونسبة السكوت (WAV من الـPCM، وMP3/OGG/FLAC بعد فك الترميز) وحرف/ثانية.',
     limits:
-      'الصيغ المدعومة: WAV، MP3، OGG (Opus)، FLAC، وM4A (مدة بس من غير سكوت لأن مفيش ديكودر AAC مجاني). لو فك ترميز MP3 فشل بنرجع للمدة من هيدر الفريمات وبنقول إن السكوت مش مقاس. مش بنعمل تعرّف صوتي ولا بنقارن الكلام نفسه، فالنص ممكن يكون مطابق في الطول ومختلف في المضمون.',
-    weights: 'ترانسكريبت فاضي: critical (-40). نص أقصر/أطول من الصوت، أو سكوت غالب: major (-15). سكوت عالي: minor (-6).'
+      `الموديل مش دقيق ١٠٠٪: على ${SPEECH_MEASURED.clips} مقطع من FLEURS ar_eg، whisper-small طلع ${pct(SPEECH_MEASURED.wer)}% خطأ كلمات و${pct(SPEECH_MEASURED.cer)}% خطأ حروف، وأسوأ مقطع ${pct(SPEECH_MEASURED.worstWer)}%. عشان كده الحكم تلات حالات: مطابق لو الخطأ تحت ${pct(MATCH_MAX_WER)}% كلمات و${pct(MATCH_MAX_CER)}% حروف، مش مطابق لو الخطأ عدّى ${pct(MISMATCH_MIN_WER)}% كلمات أو ${pct(MISMATCH_MIN_CER)}% حروف، وما بينهم «محتاج مراجعة» مش حكم. اللهجة والضجة بيزودوا غلط الموديل، فسطر مصري بعيد عن الفصحى ممكن يقع في خانة المراجعة وهو سليم. السطور اللي أقل من ${MIN_REF_WORDS} كلمة، أو الملفات اللي أغلبها سكوت، أو اللي التفريغ ماشتغلش عليها، بتتعلم «مش متحقق» ومش بتاخد حكم. المدة والسكوت لسه بيتقاسوا لوحدهم، والصيغ المدعومة: WAV، MP3، OGG (Opus)، FLAC، وM4A (مدة بس لأن مفيش ديكودر AAC مجاني).`,
+    weights: `ترانسكريبت فاضي: critical (-40). كلام مش مطابق للنص: major (-15). نص أقصر/أطول من الصوت، أو سكوت غالب: major (-15). سكوت عالي: minor (-6). «مش متحقق» و«محتاج مراجعة»: بدون خصم (المراجعة بتغيّر الحكم بس).`
   },
   {
     id: 'pii',

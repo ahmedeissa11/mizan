@@ -1,8 +1,7 @@
-// Seeded demo batch. The rows are written for this demo and deliberately
-// include the defects the checks are meant to catch.
-export const DEMO_SOURCE = 'demo-batch-arabic.csv';
-
-const DEMO_BASE_ROWS: string[] = [
+// Row samples used by the tests. They are written for testing and deliberately include
+// the defects the checks are meant to catch: broken encoding, invisible characters,
+// tatweel, dense diacritics, a Cyrillic homoglyph, and a repeated sentence.
+const SAMPLE_BASE_ROWS: string[] = [
   'النهارده نزلت السوق الصبح وجبت طماطم وخيار وبطاطس، والأسعار كانت أرخص من الأسبوع اللي فات بشوية.',
   'أنا بفكر أغير موبايل السنة الجاية، بس مش عارف أجيب موديل إيه في حدود ميزانيتي.',
   'لما ترجع من الشغل كلمني عشان نرتب موضوع العربية بتاعة أخوك.',
@@ -69,33 +68,4 @@ const DEFECTS: string[] = [
   'النسخة الجديدة من الموقع أسرع بكتير، وده واضح في أول تحميل للصفحة.'
 ];
 
-export const DEMO_ROWS: string[] = [...DEMO_BASE_ROWS, ...DEFECTS];
-
-export interface DemoAudioItem {
-  file: string;
-  text: string;
-}
-
-// Audio demo: synthetic tone-burst WAVs generated for this demo (see README).
-// The transcripts are written to match, except where a mismatch is seeded.
-export const DEMO_AUDIO: DemoAudioItem[] = [
-  {
-    file: 'demo-01.wav',
-    text:
-      'أهلا بيك في ميزان، الأداة دي بتفحص جودة الداتا العربية قبل ما تتدرب عليها، وبتديك أسباب واضحة لكل قرار.'
-  },
-  {
-    file: 'demo-02.wav',
-    text: 'الملف ده فيه سكوت طويل في آخره، وده بيأثر على حساب الحروف في الثانية.'
-  },
-  {
-    file: 'demo-04.mp3',
-    text: 'الملف ده MP3 فيه سكوت طويل في آخره، وده بيأثر على حساب الحروف في الثانية.'
-  },
-  {
-    file: 'demo-03.wav',
-    text:
-      'النص المكتوب هنا أطول بكتير من الملف الصوتي نفسه، وده مثال على عدم التطابق بين الترانسكريبت والصوت، ' +
-      'والأداة لازم تفلاجه لأنه بيفسد تدريب موديلات الكلام.'
-  }
-];
+export const SAMPLE_ROWS: string[] = [...SAMPLE_BASE_ROWS, ...DEFECTS];

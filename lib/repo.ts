@@ -4,10 +4,8 @@ import { analyzeBatch, analyzeRow, applyBatchChecks, buildRowResults, detectBatc
 import { scoreRow, summarize } from './checks/score';
 import { recomputeStats } from './recompute';
 import { codesOf, rowMatches, verifyPlan } from './verify';
-import { DEMO_ROWS } from './demo';
 import type { BatchMode, BatchResult, BatchSummary, Finding, RowMetrics, RowResult } from './types';
 
-export const DEMO_BATCH_ID = 'demo';
 /** Rows processed per request. Keeps every request well inside the serverless time limit. */
 export const CHUNK_SIZE = 400;
 
@@ -26,7 +24,6 @@ export interface BatchRecord {
   passRate: number;
   mode: BatchMode;
   summary: BatchSummary | null;
-  isDemo: boolean;
   ownerId: string | null;
   status: BatchStatus;
   totalRows: number;
@@ -72,7 +69,6 @@ function mapBatch(b: Record<string, unknown>): BatchRecord {
     passRate: Number(b.pass_rate),
     mode: ((b.mode as string) === 'words' ? 'words' : 'sentences') as BatchMode,
     summary: (b.summary as BatchSummary) ?? null,
-    isDemo: Boolean(b.is_demo),
     ownerId: (b.owner_id as string | null) ?? null,
     status: ((b.status as BatchStatus) ?? 'ready'),
     totalRows: Number(b.total_rows ?? b.row_count ?? 0),
@@ -88,7 +84,7 @@ function mapBatch(b: Record<string, unknown>): BatchRecord {
   };
 }
 
-/** Whole batch in one write. Used by the audio path and the seeded demo. */
+/** Whole batch in one write. Used by the audio path. */
 /**
  * Brings a batch's stored statistics up to date when a review edit left them
  * marked stale. Used by readers that have no UI to show a processing state
@@ -110,7 +106,6 @@ export async function refreshBatchStats(id: string): Promise<boolean> {
 
 export async function saveBatch(
   result: BatchResult,
-  isDemo = false,
   id?: string,
   ownerId: string | null = null,
   mode: BatchMode = 'sentences'
@@ -134,7 +129,6 @@ export async function saveBatch(
         result.summary.fail,
         result.summary.passRate,
         JSON.stringify(result.summary),
-        isDemo,
         ownerId,
         result.summary.review,
         mode
@@ -490,9 +484,8 @@ export async function finalizeBatch(batchId: string): Promise<void> {
 export async function setBatchMode(
   batchId: string,
   mode: BatchMode
-): Promise<{ ok: boolean; reason?: 'missing' | 'audio' | 'demo' }> {
+): Promise<{ ok: boolean; reason?: 'missing' | 'audio' }> {
   await ensureSchema();
-  if (batchId === DEMO_BATCH_ID) return { ok: false, reason: 'demo' };
   const meta = await getBatchMeta(batchId);
   if (!meta) return { ok: false, reason: 'missing' };
   // An audio row's findings include measurements taken from the file, so a mode switch
@@ -553,16 +546,6 @@ export async function claimBatch(batchId: string, ownerId: string): Promise<bool
     [batchId, ownerId]
   );
   return Boolean(res.rowCount);
-}
-
-/** Idempotent: the seeded demo batch always exists at a fixed id. */
-export async function ensureDemoBatch(): Promise<string> {
-  await ensureSchema();
-  const existing = await getPool().query('SELECT id FROM batches WHERE id = $1', [DEMO_BATCH_ID]);
-  if (existing.rowCount && existing.rowCount > 0) return DEMO_BATCH_ID;
-  const result = analyzeBatch(DEMO_ROWS.map((text) => ({ text })), 'text', 'demo-batch-arabic.csv');
-  await saveBatch(result, true, DEMO_BATCH_ID);
-  return DEMO_BATCH_ID;
 }
 
 export interface ReviewStats {

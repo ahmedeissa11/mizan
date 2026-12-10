@@ -1,6 +1,15 @@
 import { CHECKS } from '@/lib/checks';
 import { PASS_THRESHOLD } from '@/lib/checks/score';
 import { SCORE_BANDS } from '@/lib/scoreBands';
+import {
+  MATCH_MAX_CER,
+  MATCH_MAX_WER,
+  MIN_REF_WORDS,
+  MISMATCH_MIN_CER,
+  MISMATCH_MIN_WER,
+  SPEECH_MEASURED
+} from '@/lib/speech';
+import { pct } from '@/lib/wer';
 
 export const metadata = { title: 'المنهجية — ميزان' };
 
@@ -10,8 +19,9 @@ export default function MethodologyPage() {
       <header className="space-y-2">
         <h1 className="text-2xl font-bold">المنهجية: كل فحص بيقيس إيه، وحدوده إيه</h1>
         <p className="max-w-3xl text-sm leading-7 text-sand-300">
-          كل الفحوصات حتمية: نفس الداتا بتطلع نفس النتيجة كل مرة، وكل خصم درجة له سبب مكتوب ومربوط بموضع في السطر. مفيش
-          أي موديل لغوي أو API مدفوع داخل الحساب، فالأرقام قابلة للمراجعة سطر بسطر.
+          ستة من الفحوصات حتمية: نفس الداتا بتطلع نفس النتيجة كل مرة، وكل خصم درجة له سبب مكتوب ومربوط بموضع في السطر.
+          فحص الصوت بيفرّغ الملف بموديل Whisper جوّه المتصفح: مجاني، وبينزل على جهازك مرة واحدة، ومفيش أي API مدفوع في
+          المنصة كلها. الموديل نفسه مش دقيق ١٠٠٪، وعشان كده ليه عتبات معلنة وحالة «مش متحقق» بدل حكم مخترع.
         </p>
       </header>
 
@@ -89,8 +99,9 @@ export default function MethodologyPage() {
         <ul className="mt-3 list-inside list-disc space-y-1.5 text-sm leading-7 text-sand-300">
           <li>مش بتصلّح النص ولا بتحذف سطور تلقائيًا: كل حاجة فلاج للمراجعة، والقرار للمستخدم.</li>
           <li>
-            فحوصات الجودة نفسها مش بتعمل تعرّف صوتي: بتقارن أرقام (حرف/ثانية، سكوت، مدة) ومش بتقارن كلام بكلام. صفحة
-            «تحويل الصوت لنص» أداة منفصلة، ونصها هو اللي بيدخل الفحص بعد كده.
+            فحص الصوت بيفرّغ الملف محليًا وبيقارن الكلام بالنص، بس مش بيحكم على جودة التفريغ نفسه ولا بيصلّح النص:
+            الموديل لو غلط في كلمة، الغلط ده بيتحسب على النص. عشان كده العتبات واسعة، والنتيجة اللي في النص الغلط
+            والمطابقة الحقيقية بتقع في خانة «محتاج مراجعة» مش في خانة «راسب».
           </li>
           <li>
             كشف الأسماء والعناوين بقواعد وقائمة أسماء (gazetteer) مش موديل NER مدرّب: بيطلع إيجابيات كاذبة وممكن
@@ -144,10 +155,47 @@ export default function MethodologyPage() {
             رقم ليها غير الـ14.8% بتاع المقطع الواحد.
           </li>
           <li>
-            جودة التعرّف الصوتي حاجة، وجودة الداتا حاجة تانية: فحص الدفعة بيقول إن النص مطابق للصوت في الطول والسكوت،
-            ومش بيقول إن التعرّف الصوتي كان صح. لو الترانسكريبت غلط، الفحص هيعدّيه طول ما الأرقام مظبوطة.
+            جودة التعرّف الصوتي حاجة، وجودة الداتا حاجة تانية: فحص الدفعة بيستخدم التفريغ للكشف عن ترانسكريبت مش بتاع
+            الصوت ده، مش للحكم على دقة الترانسكريبت نفسه.
           </li>
         </ul>
+      </section>
+
+      <section className="card p-5">
+        <h2 className="text-sm font-bold">إزاي بنحكم على مطابقة الكلام بالنص</h2>
+        <p className="mt-2 text-sm leading-7 text-sand-300">
+          الحكم بيتبني على خطأ الموديل نفسه، مش على رقم اخترناه. الموديل على كلام مطابق بيغلط في حدود{' '}
+          <span className="num text-sand-100">{pct(SPEECH_MEASURED.wer)}%</span> من الكلمات، وأسوأ مقطع في الـ
+          {SPEECH_MEASURED.clips} اللي اتقاسوا وصل <span className="num text-sand-100">{pct(SPEECH_MEASURED.worstWer)}%</span>.
+          فالتلات حالات:
+        </p>
+        <ul className="mt-3 space-y-2 text-sm leading-7 text-sand-300">
+          <li>
+            <span className="font-semibold text-sand-100">مطابق</span> — الخطأ تحت{' '}
+            <span className="num">{pct(MATCH_MAX_WER)}%</span> كلمات و<span className="num">{pct(MATCH_MAX_CER)}%</span>{' '}
+            حروف: الفرق اللي اتلاقى هو غلط الموديل العادي، فمفيش خصم.
+          </li>
+          <li>
+            <span className="font-semibold text-sand-100">مش مطابق</span> — الخطأ عدّى{' '}
+            <span className="num">{pct(MISMATCH_MIN_WER)}%</span> كلمات أو{' '}
+            <span className="num">{pct(MISMATCH_MIN_CER)}%</span> حروف: الموديل مايغلطش للدرجة دي في كلام مطابق، فالنص
+            غالبًا مش للصوت ده. خصم major.
+          </li>
+          <li>
+            <span className="font-semibold text-sand-100">محتاج مراجعة</span> — بين الاتنين: مالوش خصم، وبيتحوّل لمراجعة
+            بشرية بدل ما ناخد قرار على بيانات مش كفاية. اللهجة والضجة بترفع النسبة، فالسطر السليم ممكن يقع هنا.
+          </li>
+          <li>
+            <span className="font-semibold text-sand-100">مش متحقق</span> — مفيش تفريغ، أو النص أقل من{' '}
+            <span className="num">{MIN_REF_WORDS}</span> كلمة، أو أغلب الملف سكوت. السطر بيتعلّم كده ومش بياخد حكم على
+            المطابقة، بدل ما يعدّي بحكم مش مبني على حاجة.
+          </li>
+        </ul>
+        <p className="mt-3 text-[11px] leading-5 text-sand-500">
+          الحساب: خطأ الكلمات = (استبدال + إضافة + حذف) ÷ عدد كلمات النص، بعد تطبيع عربي معلن فوق (شيل التشكيل
+          والتطويل، توحيد الهمزات والياء والتاء المربوطة، شيل الترقيم). خطأ الحروف بنفس الطريقة على الحروف. الأرقام دي
+          بتتخزن مع كل سطر، فتقدر تراجعها.
+        </p>
       </section>
     </div>
   );

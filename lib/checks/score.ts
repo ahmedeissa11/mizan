@@ -20,7 +20,9 @@ export function scoreRow(findings: Finding[]): { score: number; verdict: Verdict
   // A row that passed every check but is a single word is not a pass and not a failure:
   // one word gives no context to judge quality, dialect or meaning, so it goes to a human.
   // The flag itself costs nothing, so the score is unchanged.
-  const needsContext = findings.some((f) => f.code === 'shape.single_token');
+  // A speech comparison the model could not call (its own error band) is not a pass and not a
+  // failure: a human has to listen or read. Same rule as the one-word row.
+  const needsContext = findings.some((f) => f.code === 'shape.single_token' || f.code === 'audio.speech_uncertain');
   return { score, verdict: needsContext ? 'review' : 'pass' };
 }
 
@@ -47,7 +49,10 @@ export const REASON_LABELS: Record<string, string> = {
   'audio.transcript_long': 'النص أطول من الصوت',
   'audio.mostly_silence': 'أغلب الصوت سكوت',
   'audio.high_silence': 'سكوت عالي',
-  'audio.mismatch': 'عدم تطابق نص/صوت',
+  'audio.mismatch': 'تعارض طول النص مع الصوت',
+  'audio.speech_mismatch': 'الكلام مش مطابق للنص',
+  'audio.speech_uncertain': 'مطابقة الكلام محتاجة مراجعة',
+  'audio.speech_unchecked': 'مطابقة الكلام مش متحققة',
   'pii.email': 'بريد إلكتروني',
   'pii.phone': 'رقم موبايل',
   'pii.national_id': 'رقم قومي',
@@ -115,11 +120,19 @@ export function summarize(rows: RowResult[], kind: 'text' | 'audio'): BatchSumma
   }
 
   const audioRows = rows.filter((r) => r.metrics.audio);
+  const speechVerdicts = audioRows.map((r) => r.metrics.audio?.speech?.verdict ?? 'unchecked');
   const audio = kind === 'audio'
     ? {
         rows: audioRows.length,
         measuredSilence: audioRows.filter((r) => r.metrics.audio?.measured.silence).length,
-        flagged: audioRows.filter((r) => r.findings.some((f) => f.check === 'audio')).length
+        flagged: audioRows.filter((r) => r.findings.some((f) => f.check === 'audio')).length,
+        speech: {
+          checked: speechVerdicts.filter((v) => v !== 'unchecked').length,
+          matched: speechVerdicts.filter((v) => v === 'match').length,
+          uncertain: speechVerdicts.filter((v) => v === 'uncertain').length,
+          mismatch: speechVerdicts.filter((v) => v === 'mismatch').length,
+          unchecked: speechVerdicts.filter((v) => v === 'unchecked').length
+        }
       }
     : null;
 

@@ -86,7 +86,8 @@ export default async function ExplorerPage({
       ? {
           durationSec: row.metrics.audio.durationSec,
           silenceRatio: row.metrics.audio.silenceRatio,
-          charsPerSecond: row.metrics.audio.charsPerSecond
+          charsPerSecond: row.metrics.audio.charsPerSecond,
+          speech: row.metrics.audio.speech
         }
       : null,
     audioReasons: toReasons(row.findings.filter((finding) => finding.check === 'audio'))

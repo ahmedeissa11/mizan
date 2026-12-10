@@ -18,10 +18,6 @@ beforeEach(() => {
 });
 
 describe('deletion', () => {
-  it('never deletes the demo batch', async () => {
-    expect(await deleteBatch('demo')).toBe(false);
-    expect(queries).toHaveLength(0);
-  });
   it('deleting a batch excludes demo rows in SQL', async () => {
     await deleteBatch('abc');
     expect(queries[0].sql).toMatch(/is_demo = false/);
@@ -33,7 +29,7 @@ describe('deletion', () => {
     const sql = queries[0].sql;
     expect(sql).toMatch(/owner_id IS NULL/);
     expect(sql).toMatch(/is_demo = false/);
-    expect(queries[0].params).toEqual([30, 'demo']);
+    expect(queries[0].params).toEqual([30]);
   });
   it('account deletion runs in a transaction and removes batches then the user', async () => {
     await deleteAccount('u1');

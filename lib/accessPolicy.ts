@@ -5,7 +5,6 @@ export type AccessDecision = 'ok' | 'not_found' | 'forbidden';
 
 export interface BatchAccessInfo {
   ownerId: string | null;
-  isDemo: boolean;
   editTokenHash: string | null;
 }
 
@@ -24,7 +23,6 @@ function tokenMatches(token: string | null | undefined, hash: string | null): bo
 
 /**
  * One rule for every web route:
- * - the demo batch can be read by anyone and changed by nobody;
  * - a batch with an owner is visible and editable only to that owner (others see "not found");
  * - an anonymous batch can be read through its unguessable id, but only the browser that
  *   created it (it holds the edit token) can change it.
@@ -35,7 +33,6 @@ export function decideAccess(
   mode: AccessMode
 ): AccessDecision {
   if (!info) return 'not_found';
-  if (info.isDemo) return mode === 'read' ? 'ok' : 'forbidden';
   if (info.ownerId) return ctx.userId === info.ownerId ? 'ok' : 'not_found';
   if (mode === 'read') return 'ok';
   return tokenMatches(ctx.editToken, info.editTokenHash) ? 'ok' : 'forbidden';

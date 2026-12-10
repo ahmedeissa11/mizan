@@ -3,8 +3,9 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { DEMO_AUDIO } from '@/lib/demo';
 import { isAudioName, isTranscriptName, pairAudioWithTranscripts, type PairResult } from '@/lib/pairing';
+import { PROCESSING_RATIO, phaseLabel, transcribeFile, type ProgressEvent } from '@/lib/asr';
+import { SPEECH_MODEL, SPEECH_MODEL_LABEL, SPEECH_MODEL_MB } from '@/lib/speech';
 import { ResumePending } from '@/components/ResumePending';
 import { durationWording, estimateSeconds, shouldShowTimer } from '@/lib/estimate';
 
@@ -33,9 +34,23 @@ export default function HomePage() {
   const [transcripts, setTranscripts] = useState<Record<string, string>>({});
   const [me, setMe] = useState<{ email: string } | null>(null);
   const [pairInfo, setPairInfo] = useState<PairResult | null>(null);
+  // The speech comparison runs in this tab. Off by default on a phone: the model is a
+  // ~250 MB download and that is not something to start on someone's data plan.
+  const [speechEnabled, setSpeechEnabled] = useState(true);
+  const [smallScreen, setSmallScreen] = useState(false);
+  const [speechRun, setSpeechRun] = useState<{ done: number; total: number; file: string; phase: ProgressEvent | null } | null>(null);
+  const [speechNote, setSpeechNote] = useState<string | null>(null);
+  const skipSpeech = useRef(false);
   const folderInput = useRef<HTMLInputElement>(null);
   const textInput = useRef<HTMLInputElement>(null);
   const audioInput = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches) {
+      setSmallScreen(true);
+      setSpeechEnabled(false);
+    }
+  }, []);
 
   useEffect(() => {
     fetch('/api/auth/me')
@@ -140,37 +155,63 @@ export default function HomePage() {
     setPairInfo(paired);
   }
 
+  /**
+   * Transcribes each file in this tab, one after another, and returns what the model heard.
+   * A file that fails is kept with an empty transcript: its row then says the comparison did
+   * not run, which is true, instead of stopping the whole batch.
+   */
+  async function runSpeech(files: File[]): Promise<Record<string, { hypothesis: string; model: string }>> {
+    skipSpeech.current = false;
+    setSpeechNote(null);
+    const heard: Record<string, { hypothesis: string; model: string }> = {};
+    for (let index = 0; index < files.length; index += 1) {
+      if (skipSpeech.current) break;
+      const file = files[index];
+      setSpeechRun({ done: index, total: files.length, file: file.name, phase: null });
+      try {
+        const result = await transcribeFile(file, {
+          model: SPEECH_MODEL,
+          onProgress: (phase) => setSpeechRun({ done: index, total: files.length, file: file.name, phase })
+        });
+        heard[file.name] = { hypothesis: result.text, model: result.model };
+      } catch (err) {
+        heard[file.name] = { hypothesis: '', model: SPEECH_MODEL };
+        setSpeechNote(`التفريغ وقف عند ${file.name}: ${(err as Error).message}. السطر ده هيتعلّم «مش متحقق».`);
+      }
+    }
+    setSpeechRun(null);
+    if (skipSpeech.current) {
+      setSpeechNote('وقفت المطابقة في النص. الملفات اللي ماتفرغتش هتتعلّم «مش متحقق».');
+    }
+    return heard;
+  }
+
   async function submitAudio(event: React.FormEvent) {
     event.preventDefault();
     if (audioFiles.length === 0) {
       setError('اختار ملف صوتي واحد على الأقل.');
       return;
     }
+    setBusy('audio');
+    setError(null);
+    const heard = speechEnabled ? await runSpeech(audioFiles) : {};
     const form = new FormData();
     form.set('kind', 'audio');
     for (const file of audioFiles) form.append('audio', file);
     form.set('transcripts', JSON.stringify(audioFiles.map((f) => ({ file: f.name, text: transcripts[f.name] || '' }))));
-    await post(form, 'audio', `${audioFiles.length} ملف صوتي`);
-  }
-
-  async function runAudioDemo() {
-    setBusy('audio-demo');
-    setError(null);
-    try {
-      const form = new FormData();
-      form.set('kind', 'audio');
-      for (const item of DEMO_AUDIO) {
-        const res = await fetch(`/demo-audio/${item.file}`);
-        if (!res.ok) throw new Error(`ملف الديمو ${item.file} مش موجود.`);
-        const blob = await res.blob();
-        form.append('audio', new File([blob], item.file, { type: 'audio/wav' }));
-      }
-      form.set('transcripts', JSON.stringify(DEMO_AUDIO.map((d) => ({ file: d.file, text: d.text }))));
-      await post(form, 'audio-demo', 'ديمو صوتي (3 ملفات)');
-    } catch (err) {
-      setError((err as Error).message);
-      setBusy(null);
+    if (speechEnabled) {
+      form.set(
+        'speech',
+        JSON.stringify(
+          audioFiles.map((f) => ({
+            file: f.name,
+            hypothesis: heard[f.name]?.hypothesis ?? '',
+            model: heard[f.name]?.model ?? SPEECH_MODEL
+          }))
+        )
+      );
     }
+    await post(form, 'audio', `${audioFiles.length} ملف صوتي`);
   }
 
   return (
@@ -178,14 +219,14 @@ export default function HomePage() {
       <ResumePending />
       <section className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
         <div className="space-y-5">
-          <span className="chip border-mint-500/30 bg-mint-500/10 text-mint-400">فحص حتمي بدون موديلات مدفوعة</span>
+          <span className="chip border-mint-500/30 bg-mint-500/10 text-mint-400">فحص محلي بدون أي خدمة مدفوعة</span>
           <h1 className="text-3xl font-bold leading-snug sm:text-4xl">
             منصة ذكاء جودة للداتا العربية
           </h1>
           <p className="max-w-xl text-sm leading-7 text-sand-300 sm:text-base">
             من الرَفْع للتقرير: ميزان بيقرا ملف CSV/JSONL أو مجموعة ملفات صوتية مع ترانسكريبتها، وبيفحص كل سطر — سلامة
-            الحروف، اللهجة، التكرار، الشكل، البيانات الشخصية، ومقارنة طول النص بمدة الصوت ونسبة السكوت. النتيجة: درجة، حكم ناجح/راسب، وسبب
-            واضح لكل خصم.
+            الحروف، اللهجة، التكرار، الشكل، البيانات الشخصية، ومطابقة الكلام المسموع بالنص المكتوب. النتيجة: درجة، حكم
+            ناجح/راسب، وسبب واضح لكل خصم.
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <a href="#upload" className="btn-primary">
@@ -202,7 +243,7 @@ export default function HomePage() {
         <div className="card p-5">
           <p className="mb-3 text-xs font-semibold text-sand-500">اللي بيتقاس في كل سطر</p>
           <ul className="grid grid-cols-2 gap-2 text-xs text-sand-300">
-            {['سلامة الترميز', 'لهجة (مصري/خليجي/شامي/فصحى)', 'تكرار وحشو', 'أسطر شبه مكررة', 'طول شاذ', 'بيانات شخصية', 'ألفاظ خارج', 'طول النص مقابل مدة الصوت'].map((item) => (
+            {['سلامة الترميز', 'لهجة (مصري/خليجي/شامي/فصحى)', 'تكرار وحشو', 'أسطر شبه مكررة', 'طول شاذ', 'بيانات شخصية', 'ألفاظ خارج', 'مطابقة الكلام بالنص'].map((item) => (
               <li key={item} className="rounded-lg border border-[#E2DACA] bg-[#F7F2E6] px-2.5 py-2">
                 {item}
               </li>
@@ -246,7 +287,7 @@ export default function HomePage() {
           <li className="rounded-xl border border-[#E2DACA] p-3.5">
             <span className="num text-xs text-mint-400">2</span>
             <p className="mt-1 text-sm font-semibold">بنفحص كل سطر</p>
-            <p className="mt-1 text-xs leading-6 text-sand-400">سبع فحوصات حتمية: ترميز، لهجة، تكرار، طول، صوت، بيانات شخصية، وألفاظ.</p>
+            <p className="mt-1 text-xs leading-6 text-sand-400">سبع فحوصات: ترميز، لهجة، تكرار، طول، مطابقة الكلام، بيانات شخصية، وألفاظ.</p>
           </li>
           <li className="rounded-xl border border-[#E2DACA] p-3.5">
             <span className="num text-xs text-mint-400">3</span>
@@ -255,7 +296,8 @@ export default function HomePage() {
           </li>
         </ol>
         <p className="mt-4 text-[11px] leading-6 text-sand-500">
-          مجاني بالكامل دلوقتي: مفيش خطط مدفوعة ولا بطاقة، والفحوصات كلها حتمية من غير أي موديل مدفوع.
+          مجاني بالكامل دلوقتي: مفيش خطط مدفوعة ولا بطاقة. ستة فحوصات حتمية، وفحص الكلام بيفرّغ الصوت بموديل مجاني
+          بينزل على جهازك أول مرة بس.
         </p>
       </section>
 
@@ -376,7 +418,8 @@ export default function HomePage() {
               <input ref={audioInput} type="file" multiple accept=".wav,.mp3,.ogg,.flac,.m4a,audio/wav,audio/mpeg,audio/ogg,audio/flac,audio/mp4" className="hidden" onChange={(e) => { setPairInfo(null); setAudioFiles(Array.from(e.target.files || [])); }} />
               <span className="block text-xs font-semibold">أو اختار ملفات صوت بس واكتب الترانسكريبت بنفسك</span>
               <span className="mt-1 block text-[11px] text-sand-500">
-                WAV وMP3 وOGG (Opus) وFLAC: مدة + نسبة سكوت. M4A: مدة بس (مفيش ديكودر AAC مجاني).
+                المطابقة بتشتغل على أي صيغة المتصفح بيفكها (WAV، MP3، M4A، OGG، FLAC). مدة الملف ونسبة السكوت بتتقاس على
+                السيرفر، وM4A بيتقاس فيه المدة بس.
               </span>
             </label>
 
@@ -399,14 +442,76 @@ export default function HomePage() {
               </div>
             )}
 
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <button type="submit" disabled={busy !== null} className="btn-primary flex-1 disabled:opacity-60">
-                {busy === 'audio' ? 'بنفحص الصوت…' : 'افحص الصوت'}
-              </button>
-              <button type="button" onClick={runAudioDemo} disabled={busy !== null} className="btn-ghost disabled:opacity-60">
-                {busy === 'audio-demo' ? 'بيشتغل…' : 'جرّب ديمو صوتي جاهز'}
-              </button>
+            <div className="rounded-xl border border-[#E2DACA] bg-[#F7F2E6] p-3.5">
+              <label className="flex items-start gap-2 text-sm font-semibold">
+                <input
+                  type="checkbox"
+                  checked={speechEnabled}
+                  disabled={busy !== null}
+                  onChange={(event) => {
+                    setSpeechEnabled(event.target.checked);
+                    setSpeechNote(null);
+                  }}
+                  className="mt-1"
+                />
+                <span>
+                  طابق الكلام بالنص ({SPEECH_MODEL_LABEL})
+                  <span className="mt-1 block text-[11px] font-normal leading-6 text-sand-400">
+                    الصفحة بتفرّغ كل ملف جوّه المتصفح، وبتقارن اللي اتسمع بالنص اللي انت رافعه. الموديل بينزل حوالي{' '}
+                    {SPEECH_MODEL_MB} ميجا أول مرة بس، وبعدها بيتخزن في المتصفح. التفريغ بياخد وقت قد{' '}
+                    {PROCESSING_RATIO} أضعاف مدة الصوت تقريبًا، يعني دقيقة صوت = حوالي دقيقتين ونص.
+                  </span>
+                  <span className="mt-1 block text-[11px] font-normal leading-6 text-sand-500">
+                    من غير المطابقة، السطور بتتعلّم «مش متحقق» ومش بتاخد حكم على مطابقة الكلام.
+                  </span>
+                  {smallScreen && (
+                    <span className="mt-1 block text-[11px] font-normal leading-6 text-amber-300">
+                      إنت على موبايل: التنزيل ده ({SPEECH_MODEL_MB} ميجا) ممكن يكون تقيل على الباقة، عشان كده قافلينه
+                      افتراضيًا. فعّله لو انت على واي فاي.
+                    </span>
+                  )}
+                </span>
+              </label>
+
+              {speechRun && (
+                <div className="mt-3 rounded-lg border border-[#DCD3BE] bg-[#FDFBF6] p-2.5 text-[11px] leading-6 text-sand-300">
+                  <p>
+                    بنفرّغ {speechRun.done + 1} من {speechRun.total}: <span dir="ltr">{speechRun.file}</span>
+                  </p>
+                  <p className="text-sand-500">
+                    {speechRun.phase ? phaseLabel(speechRun.phase) : 'بنبدأ…'}
+                    {speechRun.phase?.phase === 'model' ? ` — ${speechRun.phase.pct}%` : ''}
+                  </p>
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#EDE5D4]">
+                    <span
+                      className="block h-full rounded-full bg-mint-500 transition-all"
+                      style={{
+                        width: `${
+                          speechRun.phase?.phase === 'model'
+                            ? Math.round((speechRun.done / speechRun.total) * 100)
+                            : Math.round(((speechRun.done + 0.5) / speechRun.total) * 100)
+                        }%`
+                      }}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      skipSpeech.current = true;
+                    }}
+                    className="mt-2 text-[11px] font-semibold text-mint-400 underline"
+                  >
+                    كمّل من غير مطابقة
+                  </button>
+                </div>
+              )}
+
+              {speechNote && <p className="mt-2 text-[11px] leading-6 text-amber-300">{speechNote}</p>}
             </div>
+
+            <button type="submit" disabled={busy !== null} className="btn-primary w-full disabled:opacity-60">
+              {busy === 'audio' ? (speechRun ? 'بنفرّغ الكلام…' : 'بنفحص الصوت…') : 'افحص الصوت'}
+            </button>
           </form>
         )}
 

@@ -205,7 +205,7 @@ export default async function OverviewPage() {
         <div>
           <h1 className="text-2xl font-bold">لوحة التحكم</h1>
           <p className="mt-1 text-xs text-sand-400">
-            {user ? `آخر ${fmt(ready.length)} دفعة على حسابك` : 'بتشوف دفعة الديمو. سجّل دخولك عشان تشوف دفعاتك.'}
+            {user ? `آخر ${fmt(ready.length)} دفعة على حسابك` : 'اللوحة دي بتعرض دفعات حسابك. سجّل دخولك عشان تشوفها.'}
           </p>
         </div>
         <div className="flex gap-2">
@@ -221,7 +221,7 @@ export default async function OverviewPage() {
       {ready.length === 0 ? (
         <div className="card p-8 text-center">
           <p className="text-sm font-semibold">لسه مفيش دفعات متفحصة</p>
-          <p className="mt-1.5 text-xs text-sand-400">ارفع دفعة أو افتح دفعة الديمو، واللوحة هتتعبى لوحدها.</p>
+          <p className="mt-1.5 text-xs text-sand-400">ارفع دفعة، واللوحة هتتعبى لوحدها.</p>
           <Link href="/" className="btn-primary mt-4 text-xs">
             ابدأ من الرئيسية
           </Link>

@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { writeFileSync } from 'node:fs';
 import { PDFDocument } from 'pdf-lib';
 import { analyzeBatch } from '../lib/checks';
-import { DEMO_ROWS } from '../lib/demo';
+import { SAMPLE_ROWS } from './fixtures/sample-rows';
 import { buildBatchReport } from '../lib/pdf/report';
 
 const header = (bytes: Uint8Array) => Buffer.from(bytes.slice(0, 5)).toString('utf8');
 
 describe('batch PDF report', () => {
   it('builds a multi-page Arabic report for the demo batch', async () => {
-    const result = analyzeBatch(DEMO_ROWS.map((text) => ({ text })), 'text', 'demo-batch-arabic.csv');
+    const result = analyzeBatch(SAMPLE_ROWS.map((text) => ({ text })), 'text', 'sample-batch-arabic.csv');
     const failures = result.rows.filter((row) => row.verdict === 'fail');
     expect(failures.length).toBeGreaterThan(0);
 
@@ -17,7 +17,7 @@ describe('batch PDF report', () => {
       id: 'demo',
       createdAt: '2026-12-08T02:00:00.000Z',
       kind: 'text',
-      sourceName: 'demo-batch-arabic.csv',
+      sourceName: 'sample-batch-arabic.csv',
       summary: result.summary,
       failures,
       failTotal: failures.length
@@ -54,7 +54,7 @@ describe('batch PDF report', () => {
   });
 
   it('caps how many failing rows it prints', async () => {
-    const result = analyzeBatch(DEMO_ROWS.map((text) => ({ text })), 'text', 'demo-batch-arabic.csv');
+    const result = analyzeBatch(SAMPLE_ROWS.map((text) => ({ text })), 'text', 'sample-batch-arabic.csv');
     const failures = result.rows.filter((row) => row.verdict === 'fail');
     const many = Array.from({ length: 200 }, (_, i) => ({ ...failures[i % failures.length], index: i }));
     const pdf = await buildBatchReport({
