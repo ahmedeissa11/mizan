@@ -66,7 +66,10 @@ export function asciiDigits(text: string): string {
 export function findPii(original: string): Hit[] {
   const text = asciiDigits(original);
   const all: Hit[] = [
-    ...collect(text, /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/, 'email'),
+    // Spaces around the @ are common when someone types an address by hand ("ahmed. mohamed @gmail.com"),
+    // so they are allowed here. The local part keeps its dots; a trailing dot before the @ is dropped
+    // so the flagged span is the address itself.
+    ...collect(text, /[A-Za-z0-9._%+-]+\s*@\s*[A-Za-z0-9.-]+\.[A-Za-z]{2,}/, 'email'),
     ...collect(text, /\b(?:EG|SA|AE|QA|KW|JO|MA|BH|OM)\d{2}[A-Z0-9]{10,28}\b/, 'iban'),
     ...collect(text, /(?<![\d])(?:\d[ -]?){13,19}(?![\d])/, 'card', (m) => luhn(m.replace(/[ -]/g, ''))),
     ...collect(text, /(?<!\d)[23]\d{13}(?!\d)/, 'national_id'),

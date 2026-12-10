@@ -34,6 +34,7 @@ export const REASON_LABELS: Record<string, string> = {
   'language.not_arabic': 'السطر مش عربي',
   'language.mixed_row': 'سطر مختلط اللغة',
   'repetition.ngram': 'تكرار جوّه السطر',
+  'repetition.run': 'كلمة أو عبارة مكررة ورا بعضها',
   'repetition.padding': 'حشو مكرر (copy-paste)',
   'repetition.repeated_sentence': 'جملة مكررة',
   'repetition.near_duplicate': 'سطر شبه مكرر من سطر تاني',

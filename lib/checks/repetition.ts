@@ -101,6 +101,25 @@ export function analyzeRepetition(text: string): RepetitionAnalysis {
     }
   }
 
+  // Word runs: the same word three times in a row, or a two-word phrase three times in a row.
+  // This is padding a reader sees immediately ("النهاردة النهاردة النهاردة … حلو حلو حلو"), and the
+  // 3-gram rule above never fires on it because no three-word sequence repeats. Twice is not a
+  // finding on purpose: "جدا جدا" and other rhetorical repeats are style, not padding.
+  if (!findings.some((finding) => finding.code === 'repetition.ngram')) {
+    const run = findWordRun(words);
+    if (run) {
+      findings.push({
+        code: 'repetition.run',
+        check: 'repetition',
+        severity: 'major',
+        points: 15,
+        message: run.unit === 1
+          ? `نفس الكلمة "${run.text}" اتكررت ${run.times} مرات ورا بعض. ده حشو، مش أسلوب.`
+          : `عبارة "${run.text}" اتكررت ${run.times} مرات ورا بعض. ده حشو، مش أسلوب.`
+      });
+    }
+  }
+
   const sentences = text
     .split(SENTENCE_SPLIT)
     .map((s) => normalizeForCompare(s))
@@ -229,4 +248,38 @@ export function findNearDuplicates(texts: string[], threshold = 0.8): Map<number
   }
 
   return hits;
+}
+
+/**
+ * The longest run of a repeated unit inside one line: a single word, or a phrase of two words,
+ * that comes back three times or more with nothing in between. Words shorter than two letters
+ * are ignored so a stray "و" or a bare number cannot trip it.
+ */
+export function findWordRun(words: string[]): { unit: number; times: number; text: string } | null {
+  let best: { unit: number; times: number; text: string } | null = null;
+  // Emphasis that Arabic repeats on purpose. "جدا جدا" or "خالص خالص" is style, so these words
+  // need a fourth repeat before the line counts as padding.
+  const emphasis = new Set(['جدا', 'اويا', 'اوي', 'خالص', 'بجد', 'كتير', 'قوي', 'اوى']);
+  for (const unit of [1, 2]) {
+    let i = 0;
+    while (i + unit * 3 <= words.length) {
+      const chunk = words.slice(i, i + unit);
+      if (chunk.some((word) => word.length < 2)) {
+        i += 1;
+        continue;
+      }
+      let times = 1;
+      let j = i + unit;
+      while (j + unit <= words.length && words.slice(j, j + unit).join(' ') === chunk.join(' ')) {
+        times += 1;
+        j += unit;
+      }
+      const need = unit === 1 && emphasis.has(chunk[0]) ? 4 : 3;
+      if (times >= need && (!best || times * unit > best.times * best.unit)) {
+        best = { unit, times, text: chunk.join(' ') };
+      }
+      i += times > 1 ? unit * times : 1;
+    }
+  }
+  return best;
 }
