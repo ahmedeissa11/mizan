@@ -55,13 +55,14 @@ export interface MailResult {
   reason?: string;
 }
 
-let cachedTransporter: Transporter | null = null;
-let cachedAuth = '';
-
+/**
+ * A fresh transport per send. Cloudflare Workers binds a socket to the request that opened it, so a
+ * transport cached in module scope would hand a dead SMTP connection to the next request and the
+ * send would hang until the runtime cancels the request. nodemailer opens and closes its own
+ * connection for each message anyway, so nothing is lost by not keeping it.
+ */
 function gmailTransporter(): Transporter {
-  const auth = `${gmailUser()}\n${gmailAppPassword()}`;
-  if (cachedTransporter && cachedAuth === auth) return cachedTransporter;
-  cachedTransporter = nodemailer.createTransport({
+  return nodemailer.createTransport({
     host: 'smtp.gmail.com',
     port: 465,
     secure: true,
@@ -70,8 +71,6 @@ function gmailTransporter(): Transporter {
     greetingTimeout: 10_000,
     socketTimeout: 15_000
   });
-  cachedAuth = auth;
-  return cachedTransporter;
 }
 
 /** Checks the credentials without sending anything. */

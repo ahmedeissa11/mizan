@@ -1,4 +1,4 @@
-import { Pool } from 'pg';
+import { Client, type QueryResult, type QueryResultRow } from 'pg';
 
 const SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS batches (
@@ -110,21 +110,69 @@ CREATE TABLE IF NOT EXISTS login_failures (
 );
 `;
 
-let pool: Pool | null = null;
 let schemaReady: Promise<void> | null = null;
 
-export function getPool(): Pool {
-  if (!pool) {
-    const connectionString = process.env.DATABASE_URL;
-    if (!connectionString) throw new Error('DATABASE_URL is not set');
-    pool = new Pool({
-      connectionString,
-      max: 3,
-      idleTimeoutMillis: 10_000,
-      ssl: connectionString.includes('sslmode=disable') ? undefined : { rejectUnauthorized: false }
-    });
+/**
+ * One connection per operation, never a shared pool.
+ *
+ * Cloudflare Workers binds a TCP socket to the request that opened it. A `pg` pool kept in module
+ * scope outlives that request, so the next request that picks up an idle client awaits a socket it
+ * may no longer use: the query never settles, and the runtime cancels the request ("your Worker's
+ * code had hung and would never generate a response"). The browser then receives Cloudflare's HTML
+ * error page where it expected JSON. Opening the connection inside the request that needs it keeps
+ * every socket on the request that owns it.
+ */
+function connectionOptions() {
+  const connectionString = process.env.DATABASE_URL;
+  if (!connectionString) throw new Error('DATABASE_URL is not set');
+  return {
+    connectionString,
+    connectionTimeoutMillis: 10_000,
+    ssl: connectionString.includes('sslmode=disable') ? undefined : { rejectUnauthorized: false }
+  };
+}
+
+/** A pooled client's shape, so callers that begin a transaction keep working unchanged. */
+export interface DbClient {
+  query<R extends QueryResultRow = QueryResultRow>(text: string, values?: unknown[]): Promise<QueryResult<R>>;
+  release(): void;
+}
+
+export interface Db {
+  query<R extends QueryResultRow = QueryResultRow>(text: string, values?: unknown[]): Promise<QueryResult<R>>;
+  connect(): Promise<DbClient>;
+}
+
+const db: Db = {
+  async query<R extends QueryResultRow = QueryResultRow>(text: string, values?: unknown[]) {
+    const client = new Client(connectionOptions());
+    await client.connect();
+    try {
+      return await client.query<R>(text, values as never[]);
+    } finally {
+      await client.end().catch(() => {});
+    }
+  },
+  async connect() {
+    const client = new Client(connectionOptions());
+    await client.connect();
+    let closed = false;
+    return {
+      query: <R extends QueryResultRow = QueryResultRow>(text: string, values?: unknown[]) =>
+        client.query<R>(text, values as never[]),
+      release: () => {
+        if (closed) return;
+        closed = true;
+        // A client that already errored has nothing left to close; the request is ending either way.
+        void client.end().catch(() => {});
+      }
+    };
   }
-  return pool;
+};
+
+/** Kept under its old name so every call site stays as it was; it no longer hands out a pool. */
+export function getPool(): Db {
+  return db;
 }
 
 export async function ensureSchema(): Promise<void> {
