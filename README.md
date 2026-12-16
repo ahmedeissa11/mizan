@@ -75,3 +75,23 @@ Last run on the live site (one run, same 205 rows, batch deleted afterwards):
 
 
 Per check, on that run: `script` precision 0.93 and recall 1.0, `language` 1.0/1.0, `repetition` 0.90/1.0,
+
+## Deploy (Cloudflare Workers)
+
+The live site runs as the Worker `mizan` on Cloudflare Workers, built with
+[`@opennextjs/cloudflare`](https://opennext.js.org/cloudflare). The Worker needs one secret,
+`DATABASE_URL` (the Neon connection string); it is set in the Cloudflare dashboard, never in this repo.
+
+```bash
+npm ci
+npx wrangler login          # once per machine
+npm run deploy              # builds .open-next/worker.js and uploads it as "mizan"
+```
+
+`wrangler.jsonc` holds the Worker name, the compatibility date and flags (`nodejs_compat`), the
+static-asset binding, and `keep_vars: true` so a deploy never drops the dashboard secrets.
+`npm run deploy` uses `--dangerouslyUseUnsupportedNextVersion` because this app is pinned to a Next.js
+release that the OpenNext CLI no longer considers supported; it builds and runs correctly.
+
+Deploys can also come from the dashboard (Workers → mizan → Deployments → rollback) if a release needs
+reverting.
